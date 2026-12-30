@@ -807,6 +807,188 @@ export const zPriceAlertScreenDtoOutput = z.object({
     .nullable(),
 });
 
+export const zGoalsScreenDtoOutput = z.object({
+  goals: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      source: z.enum(["manual", "positions"]),
+      sourceLabel: z.string(),
+      status: z.enum(["in_progress", "achieved", "overdue"]),
+      statusLabel: z.string(),
+      saved: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      target: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      remaining: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      progressPct: z.int().gte(0).lte(100),
+      monthlyLabel: z.string(),
+      dueLabel: z.string(),
+      targetDateLabel: z.string(),
+      timeLeftLabel: z.string(),
+      targetToday: z
+        .object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        })
+        .nullable(),
+      milestones: z.array(
+        z.object({
+          percent: z.int(),
+          title: z.string(),
+          isReached: z.boolean(),
+        }),
+      ),
+      positions: z.array(
+        z.object({
+          id: z.uuid(),
+          name: z.string(),
+          value: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+      ),
+      unvaluedPositionsNote: z.string().nullable(),
+      assumptions: z.array(
+        z.object({
+          label: z.string(),
+          value: z.string(),
+        }),
+      ),
+      assumptionsReason: z.string().nullable(),
+      disclaimer: z.string(),
+      createdLabel: z.string(),
+      form: z.object({
+        name: z.string(),
+        targetCents: z.int(),
+        targetDate: z.iso.date(),
+        progressSource: z.enum(["manual", "positions"]),
+        currentAmountCents: z.int().nullable(),
+        positionIds: z.array(z.uuid()),
+      }),
+    }),
+  ),
+  summary: z.object({
+    saved: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    plannedMonthlyLabel: z.string(),
+    plannedMonthlyNote: z.string(),
+    monthBalance: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    monthBalanceNote: z.string(),
+    tip: z.string(),
+  }),
+  usage: z.object({
+    label: z.string(),
+    canCreate: z.boolean(),
+    limitNote: z.string().nullable(),
+  }),
+});
+
+export const zGoalPositionOptionsDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      label: z.string(),
+      value: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+    }),
+  ),
+});
+
+export const zGoalPreviewDtoOutput = z.object({
+  remaining: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  monthsLabel: z.string(),
+  monthly: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+});
+
+export const zGoalScreenDtoOutput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  source: z.enum(["manual", "positions"]),
+  sourceLabel: z.string(),
+  status: z.enum(["in_progress", "achieved", "overdue"]),
+  statusLabel: z.string(),
+  saved: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  target: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  remaining: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  progressPct: z.int().gte(0).lte(100),
+  monthlyLabel: z.string(),
+  dueLabel: z.string(),
+  targetDateLabel: z.string(),
+  timeLeftLabel: z.string(),
+  targetToday: z
+    .object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    })
+    .nullable(),
+  milestones: z.array(
+    z.object({
+      percent: z.int(),
+      title: z.string(),
+      isReached: z.boolean(),
+    }),
+  ),
+  positions: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      value: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+    }),
+  ),
+  unvaluedPositionsNote: z.string().nullable(),
+  assumptions: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  assumptionsReason: z.string().nullable(),
+  disclaimer: z.string(),
+  createdLabel: z.string(),
+  form: z.object({
+    name: z.string(),
+    targetCents: z.int(),
+    targetDate: z.iso.date(),
+    progressSource: z.enum(["manual", "positions"]),
+    currentAmountCents: z.int().nullable(),
+    positionIds: z.array(z.uuid()),
+  }),
+});
+
 export const zSubscriptionsScreenDtoOutput = z.object({
   items: z.array(
     z.object({
@@ -1013,6 +1195,25 @@ export const zAlertsScreenControllerGetPriceAlertPath = z.object({
 });
 
 export const zAlertsScreenControllerGetPriceAlertResponse = zPriceAlertScreenDtoOutput;
+
+export const zGoalsScreenControllerGetOverviewResponse = zGoalsScreenDtoOutput;
+
+export const zGoalsScreenControllerListPositionOptionsResponse = zGoalPositionOptionsDtoOutput;
+
+export const zGoalsScreenControllerPreviewQuery = z.object({
+  targetCents: z.int().gte(1),
+  targetDate: z.iso.date(),
+  currentAmountCents: z.int().gte(0).optional().default(0),
+  positionIds: z.string().optional(),
+});
+
+export const zGoalsScreenControllerPreviewResponse = zGoalPreviewDtoOutput;
+
+export const zGoalsScreenControllerGetGoalPath = z.object({
+  id: z.uuid(),
+});
+
+export const zGoalsScreenControllerGetGoalResponse = zGoalScreenDtoOutput;
 
 export const zSubscriptionsScreenControllerGetOverviewResponse = zSubscriptionsScreenDtoOutput;
 

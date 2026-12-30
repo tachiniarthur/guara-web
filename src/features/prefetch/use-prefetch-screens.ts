@@ -9,7 +9,7 @@ import { SUBSCRIPTIONS_SCREEN_PATH } from "@/features/assinaturas/subscriptions-
 import { SPENDING_SCREEN_PATH } from "@/features/gastos/spending-screen";
 import { HOME_SCREEN_PATH } from "@/features/inicio/home-screen";
 import { INVESTIMENTOS_PATHS } from "@/features/investimentos/live";
-import { METAS_PATHS } from "@/features/metas/live";
+import { GOALS_SCREEN_PATH } from "@/features/metas/goals-screen";
 import { reportPaths } from "@/features/relatorio/live";
 import { SIMULADOR_PATHS, SIMULATIONS_PATH } from "@/features/simulador/live";
 import { prefetchApi, type ApiPath } from "@/lib/api-query";
@@ -28,7 +28,7 @@ export function menuPaths(now: Date): ApiPath[] {
     ...Object.values(INVESTIMENTOS_PATHS),
     ...Object.values(SIMULADOR_PATHS),
     SIMULATIONS_PATH,
-    ...Object.values(METAS_PATHS),
+    GOALS_SCREEN_PATH,
     ...Object.values(reportPaths(now, "mes")).flat(),
     ALERTS_SCREEN_PATH,
   ];

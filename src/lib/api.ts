@@ -76,6 +76,11 @@ export class ApiError extends Error {
 export const isNotFoundError = (error: unknown) =>
   error instanceof ApiError && error.code === "not_found";
 
+/** O plano não inclui o recurso, ou o limite dele acabou. */
+export const isPlanLimitError = (error: unknown): error is ApiError =>
+  error instanceof ApiError &&
+  (error.code === "plan_limit_reached" || error.code === "subscription_required");
+
 const ErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

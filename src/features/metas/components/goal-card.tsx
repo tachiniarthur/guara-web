@@ -1,0 +1,115 @@
+import Link from "next/link";
+import type { CSSProperties } from "react";
+
+import { Icon, type IconName } from "@/components/ui/icon";
+import { Tag } from "@/components/ui/tag";
+import { cn } from "@/lib/utils";
+
+import type { GoalView } from "../goals-screen";
+import { GOAL_STATUS_TONES, type GoalTone } from "./goal-status";
+
+const RING_RADIUS = 26;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+/** Meta em 0% ainda mostra um tiquinho de cor (sem isso o anel parece quebrado). */
+const MIN_RING_PERCENT = 1.5;
+
+const ringStrokes: Record<GoalTone, string> = {
+  folha: "stroke-folha",
+  arara: "stroke-arara",
+  tucano: "stroke-tucano",
+};
+
+/**
+ * Meta em card largo: o anel com o quanto já tem, nome e onde está guardada, situação, valor
+ * guardado e o ritmo (por mês e previsão).
+ */
+export function GoalCard({ goal }: { goal: GoalView }) {
+  const tone = GOAL_STATUS_TONES[goal.status];
+  return (
+    <Link
+      href={`/metas/${goal.id}`}
+      aria-label={`${goal.name}: ${goal.progressPct}% da meta`}
+      className="flex items-start gap-4 rounded-card border border-line bg-card p-4.5 text-sand no-underline hover:border-line-strong @tab:items-center @tab:gap-5 @tab:p-5.5"
+    >
+      <ProgressRing percent={goal.progressPct} tone={tone} />
+      <span className="flex min-w-0 grow flex-col gap-2.5">
+        <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+          <span className="flex min-w-0 flex-col leading-[1.3]">
+            <strong className="font-display text-18 @tab:text-20">{goal.name}</strong>
+            <span className="flex items-center gap-1.5 text-13 text-caption">
+              <Icon name={getGoalIcon(goal)} size={14} className="shrink-0" />
+              {goal.sourceLabel}
+            </span>
+          </span>
+          <Tag tone={tone} status>
+            {goal.statusLabel}
+          </Tag>
+        </span>
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-24 leading-[1.1] font-extrabold tracking-[-0.01em] tabular-nums @tab:text-26">
+            {goal.saved.formatted}
+          </span>
+          <span className="text-14 text-mist">{`de ${goal.target.formatted}`}</span>
+        </span>
+        <span className="flex flex-wrap gap-2 text-13">
+          <GoalFact icon="repeat" text={goal.monthlyLabel} />
+          <GoalFact icon="calendar" text={goal.dueLabel} />
+        </span>
+      </span>
+      <Icon name="chevron-right" size={20} className="hidden self-center text-caption @tab:block" />
+    </Link>
+  );
+}
+
+function getGoalIcon({ status, source }: GoalView): IconName {
+  if (status === "achieved") return "check";
+  return source === "positions" ? "trending-up" : "target";
+}
+
+function GoalFact({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-shade px-2.5 py-1 text-soft">
+      <Icon name={icon} size={14} />
+      {text}
+    </span>
+  );
+}
+
+/**
+ * Anel de progresso da meta, com o percentual no meio. Enche ao aparecer (transição do
+ * `stroke-dashoffset` a partir de vazio, só CSS).
+ */
+function ProgressRing({ percent, tone }: { percent: number; tone: GoalTone }) {
+  const offset = RING_LENGTH * (1 - Math.max(percent, MIN_RING_PERCENT) / 100);
+  return (
+    <span className="relative flex size-18 shrink-0 items-center justify-center @tab:size-21">
+      <svg viewBox="0 0 64 64" aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
+        <circle
+          cx="32"
+          cy="32"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="6"
+          className="stroke-shade"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={RING_LENGTH}
+          style={{ "--full": `${RING_LENGTH}`, "--offset": `${offset}` } as CSSProperties}
+          className={cn(
+            "transition-[stroke-dashoffset] duration-(--duration-chart) ease-out-soft [stroke-dashoffset:var(--offset)] starting:[stroke-dashoffset:var(--full)]",
+            ringStrokes[tone],
+          )}
+        />
+      </svg>
+      <span className="font-display text-17 font-extrabold tabular-nums @tab:text-19">
+        {`${percent}%`}
+      </span>
+    </span>
+  );
+}

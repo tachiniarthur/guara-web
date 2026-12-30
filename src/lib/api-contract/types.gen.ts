@@ -1295,6 +1295,285 @@ export type PriceAlertScreenDtoOutput = {
   } | null;
 };
 
+export type GoalsScreenDtoOutput = {
+  goals: Array<{
+    id: string;
+    name: string;
+    source: "manual" | "positions";
+    /**
+     * "Valor informado por você" ou as posições da carteira
+     */
+    sourceLabel: string;
+    /**
+     * overdue: a data passou sem a meta ser atingida
+     */
+    status: "in_progress" | "achieved" | "overdue";
+    statusLabel: string;
+    /**
+     * Sem centavos
+     */
+    saved: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Valor nominal na data, sem centavos
+     */
+    target: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    remaining: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    progressPct: number;
+    /**
+     * "R$ 850/mês", "meta atingida" ou "—"
+     */
+    monthlyLabel: string;
+    /**
+     * "até jun/2027"
+     */
+    dueLabel: string;
+    /**
+     * "30/06/2027"
+     */
+    targetDateLabel: string;
+    /**
+     * "faltam 7 meses"
+     */
+    timeLeftLabel: string;
+    /**
+     * O alvo em valores de hoje; null sem inflação
+     */
+    targetToday: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    milestones: Array<{
+      percent: number;
+      title: string;
+      isReached: boolean;
+    }>;
+    positions: Array<{
+      id: string;
+      name: string;
+      value: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    unvaluedPositionsNote: string | null;
+    assumptions: Array<{
+      label: string;
+      value: string;
+    }>;
+    assumptionsReason: string | null;
+    disclaimer: string;
+    createdLabel: string;
+    /**
+     * Os valores de agora, para preencher a correção
+     */
+    form: {
+      name: string;
+      targetCents: number;
+      targetDate: string;
+      progressSource: "manual" | "positions";
+      currentAmountCents: number | null;
+      positionIds: Array<string>;
+    };
+  }>;
+  summary: {
+    saved: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    plannedMonthlyLabel: string;
+    plannedMonthlyNote: string;
+    /**
+     * O que sobrou no mês atual
+     */
+    monthBalance: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    monthBalanceNote: string;
+    tip: string;
+  };
+  usage: {
+    /**
+     * "2 de 4 metas do plano"; "2 metas" sem limite
+     */
+    label: string;
+    canCreate: boolean;
+    /**
+     * Só quando o plano está cheio
+     */
+    limitNote: string | null;
+  };
+};
+
+export type GoalPositionOptionsDtoOutput = {
+  data: Array<{
+    id: string;
+    label: string;
+    value: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+};
+
+export type GoalPreviewDtoOutput = {
+  remaining: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "7 meses"
+   */
+  monthsLabel: string;
+  monthly: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+};
+
+export type GoalScreenDtoOutput = {
+  id: string;
+  name: string;
+  source: "manual" | "positions";
+  /**
+   * "Valor informado por você" ou as posições da carteira
+   */
+  sourceLabel: string;
+  /**
+   * overdue: a data passou sem a meta ser atingida
+   */
+  status: "in_progress" | "achieved" | "overdue";
+  statusLabel: string;
+  /**
+   * Sem centavos
+   */
+  saved: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * Valor nominal na data, sem centavos
+   */
+  target: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  remaining: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  progressPct: number;
+  /**
+   * "R$ 850/mês", "meta atingida" ou "—"
+   */
+  monthlyLabel: string;
+  /**
+   * "até jun/2027"
+   */
+  dueLabel: string;
+  /**
+   * "30/06/2027"
+   */
+  targetDateLabel: string;
+  /**
+   * "faltam 7 meses"
+   */
+  timeLeftLabel: string;
+  /**
+   * O alvo em valores de hoje; null sem inflação
+   */
+  targetToday: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  } | null;
+  milestones: Array<{
+    percent: number;
+    title: string;
+    isReached: boolean;
+  }>;
+  positions: Array<{
+    id: string;
+    name: string;
+    value: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+  unvaluedPositionsNote: string | null;
+  assumptions: Array<{
+    label: string;
+    value: string;
+  }>;
+  assumptionsReason: string | null;
+  disclaimer: string;
+  createdLabel: string;
+  /**
+   * Os valores de agora, para preencher a correção
+   */
+  form: {
+    name: string;
+    targetCents: number;
+    targetDate: string;
+    progressSource: "manual" | "positions";
+    currentAmountCents: number | null;
+    positionIds: Array<string>;
+  };
+};
+
 export type SubscriptionsScreenDtoOutput = {
   /**
    * Da próxima cobrança para a mais distante
@@ -1727,6 +2006,72 @@ export type AlertsScreenControllerGetPriceAlertResponses = {
 
 export type AlertsScreenControllerGetPriceAlertResponse =
   AlertsScreenControllerGetPriceAlertResponses[keyof AlertsScreenControllerGetPriceAlertResponses];
+
+export type GoalsScreenControllerGetOverviewData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/goals";
+};
+
+export type GoalsScreenControllerGetOverviewResponses = {
+  default: GoalsScreenDtoOutput;
+};
+
+export type GoalsScreenControllerGetOverviewResponse =
+  GoalsScreenControllerGetOverviewResponses[keyof GoalsScreenControllerGetOverviewResponses];
+
+export type GoalsScreenControllerListPositionOptionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/goals/position-options";
+};
+
+export type GoalsScreenControllerListPositionOptionsResponses = {
+  default: GoalPositionOptionsDtoOutput;
+};
+
+export type GoalsScreenControllerListPositionOptionsResponse =
+  GoalsScreenControllerListPositionOptionsResponses[keyof GoalsScreenControllerListPositionOptionsResponses];
+
+export type GoalsScreenControllerPreviewData = {
+  body?: never;
+  path?: never;
+  query: {
+    targetCents: number;
+    targetDate: string;
+    currentAmountCents?: number;
+    /**
+     * Ids separados por vírgula; com eles, o guardado é a soma das posições
+     */
+    positionIds?: string;
+  };
+  url: "/v1/screens/goals/preview";
+};
+
+export type GoalsScreenControllerPreviewResponses = {
+  default: GoalPreviewDtoOutput;
+};
+
+export type GoalsScreenControllerPreviewResponse =
+  GoalsScreenControllerPreviewResponses[keyof GoalsScreenControllerPreviewResponses];
+
+export type GoalsScreenControllerGetGoalData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/goals/{id}";
+};
+
+export type GoalsScreenControllerGetGoalResponses = {
+  default: GoalScreenDtoOutput;
+};
+
+export type GoalsScreenControllerGetGoalResponse =
+  GoalsScreenControllerGetGoalResponses[keyof GoalsScreenControllerGetGoalResponses];
 
 export type SubscriptionsScreenControllerGetOverviewData = {
   body?: never;
