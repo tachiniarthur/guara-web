@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { useConversation } from "@/features/conversas/api";
 import { QuickPrompts } from "@/features/conversas/components/chat-composer";
 import { ChatThread, useThreadTick } from "@/features/conversas/components/chat-thread";

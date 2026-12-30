@@ -9,13 +9,12 @@ import { formatDate } from "@/lib/format";
  *
  * - Só desta conta: a cópia guarda o id do usuário e é ignorada se outra pessoa entrar.
  * - Some ao sair da conta (`clearPersistedQueries`) e vale por no máximo 3 dias.
- * - Só respostas que deram certo, das chaves da API, do plano e do perfil.
+ * - Só respostas da API que deram certo.
  */
 
 const STORAGE_KEY = "guara:consultas:v1";
 const MAX_AGE = 3 * 24 * 60 * 60_000;
 const SAVE_DELAY = 1_000;
-const PERSISTED_SCOPES = new Set(["api", "plano", "perfil", "usuario"]);
 
 type Saved = { userId: string; savedAt: number; state: DehydratedState };
 
@@ -97,7 +96,7 @@ export function persistQueries(client: QueryClient): () => void {
       const state = dehydrate(client, {
         shouldDehydrateQuery: (query) =>
           query.state.status === "success" &&
-          PERSISTED_SCOPES.has(String(query.queryKey[0])) &&
+          query.queryKey[0] === "api" &&
           query.state.data !== undefined,
       });
       const saved: Saved = { userId, savedAt: Date.now(), state };
@@ -129,7 +128,7 @@ function removeStoredCopy() {
  * Outras chaves do navegador que são da conta e não podem passar para a próxima pessoa que entrar:
  * o layout das telas (`features/layout`, inclusive uma mudança ainda não enviada), as sugestões de
  * gasto fixo adiadas (`features/projecao`, com nomes de estabelecimentos) e as stores da conta
- * (`stores/reset-account.ts` zera também a memória delas). Chave nova da conta entra aqui.
+ * (`app/reset-account-stores.ts` zera também a memória delas). Chave nova da conta entra aqui.
  */
 const ACCOUNT_KEY_PREFIXES = [
   "guara:layout:",

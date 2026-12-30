@@ -1,10 +1,9 @@
 import { resetChatStream } from "@/features/conversas/stream";
-
-import { useChatPanel } from "./chat-panel";
-import { useGoalDraft } from "./goal-draft";
-import { useOnboardingBanks } from "./onboarding-banks";
-import { useProfileAnswers } from "./profile-answers";
-import { useSavedSimulations } from "./saved-simulations";
+import { useChatPanel } from "@/stores/chat-panel";
+import { useGoalDraft } from "@/stores/goal-draft";
+import { useOnboardingBanks } from "@/stores/onboarding-banks";
+import { useProfileAnswers } from "@/stores/profile-answers";
+import { useSavedSimulations } from "@/stores/saved-simulations";
 
 /**
  * Stores com dados da conta (simulações salvas, respostas do perfil, bancos do onboarding): ao
@@ -12,7 +11,7 @@ import { useSavedSimulations } from "./saved-simulations";
  * navegador. O chat também: a resposta em andamento é cortada e o painel esquece a conversa.
  * `guara-settings` fica: são preferências do aparelho (tamanho do texto, movimento).
  */
-export function resetAccountStores() {
+export function resetAccountStores(): void {
   useSavedSimulations.setState({ items: [] });
   useProfileAnswers.setState({ answers: { onboarding: {}, refazer: {} } });
   useOnboardingBanks.setState({ connected: [], justConnected: null });

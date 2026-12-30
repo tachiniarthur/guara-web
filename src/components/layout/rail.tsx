@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Icon } from "@/components/ui/icon";
-import { useUser } from "@/features/usuario/live";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { isActive, mainNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ import { BrandLogo } from "./brand";
 
 /** Trilho lateral com rótulos (janelas médias). Na horizontal fica mais compacto para caber na altura. */
 export function Rail({ className }: { className?: string }) {
-  const user = useUser();
+  const user = useCurrentUser();
   const pathname = usePathname();
 
   return (
@@ -62,10 +62,10 @@ export function Rail({ className }: { className?: string }) {
 
       <AccountPopover
         placement="side"
-        label={`Menu da conta de ${user.nome}`}
+        label={`Menu da conta de ${user.firstName}`}
         triggerClassName="flex size-11 pressable items-center justify-center rounded-full border-none bg-tucano p-0 text-14 font-bold text-canvas"
       >
-        {user.iniciais}
+        {user.initials}
       </AccountPopover>
     </nav>
   );

@@ -1,7 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { ApiError, apiRequest } from "./api";
+import { ApiError, apiRequest, type ApiPath } from "./api";
+
+export type { ApiPath };
 
 /**
  * Consultas à API com cache compartilhado entre as telas.
@@ -12,8 +14,6 @@ import { ApiError, apiRequest } from "./api";
  *   telas validam partes diferentes da mesma resposta.
  * - **Fica fresca por 5 minutos**; depois disso a tela abre com o que já tem e atualiza por trás.
  */
-
-export type ApiPath = `/v1/${string}`;
 
 export const API_STALE_TIME = 5 * 60_000;
 

@@ -4,10 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 
 import { CountUpNumbers } from "@/components/layout/count-up-numbers";
-import { SessionProvider } from "@/features/acesso/session";
 import { shouldRetryQuery } from "@/lib/api-query";
 import { isLive } from "@/lib/env";
 import { persistQueries, restorePersistedQueries } from "@/lib/query-persist";
+import { SessionProvider } from "@/lib/session";
+
+import { resetAccountStores } from "./reset-account-stores";
 
 let browserQueryClient: QueryClient | undefined;
 
@@ -33,7 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       {/* Antes do app: termina as contagens antes do `ValuesMask` guardar os valores. */}
       <CountUpNumbers />
-      <SessionProvider>{children}</SessionProvider>
+      <SessionProvider onForgetAccount={resetAccountStores}>{children}</SessionProvider>
     </QueryClientProvider>
   );
 }

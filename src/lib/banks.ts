@@ -62,3 +62,8 @@ export function bankBrand(idOrName: string): BankBrand {
     }
   );
 }
+
+/** O nome do banco contém o que foi buscado, sem diferenciar acentos nem maiúsculas. */
+export function matchesBank(bank: BankBrand, search: string): boolean {
+  return normalize(bank.name).includes(normalize(search));
+}

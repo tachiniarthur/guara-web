@@ -34,3 +34,19 @@ export function formatPhone(value: string): string {
 
 /** Os 11 dígitos no formato da API: "11987654321" → "+5511987654321". */
 export const toE164 = (digits: string): string => `+55${onlyDigits(digits)}`;
+
+/** O caminho de volta: "+5511987654321" → "11987654321"; sem celular, vazio. */
+export const fromE164 = (phone: string | null): string => phone?.replace(/^\+55/, "") ?? "";
+
+/** Dígitos do código do país, do DDD e do número juntos: "+55 11 98765-4321". */
+const INTERNATIONAL_LENGTH = 13;
+
+/**
+ * Os dígitos com DDD do que foi digitado, colado ou preenchido pelo navegador. O 55 do país só
+ * sai do número completo: sozinho no começo, ele pode ser o DDD 55.
+ */
+export function nationalDigits(text: string): string {
+  const digits = onlyDigits(text);
+  const isInternational = digits.length === INTERNATIONAL_LENGTH && digits.startsWith("55");
+  return (isInternational ? digits.slice(2) : digits).slice(0, 11);
+}

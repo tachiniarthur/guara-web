@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { formatCurrency, formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatCurrency, formatDate } from "@/lib/format";
 
 /** Formatos dos textos montados com os dados da API (modo real). */
 
@@ -94,6 +94,11 @@ export function greeting(now: Date) {
   if (hour < 12) return "Bom dia";
   if (hour < 18) return "Boa tarde";
   return "Boa noite";
+}
+
+/** "Oi, Marina": a saudação com o primeiro nome; sem nome no perfil, só "Oi". */
+export function withFirstName(text: string, firstName: string): string {
+  return firstName && firstName !== EMPTY_VALUE ? `${text}, ${firstName}` : text;
 }
 
 export function relativeDay(isoDay: string, now: Date) {

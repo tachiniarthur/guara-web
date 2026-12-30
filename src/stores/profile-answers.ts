@@ -4,10 +4,14 @@ import { createJSONStorage, persist } from "zustand/middleware";
 /** Questionário do onboarding ou o "Refazer perfil" de Meu perfil (respostas separadas). */
 export type QuestionnaireScope = "onboarding" | "refazer";
 
+/** Opção escolhida em cada pergunta: número da pergunta (1, 2…) → posição da opção (0, 1…). */
+export type AnswerMap = Record<number, number>;
+
 type ProfileAnswersState = {
-  /** Opção escolhida em cada pergunta (número da pergunta → índice da opção). */
-  answers: Record<QuestionnaireScope, Record<number, number>>;
+  answers: Record<QuestionnaireScope, AnswerMap>;
   answer: (scope: QuestionnaireScope, question: number, option: number) => void;
+  /** Esquece as respostas depois de gravar o perfil: o próximo questionário começa vazio. */
+  reset: (scope: QuestionnaireScope) => void;
 };
 
 /**
@@ -22,6 +26,7 @@ export const useProfileAnswers = create<ProfileAnswersState>()(
         set((state) => ({
           answers: { ...state.answers, [scope]: { ...state.answers[scope], [question]: option } },
         })),
+      reset: (scope) => set((state) => ({ answers: { ...state.answers, [scope]: {} } })),
     }),
     { name: "guara-profile-answers", storage: createJSONStorage(() => sessionStorage) },
   ),

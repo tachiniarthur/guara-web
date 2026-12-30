@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
-import { useUser } from "@/features/usuario/live";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
 
 import { AccountMenuButton } from "./account-menu";
@@ -44,7 +44,7 @@ export function MobileHeader({
   balanced = false,
   className,
 }: MobileHeaderProps) {
-  const user = useUser();
+  const user = useCurrentUser();
   return (
     <header className={cn("flex h-15 shrink-0 items-center gap-2 px-2 md:hidden", className)}>
       {variant === "brand" ? (
@@ -76,7 +76,7 @@ export function MobileHeader({
           <IconButtonLink
             href="/notificacoes"
             icon="bell"
-            label={`Notificações, ${user.notificacoesNovas} novas`}
+            label={`Notificações, ${user.unreadNotifications} novas`}
             variant="ghost"
           />
         )}

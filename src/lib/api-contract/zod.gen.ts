@@ -2,6 +2,369 @@
 
 import * as z from "zod";
 
+export const zMeResponseDtoOutput = z.object({
+  id: z.uuid(),
+  displayName: z.string().nullable(),
+  avatarUrl: z.url().nullable(),
+  cpfMasked: z.string().nullable(),
+  phone: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const zUpdateMeDto = z.object({
+  displayName: z.string().min(1).max(80).nullish(),
+  phone: z.string().nullish(),
+  avatarUrl: z.url().max(2048).nullish(),
+});
+
+export const zSetCpfDto = z.object({
+  cpf: z.string().regex(/^\d{11}$/),
+});
+
+export const zEmailStatusDto = z.object({
+  email: z.email().max(254),
+  cpf: z
+    .string()
+    .regex(/^\d{11}$/)
+    .optional(),
+});
+
+export const zEmailStatusResponseDtoOutput = z.object({
+  exists: z.boolean(),
+  providers: z.array(z.enum(["email", "google", "apple"])),
+  hasPassword: z.boolean(),
+  cpfRegistered: z.boolean(),
+});
+
+export const zLoginDto = z.object({
+  identifier: z.string().min(3).max(254),
+  password: z.string().min(1).max(128),
+});
+
+export const zLoginResponseDtoOutput = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  expiresIn: z.int(),
+});
+
+export const zPlanListDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.enum(["basic", "plus", "pro", "private"]),
+      name: z.string(),
+      monthlyPriceCents: z.int().nullable(),
+      annualPriceCents: z.int().nullable(),
+      pricing: z
+        .object({
+          monthly: z.object({
+            priceCents: z.int(),
+          }),
+          annual: z.object({
+            totalCents: z.int(),
+            perMonthCents: z.int(),
+            savingsCents: z.int(),
+            discountPercent: z.int(),
+          }),
+        })
+        .nullable(),
+      support: z.array(z.enum(["email", "whatsapp", "advisor"])),
+      limits: z.object({
+        bankConnections: z.int(),
+        aiQuestionsPerMonth: z.int(),
+        budgets: z.int().nullable(),
+        priceAlerts: z.int().nullable(),
+        historyMonths: z.int().nullable(),
+        fullReports: z.boolean(),
+        exports: z.boolean(),
+        simulationRunsPerMonth: z.int().nullable(),
+        goals: z.boolean(),
+        maxGoals: z.int(),
+        savedSimulations: z.boolean(),
+        assetPage: z.boolean(),
+      }),
+    }),
+  ),
+});
+
+export const zMyPlanDtoOutput = z.object({
+  plan: z
+    .object({
+      id: z.enum(["basic", "plus", "pro", "private"]),
+      name: z.string(),
+      monthlyPriceCents: z.int().nullable(),
+      annualPriceCents: z.int().nullable(),
+      pricing: z
+        .object({
+          monthly: z.object({
+            priceCents: z.int(),
+          }),
+          annual: z.object({
+            totalCents: z.int(),
+            perMonthCents: z.int(),
+            savingsCents: z.int(),
+            discountPercent: z.int(),
+          }),
+        })
+        .nullable(),
+      support: z.array(z.enum(["email", "whatsapp", "advisor"])),
+      limits: z.object({
+        bankConnections: z.int(),
+        aiQuestionsPerMonth: z.int(),
+        budgets: z.int().nullable(),
+        priceAlerts: z.int().nullable(),
+        historyMonths: z.int().nullable(),
+        fullReports: z.boolean(),
+        exports: z.boolean(),
+        simulationRunsPerMonth: z.int().nullable(),
+        goals: z.boolean(),
+        maxGoals: z.int(),
+        savedSimulations: z.boolean(),
+        assetPage: z.boolean(),
+      }),
+    })
+    .nullable(),
+  subscription: z
+    .object({
+      status: z.enum(["active", "canceled"]),
+      billingPeriod: z.enum(["monthly", "annual"]),
+      pendingBillingPeriod: z.enum(["monthly", "annual"]).nullable(),
+      startedAt: z.iso.datetime(),
+      currentPeriodEnd: z.iso.datetime().nullable(),
+      endsAt: z.iso.datetime().nullable(),
+    })
+    .nullable(),
+  usage: z
+    .object({
+      month: z.string(),
+      aiQuestions: z.object({
+        used: z.int(),
+        limit: z.int().nullable(),
+      }),
+      simulationRuns: z.object({
+        used: z.int(),
+        limit: z.int().nullable(),
+      }),
+    })
+    .nullable(),
+});
+
+export const zActivatePlanDto = z.object({
+  planId: z.enum(["basic", "plus", "pro"]),
+  billingPeriod: z.enum(["monthly", "annual"]).optional().default("monthly"),
+});
+
+export const zChangeBillingPeriodDto = z.object({
+  billingPeriod: z.enum(["monthly", "annual"]),
+});
+
+export const zDeviceListDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      platform: z.enum(["ios", "android", "web"]),
+      lastSeenAt: z.iso.datetime().nullable(),
+      createdAt: z.iso.datetime(),
+      updatedAt: z.iso.datetime(),
+    }),
+  ),
+});
+
+export const zRegisterDeviceDto = z.object({
+  expoPushToken: z
+    .string()
+    .max(255)
+    .regex(/^Expo(nent)?PushToken\[[^\]\s]+\]$/),
+  platform: z.enum(["ios", "android", "web"]),
+});
+
+export const zDeviceDtoOutput = z.object({
+  id: z.uuid(),
+  platform: z.enum(["ios", "android", "web"]),
+  lastSeenAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const zNotificationSettingsDtoOutput = z.object({
+  pushEnabled: z.boolean(),
+  emailEnabled: z.boolean(),
+  budgetAlertsEnabled: z.boolean(),
+  priceAlertsEnabled: z.boolean(),
+  unusualSpendingAlertsEnabled: z.boolean(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const zUpdateNotificationSettingsDto = z.object({
+  pushEnabled: z.boolean().optional(),
+  emailEnabled: z.boolean().optional(),
+  budgetAlertsEnabled: z.boolean().optional(),
+  priceAlertsEnabled: z.boolean().optional(),
+  unusualSpendingAlertsEnabled: z.boolean().optional(),
+});
+
+export const zNotificationListDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      type: z.enum([
+        "price_alert_triggered",
+        "test",
+        "budget_threshold_reached",
+        "budget_exceeded",
+        "unusual_transaction",
+        "report_ready",
+        "consent_expiring",
+        "consent_expired",
+      ]),
+      title: z.string(),
+      body: z.string(),
+      data: z.record(z.string(), z.unknown()),
+      readAt: z.iso.datetime().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
+export const zUnreadCountDtoOutput = z.object({
+  count: z.int().gte(0),
+});
+
+export const zTestNotificationDtoOutput = z.object({
+  id: z.uuid(),
+});
+
+export const zOnboardingDtoOutput = z.object({
+  steps: z.array(
+    z.object({
+      step: z.enum(["bank_connection", "investor_profile", "notification_channels"]),
+      status: z.enum(["pending", "completed", "skipped"]),
+      updatedAt: z.iso.datetime().nullable(),
+    }),
+  ),
+  finished: z.boolean(),
+});
+
+export const zUpdateOnboardingStepDto = z.object({
+  status: z.enum(["completed", "skipped"]),
+});
+
+export const zQuestionnaireDtoOutput = z.object({
+  version: z.string(),
+  provisional: z.boolean(),
+  questions: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      summary: z.string(),
+      why: z.string(),
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          short: z.string(),
+        }),
+      ),
+    }),
+  ),
+  profiles: z.array(
+    z.object({
+      profile: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      description: z.string(),
+      targetAllocation: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          label: z.string(),
+          targetPct: z.string().regex(/^-?\d+\.\d{2}$/),
+        }),
+      ),
+    }),
+  ),
+});
+
+export const zCurrentInvestorProfileDtoOutput = z.object({
+  profile: z
+    .object({
+      id: z.uuid(),
+      profile: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      suggestedProfile: z.enum(["conservative", "moderate", "aggressive"]),
+      chosenByUser: z.boolean(),
+      score: z.int(),
+      questionnaireVersion: z.string(),
+      targetAllocation: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          label: z.string(),
+          targetPct: z.string().regex(/^-?\d+\.\d{2}$/),
+        }),
+      ),
+      answers: z.record(z.string(), z.string()),
+      createdAt: z.iso.datetime(),
+    })
+    .nullable(),
+});
+
+export const zPreviewInvestorProfileDto = z.object({
+  questionnaireVersion: z.enum(["2026-11-1"]),
+  answers: z.object({
+    goal: z.enum(["protect", "save_for_goal", "long_term_growth", "monthly_income"]),
+    horizon: z.enum(["lt_1y", "1_3y", "3_10y", "gt_10y"]),
+    drawdown: z.enum(["sell_all", "sell_part", "hold", "buy_more"]),
+    experience: z.enum(["none", "fixed_income", "funds_some_stocks", "diversified"]),
+    savings_rate: z.enum(["none", "lt_10", "10_25", "gt_25"]),
+    liquidity: z.enum(["almost_all", "more_than_half", "small_part", "has_reserve"]),
+  }),
+});
+
+export const zInvestorProfilePreviewDtoOutput = z.object({
+  profile: z.enum(["conservative", "moderate", "aggressive"]),
+  label: z.string(),
+  score: z.int(),
+  targetAllocation: z.array(
+    z.object({
+      assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+      label: z.string(),
+      targetPct: z.string().regex(/^-?\d+\.\d{2}$/),
+    }),
+  ),
+});
+
+export const zSubmitInvestorProfileDto = z.object({
+  questionnaireVersion: z.enum(["2026-11-1"]),
+  answers: z.object({
+    goal: z.enum(["protect", "save_for_goal", "long_term_growth", "monthly_income"]),
+    horizon: z.enum(["lt_1y", "1_3y", "3_10y", "gt_10y"]),
+    drawdown: z.enum(["sell_all", "sell_part", "hold", "buy_more"]),
+    experience: z.enum(["none", "fixed_income", "funds_some_stocks", "diversified"]),
+    savings_rate: z.enum(["none", "lt_10", "10_25", "gt_25"]),
+    liquidity: z.enum(["almost_all", "more_than_half", "small_part", "has_reserve"]),
+  }),
+  chosenProfile: z.enum(["conservative", "moderate", "aggressive"]).optional(),
+  acceptedChangeTerm: z.literal(true).optional(),
+});
+
+export const zInvestorProfileDtoOutput = z.object({
+  id: z.uuid(),
+  profile: z.enum(["conservative", "moderate", "aggressive"]),
+  label: z.string(),
+  suggestedProfile: z.enum(["conservative", "moderate", "aggressive"]),
+  chosenByUser: z.boolean(),
+  score: z.int(),
+  questionnaireVersion: z.string(),
+  targetAllocation: z.array(
+    z.object({
+      assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+      label: z.string(),
+      targetPct: z.string().regex(/^-?\d+\.\d{2}$/),
+    }),
+  ),
+  answers: z.record(z.string(), z.string()),
+  createdAt: z.iso.datetime(),
+});
+
 export const zHomeScreenDtoOutput = z.object({
   generatedAt: z.iso.datetime(),
   hasAccounts: z.boolean(),
@@ -171,6 +534,299 @@ export const zHomeScreenDtoOutput = z.object({
       }),
     }),
   ),
+});
+
+export const zShellDtoOutput = z.object({
+  firstName: z.string().nullable(),
+  fullName: z.string().nullable(),
+  initials: z.string().nullable(),
+  banksLabel: z.string(),
+  unreadNotifications: z.int(),
+});
+
+export const zProfileScreenDtoOutput = z.object({
+  account: z.object({
+    displayName: z.string().nullable(),
+    phone: z.string().nullable(),
+    cpfMasked: z.string().nullable(),
+  }),
+  investorProfile: z
+    .object({
+      label: z.string(),
+      detail: z.string(),
+    })
+    .nullable(),
+  banks: z.object({
+    planName: z.string().nullable(),
+    used: z.int(),
+    limit: z.int().nullable(),
+    usageLabel: z.string(),
+    remainingLabel: z.string().nullable(),
+    connections: z.array(
+      z.object({
+        id: z.uuid(),
+        institutionName: z.string(),
+        health: z.enum(["working", "updating", "attention", "failed"]),
+        healthLabel: z.string(),
+        message: z.array(
+          z.object({
+            text: z.string(),
+            isEmphasized: z.boolean(),
+          }),
+        ),
+        scope: z.array(z.string()),
+        lastSyncedLabel: z.string(),
+        consentExpiresLabel: z.string(),
+      }),
+    ),
+  }),
+});
+
+export const zPlansScreenDtoOutput = z.object({
+  subtitle: z.string(),
+  annualDiscountLabel: z.string(),
+  current: z
+    .object({
+      planId: z.enum(["basic", "plus", "pro", "private"]),
+      planName: z.string(),
+      billingPeriod: z.enum(["monthly", "annual"]),
+      renewalLabel: z.string(),
+      nextChargeLabel: z.string().nullable(),
+      banks: z.object({
+        used: z.int(),
+        limit: z.int(),
+        label: z.string(),
+      }),
+      questions: z.object({
+        monthName: z.string(),
+        label: z.string(),
+        usedPct: z.number(),
+      }),
+      billing: z.object({
+        periodLabel: z.string(),
+        priceLabel: z.string(),
+        otherPeriod: z.enum(["monthly", "annual"]),
+        otherPeriodText: z.string(),
+      }),
+    })
+    .nullable(),
+  plans: z.array(
+    z.object({
+      id: z.enum(["basic", "plus", "pro"]),
+      name: z.string(),
+      pitch: z.string(),
+      isCurrent: z.boolean(),
+      isFeatured: z.boolean(),
+      banksLabel: z.string(),
+      questionsLabel: z.string(),
+      highlights: z.array(z.string()),
+      features: z.array(
+        z.object({
+          label: z.string(),
+          isIncluded: z.boolean(),
+        }),
+      ),
+      downgradeNotice: z
+        .object({
+          short: z.string(),
+          long: z.string(),
+        })
+        .nullable(),
+      prices: z.object({
+        monthly: z.object({
+          perMonth: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          chargeLabel: z.string(),
+          savingsLabel: z.string().nullable(),
+          spokenLabel: z.string(),
+        }),
+        annual: z.object({
+          perMonth: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          chargeLabel: z.string(),
+          savingsLabel: z.string().nullable(),
+          spokenLabel: z.string(),
+        }),
+      }),
+    }),
+  ),
+  comparison: z.array(
+    z.object({
+      feature: z.string(),
+      values: z.array(
+        z.object({
+          planId: z.enum(["basic", "plus", "pro"]),
+          label: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+
+export const zQuestionnaireScreenDtoOutput = z.object({
+  version: z.string(),
+  questions: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      why: z.string(),
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+        }),
+      ),
+    }),
+  ),
+  profiles: z.array(
+    z.object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+    }),
+  ),
+  current: z
+    .object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      answeredOn: z.string(),
+      targets: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          label: z.string(),
+          share: z.object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+      ),
+    })
+    .nullable(),
+});
+
+export const zProfileResultRequestDto = z.object({
+  questionnaireVersion: z.enum(["2026-11-1"]),
+  answers: z.object({
+    goal: z.enum(["protect", "save_for_goal", "long_term_growth", "monthly_income"]),
+    horizon: z.enum(["lt_1y", "1_3y", "3_10y", "gt_10y"]),
+    drawdown: z.enum(["sell_all", "sell_part", "hold", "buy_more"]),
+    experience: z.enum(["none", "fixed_income", "funds_some_stocks", "diversified"]),
+    savings_rate: z.enum(["none", "lt_10", "10_25", "gt_25"]),
+    liquidity: z.enum(["almost_all", "more_than_half", "small_part", "has_reserve"]),
+  }),
+});
+
+export const zProfileResultDtoOutput = z.object({
+  suggested: z.enum(["conservative", "moderate", "aggressive"]),
+  answers: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  profiles: z.array(
+    z.object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      description: z.string(),
+      riskShare: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+      targets: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          label: z.string(),
+          share: z.object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+      ),
+      effects: z.array(
+        z.object({
+          kind: z.enum(["comparison", "off_target", "no_action"]),
+          title: z.string(),
+          text: z.string(),
+        }),
+      ),
+    }),
+  ),
+  comparisons: z.array(
+    z.object({
+      from: z.enum(["conservative", "moderate", "aggressive"]),
+      to: z.enum(["conservative", "moderate", "aggressive"]),
+      isRiskier: z.boolean(),
+      differences: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          points: z.number(),
+        }),
+      ),
+    }),
+  ),
+  change: z.object({
+    isSameProfile: z.boolean(),
+    message: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+});
+
+export const zNotificationsScreenDtoOutput = z.object({
+  unreadCount: z.int(),
+  unreadLabel: z.string(),
+  channels: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  month: z.object({
+    subtitle: z.string(),
+    items: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+      }),
+    ),
+  }),
+});
+
+export const zNotificationItemsDtoOutput = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      type: z.enum([
+        "price_alert_triggered",
+        "test",
+        "budget_threshold_reached",
+        "budget_exceeded",
+        "unusual_transaction",
+        "report_ready",
+        "consent_expiring",
+        "consent_expired",
+      ]),
+      title: z.string(),
+      text: z.string(),
+      meta: z.string(),
+      isUnread: z.boolean(),
+      target: z
+        .object({
+          kind: z.enum(["transaction", "budget", "price_alert", "report_export", "banks"]),
+          id: z.uuid().nullable(),
+          label: z.string(),
+        })
+        .nullable(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
 });
 
 export const zReportScreenDtoOutput = z.object({
@@ -2678,7 +3334,128 @@ export const zSavedSimulationsScreenDtoOutput = z.object({
   ),
 });
 
+export const zDeleteAccountDto = z.object({
+  confirm: z.literal(true),
+});
+
+export const zAccountDeletionControllerRemoveBody = zDeleteAccountDto;
+
+export const zAccountDeletionControllerRemoveResponse = z.void();
+
+export const zUsersControllerGetMeResponse = zMeResponseDtoOutput;
+
+export const zUsersControllerUpdateMeBody = zUpdateMeDto;
+
+export const zUsersControllerUpdateMeResponse = zMeResponseDtoOutput;
+
+export const zUsersControllerSetCpfBody = zSetCpfDto;
+
+export const zUsersControllerSetCpfResponse = zMeResponseDtoOutput;
+
+export const zAuthControllerCheckBody = zEmailStatusDto;
+
+export const zAuthControllerCheckResponse = zEmailStatusResponseDtoOutput;
+
+export const zAuthControllerLoginBody = zLoginDto;
+
+export const zAuthControllerLoginResponse = zLoginResponseDtoOutput;
+
+export const zPlansControllerListResponse = zPlanListDtoOutput;
+
+export const zPlansControllerMineResponse = zMyPlanDtoOutput;
+
+export const zPlansControllerActivateBody = zActivatePlanDto;
+
+export const zPlansControllerActivateResponse = zMyPlanDtoOutput;
+
+export const zPlansControllerChangeBillingPeriodBody = zChangeBillingPeriodDto;
+
+export const zPlansControllerChangeBillingPeriodResponse = zMyPlanDtoOutput;
+
+export const zNotificationsControllerListDevicesResponse = zDeviceListDtoOutput;
+
+export const zNotificationsControllerRegisterDeviceBody = zRegisterDeviceDto;
+
+export const zNotificationsControllerRegisterDeviceResponse = zDeviceDtoOutput;
+
+export const zNotificationsControllerRemoveDevicePath = z.object({
+  id: z.uuid(),
+});
+
+export const zNotificationsControllerRemoveDeviceResponse = z.void();
+
+export const zNotificationsControllerGetSettingsResponse = zNotificationSettingsDtoOutput;
+
+export const zNotificationsControllerUpdateSettingsBody = zUpdateNotificationSettingsDto;
+
+export const zNotificationsControllerUpdateSettingsResponse = zNotificationSettingsDtoOutput;
+
+export const zInboxControllerListQuery = z.object({
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.int().gte(1).lte(100).optional().default(20),
+  unread: z.enum(["true", "false"]).optional(),
+});
+
+export const zInboxControllerListResponse = zNotificationListDtoOutput;
+
+export const zInboxControllerUnreadCountResponse = zUnreadCountDtoOutput;
+
+export const zInboxControllerMarkAllReadResponse = z.void();
+
+export const zInboxControllerSendTestResponse = zTestNotificationDtoOutput;
+
+export const zInboxControllerMarkReadPath = z.object({
+  id: z.uuid(),
+});
+
+export const zInboxControllerMarkReadResponse = z.void();
+
+export const zOnboardingControllerGetStateResponse = zOnboardingDtoOutput;
+
+export const zOnboardingControllerUpdateStepBody = zUpdateOnboardingStepDto;
+
+export const zOnboardingControllerUpdateStepPath = z.object({
+  step: z.enum(["bank_connection", "investor_profile", "notification_channels"]),
+});
+
+export const zOnboardingControllerUpdateStepResponse = zOnboardingDtoOutput;
+
+export const zInvestorProfileControllerGetQuestionnaireResponse = zQuestionnaireDtoOutput;
+
+export const zInvestorProfileControllerGetCurrentResponse = zCurrentInvestorProfileDtoOutput;
+
+export const zInvestorProfileControllerSubmitBody = zSubmitInvestorProfileDto;
+
+export const zInvestorProfileControllerSubmitResponse = zInvestorProfileDtoOutput;
+
+export const zInvestorProfileControllerPreviewBody = zPreviewInvestorProfileDto;
+
+export const zInvestorProfileControllerPreviewResponse = zInvestorProfilePreviewDtoOutput;
+
 export const zHomeScreenControllerGetResponse = zHomeScreenDtoOutput;
+
+export const zAccountScreenControllerGetShellResponse = zShellDtoOutput;
+
+export const zAccountScreenControllerGetProfileResponse = zProfileScreenDtoOutput;
+
+export const zPlansScreenControllerGetPlansResponse = zPlansScreenDtoOutput;
+
+export const zInvestorProfileScreenControllerGetQuestionnaireResponse =
+  zQuestionnaireScreenDtoOutput;
+
+export const zInvestorProfileScreenControllerGetResultBody = zProfileResultRequestDto;
+
+export const zInvestorProfileScreenControllerGetResultResponse = zProfileResultDtoOutput;
+
+export const zNotificationsScreenControllerGetSummaryResponse = zNotificationsScreenDtoOutput;
+
+export const zNotificationsScreenControllerListItemsQuery = z.object({
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.int().gte(1).lte(100).optional().default(20),
+  topic: z.enum(["spending", "investments", "account"]).optional(),
+});
+
+export const zNotificationsScreenControllerListItemsResponse = zNotificationItemsDtoOutput;
 
 export const zReportScreenControllerGetQuery = z.object({
   period: z.enum(["7d", "month", "3m", "12m"]).optional().default("month"),

@@ -3,10 +3,20 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "@hey-api/openapi-ts";
 
 /**
- * Tipos e schemas das respostas por tela (`/v1/screens/...`), gerados do contrato da API. Para
- * atualizar: `pnpm openapi:export` no `guara-api` e `pnpm api:generate` aqui.
+ * Tipos e schemas das respostas que o site usa, gerados do contrato da API. Para atualizar: `pnpm openapi:export` no `guara-api` e `pnpm api:generate` aqui.
  */
 const CONTRACT_FILE = process.env.OPENAPI_FILE ?? "../guara-api/openapi.json";
+
+/** As respostas por tela (`/v1/screens/...`) e os módulos lidos ou gravados fora delas. */
+const TAGS = [
+  "screens",
+  "auth",
+  "users",
+  "plans",
+  "onboarding",
+  "investor-profile",
+  "notifications",
+];
 
 /**
  * Tira do contrato o que só incharia os schemas do navegador: a expressão regular que repete o
@@ -28,6 +38,6 @@ export default defineConfig({
     entryFile: false,
     postProcess: ["prettier"],
   },
-  parser: { filters: { tags: { include: ["screens"] } } },
+  parser: { filters: { tags: { include: TAGS } } },
   plugins: ["@hey-api/typescript", { name: "zod", compatibilityVersion: 4 }],
 });

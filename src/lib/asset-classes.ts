@@ -10,3 +10,11 @@ export const ASSET_CLASS_COLORS: Record<AssetClass, string> = {
   real_estate: "#F2C230",
   alternatives: "#6CC08E",
 };
+
+/** As classes na ordem em que as telas mostram. */
+export const ASSET_CLASSES = [
+  "fixed_income",
+  "equities",
+  "real_estate",
+  "alternatives",
+] as const satisfies AssetClass[];

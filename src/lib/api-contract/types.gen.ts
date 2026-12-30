@@ -4,6 +4,541 @@ export type ClientOptions = {
   baseUrl: string;
 };
 
+export type MeResponseDtoOutput = {
+  /**
+   * userId do Supabase Auth
+   */
+  id: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  /**
+   * CPF só com o miolo (***.456.789-**); null = não informado
+   */
+  cpfMasked: string | null;
+  /**
+   * Celular em E.164 (+5511987654321); null = não informado
+   */
+  phone: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UpdateMeDto = {
+  displayName?: string | null;
+  phone?: string | null;
+  avatarUrl?: string | null;
+};
+
+export type SetCpfDto = {
+  cpf: string;
+};
+
+export type EmailStatusDto = {
+  email: string;
+  /**
+   * Se vier, a resposta diz também se o CPF já tem conta
+   */
+  cpf?: string;
+};
+
+export type EmailStatusResponseDtoOutput = {
+  exists: boolean;
+  providers: Array<"email" | "google" | "apple">;
+  /**
+   * A pessoa escolheu uma senha para a conta (marca `password_set` do app e do site; contas criadas só com o código no e-mail, ou com Google e Apple, não têm)
+   */
+  hasPassword: boolean;
+  /**
+   * O CPF enviado já tem conta (false se nenhum foi enviado)
+   */
+  cpfRegistered: boolean;
+};
+
+export type LoginDto = {
+  identifier: string;
+  password: string;
+};
+
+export type LoginResponseDtoOutput = {
+  accessToken: string;
+  refreshToken: string;
+  /**
+   * Segundos até o accessToken vencer
+   */
+  expiresIn: number;
+};
+
+export type PlanListDtoOutput = {
+  data: Array<{
+    id: "basic" | "plus" | "pro" | "private";
+    name: string;
+    /**
+     * null = sob consulta
+     */
+    monthlyPriceCents: number | null;
+    /**
+     * Total do anual; null = sob consulta
+     */
+    annualPriceCents: number | null;
+    /**
+     * null = sob consulta
+     */
+    pricing: {
+      monthly: {
+        /**
+         * Preço do mês, em centavos
+         */
+        priceCents: number;
+      };
+      annual: {
+        /**
+         * Total cobrado no ano, em centavos
+         */
+        totalCents: number;
+        /**
+         * Total do ano dividido por 12, em centavos
+         */
+        perMonthCents: number;
+        /**
+         * Economia no ano contra 12 mensais, em centavos
+         */
+        savingsCents: number;
+        /**
+         * Desconto do anual, em pontos percentuais
+         */
+        discountPercent: number;
+      };
+    } | null;
+    support: Array<"email" | "whatsapp" | "advisor">;
+    limits: {
+      /**
+       * Conexões com bancos pela Malvo
+       */
+      bankConnections: number;
+      /**
+       * Perguntas ao chat no mês (recomeça no dia 1)
+       */
+      aiQuestionsPerMonth: number;
+      /**
+       * Tetos de gasto; null = sem limite
+       */
+      budgets: number | null;
+      /**
+       * Alertas de preço ativos; null = sem limite
+       */
+      priceAlerts: number | null;
+      /**
+       * Meses de lançamentos visíveis, contando o atual; null = sem limite
+       */
+      historyMonths: number | null;
+      /**
+       * false: relatório de gastos só do mês atual
+       */
+      fullReports: boolean;
+      /**
+       * Exportação em PDF e CSV (a cópia completa dos dados vale sempre)
+       */
+      exports: boolean;
+      /**
+       * Simulações calculadas no mês; null = sem limite
+       */
+      simulationRunsPerMonth: number | null;
+      /**
+       * Metas (o mesmo que maxGoals > 0)
+       */
+      goals: boolean;
+      /**
+       * Metas ao mesmo tempo
+       */
+      maxGoals: number;
+      /**
+       * Salvar simulações
+       */
+      savedSimulations: boolean;
+      /**
+       * Página do ativo
+       */
+      assetPage: boolean;
+    };
+  }>;
+};
+
+export type MyPlanDtoOutput = {
+  plan: {
+    id: "basic" | "plus" | "pro" | "private";
+    name: string;
+    /**
+     * null = sob consulta
+     */
+    monthlyPriceCents: number | null;
+    /**
+     * Total do anual; null = sob consulta
+     */
+    annualPriceCents: number | null;
+    /**
+     * null = sob consulta
+     */
+    pricing: {
+      monthly: {
+        /**
+         * Preço do mês, em centavos
+         */
+        priceCents: number;
+      };
+      annual: {
+        /**
+         * Total cobrado no ano, em centavos
+         */
+        totalCents: number;
+        /**
+         * Total do ano dividido por 12, em centavos
+         */
+        perMonthCents: number;
+        /**
+         * Economia no ano contra 12 mensais, em centavos
+         */
+        savingsCents: number;
+        /**
+         * Desconto do anual, em pontos percentuais
+         */
+        discountPercent: number;
+      };
+    } | null;
+    support: Array<"email" | "whatsapp" | "advisor">;
+    limits: {
+      /**
+       * Conexões com bancos pela Malvo
+       */
+      bankConnections: number;
+      /**
+       * Perguntas ao chat no mês (recomeça no dia 1)
+       */
+      aiQuestionsPerMonth: number;
+      /**
+       * Tetos de gasto; null = sem limite
+       */
+      budgets: number | null;
+      /**
+       * Alertas de preço ativos; null = sem limite
+       */
+      priceAlerts: number | null;
+      /**
+       * Meses de lançamentos visíveis, contando o atual; null = sem limite
+       */
+      historyMonths: number | null;
+      /**
+       * false: relatório de gastos só do mês atual
+       */
+      fullReports: boolean;
+      /**
+       * Exportação em PDF e CSV (a cópia completa dos dados vale sempre)
+       */
+      exports: boolean;
+      /**
+       * Simulações calculadas no mês; null = sem limite
+       */
+      simulationRunsPerMonth: number | null;
+      /**
+       * Metas (o mesmo que maxGoals > 0)
+       */
+      goals: boolean;
+      /**
+       * Metas ao mesmo tempo
+       */
+      maxGoals: number;
+      /**
+       * Salvar simulações
+       */
+      savedSimulations: boolean;
+      /**
+       * Página do ativo
+       */
+      assetPage: boolean;
+    };
+  } | null;
+  subscription: {
+    /**
+     * canceled: não renova, vale até o fim
+     */
+    status: "active" | "canceled";
+    /**
+     * Período contratado
+     */
+    billingPeriod: "monthly" | "annual";
+    /**
+     * Troca de período que vale na próxima renovação; null = sem troca
+     */
+    pendingBillingPeriod: "monthly" | "annual" | null;
+    /**
+     * Início da assinatura atual
+     */
+    startedAt: string;
+    /**
+     * Próxima renovação; null = sem vencimento
+     */
+    currentPeriodEnd: string | null;
+    /**
+     * Fim do acesso, se cancelada; null = sem fim
+     */
+    endsAt: string | null;
+  } | null;
+  usage: {
+    /**
+     * YYYY-MM (São Paulo)
+     */
+    month: string;
+    aiQuestions: {
+      used: number;
+      /**
+       * Limite do mês; null = sem limite
+       */
+      limit: number | null;
+    };
+    simulationRuns: {
+      used: number;
+      /**
+       * Limite do mês; null = sem limite
+       */
+      limit: number | null;
+    };
+  } | null;
+};
+
+export type ActivatePlanDto = {
+  planId: "basic" | "plus" | "pro";
+  /**
+   * Mensal ou anual (10% de desconto); sem o campo, mensal
+   */
+  billingPeriod?: "monthly" | "annual";
+};
+
+export type ChangeBillingPeriodDto = {
+  billingPeriod: "monthly" | "annual";
+};
+
+export type DeviceListDtoOutput = {
+  data: Array<{
+    id: string;
+    platform: "ios" | "android" | "web";
+    lastSeenAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type RegisterDeviceDto = {
+  expoPushToken: string;
+  platform: "ios" | "android" | "web";
+};
+
+export type DeviceDtoOutput = {
+  id: string;
+  platform: "ios" | "android" | "web";
+  lastSeenAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type NotificationSettingsDtoOutput = {
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  budgetAlertsEnabled: boolean;
+  priceAlertsEnabled: boolean;
+  unusualSpendingAlertsEnabled: boolean;
+  updatedAt: string;
+};
+
+export type UpdateNotificationSettingsDto = {
+  pushEnabled?: boolean;
+  emailEnabled?: boolean;
+  budgetAlertsEnabled?: boolean;
+  priceAlertsEnabled?: boolean;
+  unusualSpendingAlertsEnabled?: boolean;
+};
+
+export type NotificationListDtoOutput = {
+  data: Array<{
+    id: string;
+    type:
+      | "price_alert_triggered"
+      | "test"
+      | "budget_threshold_reached"
+      | "budget_exceeded"
+      | "unusual_transaction"
+      | "report_ready"
+      | "consent_expiring"
+      | "consent_expired";
+    title: string;
+    body: string;
+    data: {
+      [key: string]: unknown;
+    };
+    readAt: string | null;
+    createdAt: string;
+  }>;
+  nextCursor: string | null;
+};
+
+export type UnreadCountDtoOutput = {
+  count: number;
+};
+
+export type TestNotificationDtoOutput = {
+  id: string;
+};
+
+export type OnboardingDtoOutput = {
+  steps: Array<{
+    step: "bank_connection" | "investor_profile" | "notification_channels";
+    status: "pending" | "completed" | "skipped";
+    updatedAt: string | null;
+  }>;
+  finished: boolean;
+};
+
+export type UpdateOnboardingStepDto = {
+  status: "completed" | "skipped";
+};
+
+export type QuestionnaireDtoOutput = {
+  version: string;
+  /**
+   * true enquanto o questionário não for revisado pelo produto
+   */
+  provisional: boolean;
+  questions: Array<{
+    id: string;
+    label: string;
+    /**
+     * rótulo curto no resumo das respostas
+     */
+    summary: string;
+    /**
+     * por que a pergunta é feita
+     */
+    why: string;
+    options: Array<{
+      id: string;
+      label: string;
+      /**
+       * a opção em poucas palavras, para o resumo
+       */
+      short: string;
+    }>;
+  }>;
+  profiles: Array<{
+    profile: "conservative" | "moderate" | "aggressive";
+    label: string;
+    description: string;
+    targetAllocation: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      targetPct: string;
+    }>;
+  }>;
+};
+
+export type CurrentInvestorProfileDtoOutput = {
+  profile: {
+    id: string;
+    /**
+     * o perfil que vale (o indicado ou o escolhido)
+     */
+    profile: "conservative" | "moderate" | "aggressive";
+    label: string;
+    /**
+     * o perfil indicado pelo questionário
+     */
+    suggestedProfile: "conservative" | "moderate" | "aggressive";
+    /**
+     * true = a pessoa trocou o indicado, com o termo aceito
+     */
+    chosenByUser: boolean;
+    score: number;
+    questionnaireVersion: string;
+    targetAllocation: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      targetPct: string;
+    }>;
+    answers: {
+      [key: string]: string;
+    };
+    createdAt: string;
+  } | null;
+};
+
+export type PreviewInvestorProfileDto = {
+  questionnaireVersion: "2026-11-1";
+  answers: {
+    goal: "protect" | "save_for_goal" | "long_term_growth" | "monthly_income";
+    horizon: "lt_1y" | "1_3y" | "3_10y" | "gt_10y";
+    drawdown: "sell_all" | "sell_part" | "hold" | "buy_more";
+    experience: "none" | "fixed_income" | "funds_some_stocks" | "diversified";
+    savings_rate: "none" | "lt_10" | "10_25" | "gt_25";
+    liquidity: "almost_all" | "more_than_half" | "small_part" | "has_reserve";
+  };
+};
+
+export type InvestorProfilePreviewDtoOutput = {
+  profile: "conservative" | "moderate" | "aggressive";
+  label: string;
+  score: number;
+  targetAllocation: Array<{
+    assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+    label: string;
+    targetPct: string;
+  }>;
+};
+
+export type SubmitInvestorProfileDto = {
+  questionnaireVersion: "2026-11-1";
+  answers: {
+    goal: "protect" | "save_for_goal" | "long_term_growth" | "monthly_income";
+    horizon: "lt_1y" | "1_3y" | "3_10y" | "gt_10y";
+    drawdown: "sell_all" | "sell_part" | "hold" | "buy_more";
+    experience: "none" | "fixed_income" | "funds_some_stocks" | "diversified";
+    savings_rate: "none" | "lt_10" | "10_25" | "gt_25";
+    liquidity: "almost_all" | "more_than_half" | "small_part" | "has_reserve";
+  };
+  /**
+   * outro perfil escolhido pela pessoa no lugar do indicado
+   */
+  chosenProfile?: "conservative" | "moderate" | "aggressive";
+  /**
+   * aceite do termo de troca de perfil; obrigatório com chosenProfile
+   */
+  acceptedChangeTerm?: true;
+};
+
+export type InvestorProfileDtoOutput = {
+  id: string;
+  /**
+   * o perfil que vale (o indicado ou o escolhido)
+   */
+  profile: "conservative" | "moderate" | "aggressive";
+  label: string;
+  /**
+   * o perfil indicado pelo questionário
+   */
+  suggestedProfile: "conservative" | "moderate" | "aggressive";
+  /**
+   * true = a pessoa trocou o indicado, com o termo aceito
+   */
+  chosenByUser: boolean;
+  score: number;
+  questionnaireVersion: string;
+  targetAllocation: Array<{
+    assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+    label: string;
+    targetPct: string;
+  }>;
+  answers: {
+    [key: string]: string;
+  };
+  createdAt: string;
+};
+
 export type HomeScreenDtoOutput = {
   generatedAt: string;
   /**
@@ -252,6 +787,428 @@ export type HomeScreenDtoOutput = {
       formatted: string;
     };
   }>;
+};
+
+export type ShellDtoOutput = {
+  firstName: string | null;
+  fullName: string | null;
+  /**
+   * "MD"; null sem nome no perfil
+   */
+  initials: string | null;
+  /**
+   * "2 de 4 bancos conectados"
+   */
+  banksLabel: string;
+  unreadNotifications: number;
+};
+
+export type ProfileScreenDtoOutput = {
+  account: {
+    displayName: string | null;
+    /**
+     * Celular em E.164
+     */
+    phone: string | null;
+    /**
+     * CPF só com o miolo (***.456.789-**)
+     */
+    cpfMasked: string | null;
+  };
+  /**
+   * null se ainda não respondeu o questionário
+   */
+  investorProfile: {
+    label: string;
+    detail: string;
+  } | null;
+  banks: {
+    /**
+     * null sem plano em vigor
+     */
+    planName: string | null;
+    used: number;
+    limit: number | null;
+    /**
+     * "2 de 4"
+     */
+    usageLabel: string;
+    /**
+     * "Você ainda tem 2 conexões no seu plano"
+     */
+    remainingLabel: string | null;
+    connections: Array<{
+      id: string;
+      institutionName: string;
+      health: "working" | "updating" | "attention" | "failed";
+      /**
+       * "Funcionando"
+       */
+      healthLabel: string;
+      message: Array<{
+        text: string;
+        isEmphasized: boolean;
+      }>;
+      /**
+       * O que o Guará vê: "Conta", "Cartão de crédito"
+       */
+      scope: Array<string>;
+      /**
+       * "Hoje, 14:30"; "—" se nunca atualizou
+       */
+      lastSyncedLabel: string;
+      /**
+       * "23/09/2027"; "—" sem data
+       */
+      consentExpiresLabel: string;
+    }>;
+  };
+};
+
+export type PlansScreenDtoOutput = {
+  /**
+   * "Você está no Plus: 4 bancos e 40 perguntas por mês"
+   */
+  subtitle: string;
+  /**
+   * "10% de desconto"
+   */
+  annualDiscountLabel: string;
+  /**
+   * null sem plano em vigor
+   */
+  current: {
+    planId: "basic" | "plus" | "pro" | "private";
+    planName: string;
+    billingPeriod: "monthly" | "annual";
+    /**
+     * "Assinatura mensal · renova em 10/10/2026"
+     */
+    renewalLabel: string;
+    /**
+     * "10/10"; null sem renovação marcada
+     */
+    nextChargeLabel: string | null;
+    banks: {
+      used: number;
+      limit: number;
+      label: string;
+    };
+    questions: {
+      monthName: string;
+      /**
+       * "12 de 40"
+       */
+      label: string;
+      usedPct: number;
+    };
+    billing: {
+      /**
+       * "Mensal"
+       */
+      periodLabel: string;
+      /**
+       * "R$ 43,90 por mês"
+       */
+      priceLabel: string;
+      otherPeriod: "monthly" | "annual";
+      /**
+       * Quanto custa no outro período
+       */
+      otherPeriodText: string;
+    };
+  } | null;
+  plans: Array<{
+    id: "basic" | "plus" | "pro";
+    name: string;
+    pitch: string;
+    isCurrent: boolean;
+    /**
+     * O plano em destaque na escolha
+     */
+    isFeatured: boolean;
+    /**
+     * "4 bancos"
+     */
+    banksLabel: string;
+    /**
+     * "40 perguntas por mês ao Guará"
+     */
+    questionsLabel: string;
+    /**
+     * O que o plano tem a mais que o anterior
+     */
+    highlights: Array<string>;
+    /**
+     * Todos os recursos, na mesma ordem em todos os planos
+     */
+    features: Array<{
+      label: string;
+      isIncluded: boolean;
+    }>;
+    /**
+     * O que a pessoa perde ao ir para este plano
+     */
+    downgradeNotice: {
+      short: string;
+      long: string;
+    } | null;
+    prices: {
+      monthly: {
+        /**
+         * No anual, o total do ano dividido por 12
+         */
+        perMonth: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        /**
+         * "cobrado todo mês" ou "cobrado R$ 474,12 por ano"
+         */
+        chargeLabel: string;
+        /**
+         * "Economize R$ 52,68"; null no mensal
+         */
+        savingsLabel: string | null;
+        /**
+         * O preço por extenso, para leitores de tela
+         */
+        spokenLabel: string;
+      };
+      annual: {
+        /**
+         * No anual, o total do ano dividido por 12
+         */
+        perMonth: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        /**
+         * "cobrado todo mês" ou "cobrado R$ 474,12 por ano"
+         */
+        chargeLabel: string;
+        /**
+         * "Economize R$ 52,68"; null no mensal
+         */
+        savingsLabel: string | null;
+        /**
+         * O preço por extenso, para leitores de tela
+         */
+        spokenLabel: string;
+      };
+    };
+  }>;
+  comparison: Array<{
+    feature: string;
+    values: Array<{
+      planId: "basic" | "plus" | "pro";
+      label: string;
+    }>;
+  }>;
+};
+
+export type QuestionnaireScreenDtoOutput = {
+  version: string;
+  questions: Array<{
+    id: string;
+    label: string;
+    /**
+     * Por que a pergunta é feita
+     */
+    why: string;
+    options: Array<{
+      id: string;
+      label: string;
+    }>;
+  }>;
+  /**
+   * Do mais cuidadoso ao mais ousado
+   */
+  profiles: Array<{
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+  }>;
+  /**
+   * null se nunca respondeu
+   */
+  current: {
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+    /**
+     * "23/09/2026"
+     */
+    answeredOn: string;
+    targets: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  } | null;
+};
+
+export type ProfileResultRequestDto = {
+  questionnaireVersion: "2026-11-1";
+  answers: {
+    goal: "protect" | "save_for_goal" | "long_term_growth" | "monthly_income";
+    horizon: "lt_1y" | "1_3y" | "3_10y" | "gt_10y";
+    drawdown: "sell_all" | "sell_part" | "hold" | "buy_more";
+    experience: "none" | "fixed_income" | "funds_some_stocks" | "diversified";
+    savings_rate: "none" | "lt_10" | "10_25" | "gt_25";
+    liquidity: "almost_all" | "more_than_half" | "small_part" | "has_reserve";
+  };
+};
+
+export type ProfileResultDtoOutput = {
+  /**
+   * O perfil que as respostas indicam
+   */
+  suggested: "conservative" | "moderate" | "aggressive";
+  answers: Array<{
+    label: string;
+    value: string;
+  }>;
+  /**
+   * Do mais cuidadoso ao mais ousado
+   */
+  profiles: Array<{
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+    description: string;
+    /**
+     * Parte em renda variável e alternativos
+     */
+    riskShare: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+    targets: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    effects: Array<{
+      kind: "comparison" | "off_target" | "no_action";
+      title: string;
+      text: string;
+    }>;
+  }>;
+  /**
+   * Todos os pares de perfis
+   */
+  comparisons: Array<{
+    from: "conservative" | "moderate" | "aggressive";
+    to: "conservative" | "moderate" | "aggressive";
+    isRiskier: boolean;
+    /**
+     * Alvo de `to` menos o de `from`, em pontos percentuais
+     */
+    differences: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      points: number;
+    }>;
+  }>;
+  change: {
+    isSameProfile: boolean;
+    /**
+     * O perfil que vale hoje contra o indicado
+     */
+    message: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+};
+
+export type NotificationsScreenDtoOutput = {
+  unreadCount: number;
+  /**
+   * "3 novas"
+   */
+  unreadLabel: string;
+  /**
+   * Por onde chega cada tipo de aviso
+   */
+  channels: Array<{
+    label: string;
+    value: string;
+  }>;
+  month: {
+    /**
+     * "Avisos enviados em setembro"
+     */
+    subtitle: string;
+    /**
+     * Quantos de cada tipo; vazio sem avisos no mês
+     */
+    items: Array<{
+      label: string;
+      value: string;
+    }>;
+  };
+};
+
+export type NotificationItemsDtoOutput = {
+  items: Array<{
+    id: string;
+    type:
+      | "price_alert_triggered"
+      | "test"
+      | "budget_threshold_reached"
+      | "budget_exceeded"
+      | "unusual_transaction"
+      | "report_ready"
+      | "consent_expiring"
+      | "consent_expired";
+    title: string;
+    text: string;
+    /**
+     * "Lobo Guará · Gastos · Hoje, 02:15"
+     */
+    meta: string;
+    isUnread: boolean;
+    /**
+     * O que o aviso abre; null se não há o que abrir
+     */
+    target: {
+      kind: "transaction" | "budget" | "price_alert" | "report_export" | "banks";
+      id: string | null;
+      /**
+       * O botão: "Revisar", "Ver"
+       */
+      label: string;
+    } | null;
+  }>;
+  nextCursor: string | null;
 };
 
 export type ReportScreenDtoOutput = {
@@ -3970,6 +4927,396 @@ export type SavedSimulationsScreenDtoOutput = {
   }>;
 };
 
+export type DeleteAccountDto = {
+  /**
+   * O usuário confirmou que quer apagar a conta e os dados
+   */
+  confirm: true;
+};
+
+export type AccountDeletionControllerRemoveData = {
+  body: DeleteAccountDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me";
+};
+
+export type AccountDeletionControllerRemoveResponses = {
+  204: void;
+};
+
+export type AccountDeletionControllerRemoveResponse =
+  AccountDeletionControllerRemoveResponses[keyof AccountDeletionControllerRemoveResponses];
+
+export type UsersControllerGetMeData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/me";
+};
+
+export type UsersControllerGetMeResponses = {
+  default: MeResponseDtoOutput;
+};
+
+export type UsersControllerGetMeResponse =
+  UsersControllerGetMeResponses[keyof UsersControllerGetMeResponses];
+
+export type UsersControllerUpdateMeData = {
+  body: UpdateMeDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me";
+};
+
+export type UsersControllerUpdateMeResponses = {
+  default: MeResponseDtoOutput;
+};
+
+export type UsersControllerUpdateMeResponse =
+  UsersControllerUpdateMeResponses[keyof UsersControllerUpdateMeResponses];
+
+export type UsersControllerSetCpfData = {
+  body: SetCpfDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me/cpf";
+};
+
+export type UsersControllerSetCpfResponses = {
+  default: MeResponseDtoOutput;
+};
+
+export type UsersControllerSetCpfResponse =
+  UsersControllerSetCpfResponses[keyof UsersControllerSetCpfResponses];
+
+export type AuthControllerCheckData = {
+  body: EmailStatusDto;
+  path?: never;
+  query?: never;
+  url: "/v1/auth/email-status";
+};
+
+export type AuthControllerCheckResponses = {
+  200: EmailStatusResponseDtoOutput;
+};
+
+export type AuthControllerCheckResponse =
+  AuthControllerCheckResponses[keyof AuthControllerCheckResponses];
+
+export type AuthControllerLoginData = {
+  body: LoginDto;
+  path?: never;
+  query?: never;
+  url: "/v1/auth/login";
+};
+
+export type AuthControllerLoginResponses = {
+  200: LoginResponseDtoOutput;
+};
+
+export type AuthControllerLoginResponse =
+  AuthControllerLoginResponses[keyof AuthControllerLoginResponses];
+
+export type PlansControllerListData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/plans";
+};
+
+export type PlansControllerListResponses = {
+  default: PlanListDtoOutput;
+};
+
+export type PlansControllerListResponse =
+  PlansControllerListResponses[keyof PlansControllerListResponses];
+
+export type PlansControllerMineData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/me/plan";
+};
+
+export type PlansControllerMineResponses = {
+  default: MyPlanDtoOutput;
+};
+
+export type PlansControllerMineResponse =
+  PlansControllerMineResponses[keyof PlansControllerMineResponses];
+
+export type PlansControllerActivateData = {
+  body: ActivatePlanDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me/plan";
+};
+
+export type PlansControllerActivateResponses = {
+  default: MyPlanDtoOutput;
+};
+
+export type PlansControllerActivateResponse =
+  PlansControllerActivateResponses[keyof PlansControllerActivateResponses];
+
+export type PlansControllerChangeBillingPeriodData = {
+  body: ChangeBillingPeriodDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me/plan/billing-period";
+};
+
+export type PlansControllerChangeBillingPeriodResponses = {
+  default: MyPlanDtoOutput;
+};
+
+export type PlansControllerChangeBillingPeriodResponse =
+  PlansControllerChangeBillingPeriodResponses[keyof PlansControllerChangeBillingPeriodResponses];
+
+export type NotificationsControllerListDevicesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/me/devices";
+};
+
+export type NotificationsControllerListDevicesResponses = {
+  default: DeviceListDtoOutput;
+};
+
+export type NotificationsControllerListDevicesResponse =
+  NotificationsControllerListDevicesResponses[keyof NotificationsControllerListDevicesResponses];
+
+export type NotificationsControllerRegisterDeviceData = {
+  body: RegisterDeviceDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me/devices";
+};
+
+export type NotificationsControllerRegisterDeviceResponses = {
+  200: DeviceDtoOutput;
+};
+
+export type NotificationsControllerRegisterDeviceResponse =
+  NotificationsControllerRegisterDeviceResponses[keyof NotificationsControllerRegisterDeviceResponses];
+
+export type NotificationsControllerRemoveDeviceData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/me/devices/{id}";
+};
+
+export type NotificationsControllerRemoveDeviceResponses = {
+  204: void;
+};
+
+export type NotificationsControllerRemoveDeviceResponse =
+  NotificationsControllerRemoveDeviceResponses[keyof NotificationsControllerRemoveDeviceResponses];
+
+export type NotificationsControllerGetSettingsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/me/notification-settings";
+};
+
+export type NotificationsControllerGetSettingsResponses = {
+  default: NotificationSettingsDtoOutput;
+};
+
+export type NotificationsControllerGetSettingsResponse =
+  NotificationsControllerGetSettingsResponses[keyof NotificationsControllerGetSettingsResponses];
+
+export type NotificationsControllerUpdateSettingsData = {
+  body: UpdateNotificationSettingsDto;
+  path?: never;
+  query?: never;
+  url: "/v1/me/notification-settings";
+};
+
+export type NotificationsControllerUpdateSettingsResponses = {
+  default: NotificationSettingsDtoOutput;
+};
+
+export type NotificationsControllerUpdateSettingsResponse =
+  NotificationsControllerUpdateSettingsResponses[keyof NotificationsControllerUpdateSettingsResponses];
+
+export type InboxControllerListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+    /**
+     * Itens por página
+     */
+    limit?: number;
+    /**
+     * true: só as não lidas
+     */
+    unread?: "true" | "false";
+  };
+  url: "/v1/notifications";
+};
+
+export type InboxControllerListResponses = {
+  default: NotificationListDtoOutput;
+};
+
+export type InboxControllerListResponse =
+  InboxControllerListResponses[keyof InboxControllerListResponses];
+
+export type InboxControllerUnreadCountData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/notifications/unread-count";
+};
+
+export type InboxControllerUnreadCountResponses = {
+  default: UnreadCountDtoOutput;
+};
+
+export type InboxControllerUnreadCountResponse =
+  InboxControllerUnreadCountResponses[keyof InboxControllerUnreadCountResponses];
+
+export type InboxControllerMarkAllReadData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/notifications/read-all";
+};
+
+export type InboxControllerMarkAllReadResponses = {
+  204: void;
+};
+
+export type InboxControllerMarkAllReadResponse =
+  InboxControllerMarkAllReadResponses[keyof InboxControllerMarkAllReadResponses];
+
+export type InboxControllerSendTestData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/notifications/test";
+};
+
+export type InboxControllerSendTestResponses = {
+  201: TestNotificationDtoOutput;
+};
+
+export type InboxControllerSendTestResponse =
+  InboxControllerSendTestResponses[keyof InboxControllerSendTestResponses];
+
+export type InboxControllerMarkReadData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/notifications/{id}/read";
+};
+
+export type InboxControllerMarkReadResponses = {
+  204: void;
+};
+
+export type InboxControllerMarkReadResponse =
+  InboxControllerMarkReadResponses[keyof InboxControllerMarkReadResponses];
+
+export type OnboardingControllerGetStateData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/onboarding";
+};
+
+export type OnboardingControllerGetStateResponses = {
+  default: OnboardingDtoOutput;
+};
+
+export type OnboardingControllerGetStateResponse =
+  OnboardingControllerGetStateResponses[keyof OnboardingControllerGetStateResponses];
+
+export type OnboardingControllerUpdateStepData = {
+  body: UpdateOnboardingStepDto;
+  path: {
+    step: "bank_connection" | "investor_profile" | "notification_channels";
+  };
+  query?: never;
+  url: "/v1/onboarding/steps/{step}";
+};
+
+export type OnboardingControllerUpdateStepResponses = {
+  default: OnboardingDtoOutput;
+};
+
+export type OnboardingControllerUpdateStepResponse =
+  OnboardingControllerUpdateStepResponses[keyof OnboardingControllerUpdateStepResponses];
+
+export type InvestorProfileControllerGetQuestionnaireData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/investor-profile/questionnaire";
+};
+
+export type InvestorProfileControllerGetQuestionnaireResponses = {
+  default: QuestionnaireDtoOutput;
+};
+
+export type InvestorProfileControllerGetQuestionnaireResponse =
+  InvestorProfileControllerGetQuestionnaireResponses[keyof InvestorProfileControllerGetQuestionnaireResponses];
+
+export type InvestorProfileControllerGetCurrentData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/investor-profile";
+};
+
+export type InvestorProfileControllerGetCurrentResponses = {
+  default: CurrentInvestorProfileDtoOutput;
+};
+
+export type InvestorProfileControllerGetCurrentResponse =
+  InvestorProfileControllerGetCurrentResponses[keyof InvestorProfileControllerGetCurrentResponses];
+
+export type InvestorProfileControllerSubmitData = {
+  body: SubmitInvestorProfileDto;
+  path?: never;
+  query?: never;
+  url: "/v1/investor-profile";
+};
+
+export type InvestorProfileControllerSubmitResponses = {
+  201: InvestorProfileDtoOutput;
+};
+
+export type InvestorProfileControllerSubmitResponse =
+  InvestorProfileControllerSubmitResponses[keyof InvestorProfileControllerSubmitResponses];
+
+export type InvestorProfileControllerPreviewData = {
+  body: PreviewInvestorProfileDto;
+  path?: never;
+  query?: never;
+  url: "/v1/investor-profile/preview";
+};
+
+export type InvestorProfileControllerPreviewResponses = {
+  200: InvestorProfilePreviewDtoOutput;
+};
+
+export type InvestorProfileControllerPreviewResponse =
+  InvestorProfileControllerPreviewResponses[keyof InvestorProfileControllerPreviewResponses];
+
 export type HomeScreenControllerGetData = {
   body?: never;
   path?: never;
@@ -3983,6 +5330,117 @@ export type HomeScreenControllerGetResponses = {
 
 export type HomeScreenControllerGetResponse =
   HomeScreenControllerGetResponses[keyof HomeScreenControllerGetResponses];
+
+export type AccountScreenControllerGetShellData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/shell";
+};
+
+export type AccountScreenControllerGetShellResponses = {
+  default: ShellDtoOutput;
+};
+
+export type AccountScreenControllerGetShellResponse =
+  AccountScreenControllerGetShellResponses[keyof AccountScreenControllerGetShellResponses];
+
+export type AccountScreenControllerGetProfileData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/profile";
+};
+
+export type AccountScreenControllerGetProfileResponses = {
+  default: ProfileScreenDtoOutput;
+};
+
+export type AccountScreenControllerGetProfileResponse =
+  AccountScreenControllerGetProfileResponses[keyof AccountScreenControllerGetProfileResponses];
+
+export type PlansScreenControllerGetPlansData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/plans";
+};
+
+export type PlansScreenControllerGetPlansResponses = {
+  default: PlansScreenDtoOutput;
+};
+
+export type PlansScreenControllerGetPlansResponse =
+  PlansScreenControllerGetPlansResponses[keyof PlansScreenControllerGetPlansResponses];
+
+export type InvestorProfileScreenControllerGetQuestionnaireData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investor-profile";
+};
+
+export type InvestorProfileScreenControllerGetQuestionnaireResponses = {
+  default: QuestionnaireScreenDtoOutput;
+};
+
+export type InvestorProfileScreenControllerGetQuestionnaireResponse =
+  InvestorProfileScreenControllerGetQuestionnaireResponses[keyof InvestorProfileScreenControllerGetQuestionnaireResponses];
+
+export type InvestorProfileScreenControllerGetResultData = {
+  body: ProfileResultRequestDto;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investor-profile/result";
+};
+
+export type InvestorProfileScreenControllerGetResultResponses = {
+  200: ProfileResultDtoOutput;
+};
+
+export type InvestorProfileScreenControllerGetResultResponse =
+  InvestorProfileScreenControllerGetResultResponses[keyof InvestorProfileScreenControllerGetResultResponses];
+
+export type NotificationsScreenControllerGetSummaryData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/notifications";
+};
+
+export type NotificationsScreenControllerGetSummaryResponses = {
+  default: NotificationsScreenDtoOutput;
+};
+
+export type NotificationsScreenControllerGetSummaryResponse =
+  NotificationsScreenControllerGetSummaryResponses[keyof NotificationsScreenControllerGetSummaryResponses];
+
+export type NotificationsScreenControllerListItemsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+    /**
+     * Itens por página
+     */
+    limit?: number;
+    /**
+     * Sem ele, todos os assuntos
+     */
+    topic?: "spending" | "investments" | "account";
+  };
+  url: "/v1/screens/notifications/items";
+};
+
+export type NotificationsScreenControllerListItemsResponses = {
+  default: NotificationItemsDtoOutput;
+};
+
+export type NotificationsScreenControllerListItemsResponse =
+  NotificationsScreenControllerListItemsResponses[keyof NotificationsScreenControllerListItemsResponses];
 
 export type ReportScreenControllerGetData = {
   body?: never;

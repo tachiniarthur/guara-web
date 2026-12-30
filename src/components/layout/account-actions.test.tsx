@@ -6,7 +6,7 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace }) }));
 
 const signOut = vi.fn(async () => {});
-vi.mock("@/features/acesso/session", () => ({
+vi.mock("@/lib/session", () => ({
   useSession: () => ({ live: false, status: "signedIn", refresh: vi.fn(), signOut }),
 }));
 

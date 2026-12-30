@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { useChatStream } from "@/features/conversas/stream";
+import { useChatPanel } from "@/stores/chat-panel";
+import { useOnboardingBanks } from "@/stores/onboarding-banks";
+import { useProfileAnswers } from "@/stores/profile-answers";
+import { useSavedSimulations, type SavedSimulation } from "@/stores/saved-simulations";
 
-import { useChatPanel } from "./chat-panel";
-import { useOnboardingBanks } from "./onboarding-banks";
-import { useProfileAnswers } from "./profile-answers";
-import { resetAccountStores } from "./reset-account";
-import { useSavedSimulations, type SavedSimulation } from "./saved-simulations";
+import { resetAccountStores } from "./reset-account-stores";
 
 describe("dados da conta nas stores", () => {
   it("ao sair, somem da memória e do navegador", () => {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { cn } from "@/lib/utils";
@@ -12,8 +13,6 @@ const tones = {
   offline: { border: "border-tucano", icon: "bg-tucano-bg text-tucano" },
   neutral: { border: "border-mist", icon: "bg-shade text-mist" },
 } as const;
-
-const subscribeNothing = () => () => {};
 
 /**
  * Aviso flutuante: no topo para erro e falta de internet (abaixo do cabeçalho no celular) e no
@@ -36,11 +35,7 @@ export function StatusToast({
 }) {
   const [open, setOpen] = useState(true);
   // Fora da área de conteúdo (que amplia no desktop), direto no corpo da página.
-  const mounted = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
   if (!mounted) return null;
 
   // A saída acontece dentro do portal (o `data-presence` precisa ficar acima do aviso no DOM).

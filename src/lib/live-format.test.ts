@@ -1,4 +1,12 @@
-import { lastDayOf, monthsBetween, pastMonthOrNull, shiftMonth } from "./live-format";
+import { EMPTY_VALUE } from "@/lib/format";
+
+import {
+  lastDayOf,
+  monthsBetween,
+  pastMonthOrNull,
+  shiftMonth,
+  withFirstName,
+} from "./live-format";
 
 describe("meses (yyyy-MM)", () => {
   it("desloca, conta e acha o último dia, virando o ano", () => {
@@ -20,4 +28,10 @@ describe("meses (yyyy-MM)", () => {
     expect(pastMonthOrNull("abc", now)).toBeNull();
     expect(pastMonthOrNull(null, now)).toBeNull();
   });
+});
+
+it("saudação com o primeiro nome; sem nome no perfil, só a saudação", () => {
+  expect(withFirstName("Oi", "Marina")).toBe("Oi, Marina");
+  expect(withFirstName("Boa tarde", EMPTY_VALUE)).toBe("Boa tarde");
+  expect(withFirstName("Olá", "")).toBe("Olá");
 });

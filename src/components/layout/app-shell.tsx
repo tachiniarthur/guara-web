@@ -16,7 +16,7 @@ import { BottomNav } from "./bottom-nav";
 import { ChatOverlay, ChatPanel } from "./chat-panel";
 import { CHAT_WIDTH, HISTORY_WIDTH } from "./chat-sizes";
 import { ConversarFabCompact } from "./conversar-fab";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { usePrefetchScreens } from "@/features/prefetch/use-prefetch-screens";
 
 import { HistoryHandle, HistoryPanel } from "./history-panel";

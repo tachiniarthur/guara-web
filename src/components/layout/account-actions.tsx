@@ -2,39 +2,40 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { useDismiss } from "@/hooks/use-dismiss";
 import { accountLinks } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-const subscribeNothing = () => () => {};
-
 const itemClass =
   "flex min-h-11 w-full items-center gap-3 rounded-[0.875rem] border-none bg-transparent px-3 text-left text-15 font-semibold text-sand no-underline hover:bg-shade";
 
+type SignOutProps = {
+  onClose: () => void;
+  /** Encerra também as sessões dos outros aparelhos. */
+  everywhere?: boolean;
+};
+
 /** "Quer mesmo sair?": confirma antes de encerrar a sessão e voltar para a entrada. */
-export function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SignOutDialog({ open, ...props }: SignOutProps & { open: boolean }) {
   // No `body`: dentro do menu lateral (sticky) o diálogo ficaria por baixo do conteúdo.
-  const mounted = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
   if (!mounted) return null;
   return createPortal(
-    <Presence show={open}>{open && <SignOutConfirm onClose={onClose} />}</Presence>,
+    <Presence show={open}>{open && <SignOutConfirm {...props} />}</Presence>,
     document.body,
   );
 }
 
-function SignOutConfirm({ onClose }: { onClose: () => void }) {
+function SignOutConfirm({ onClose, everywhere = false }: SignOutProps) {
   const router = useRouter();
   const { signOut } = useSession();
   const [leaving, setLeaving] = useState(false);
@@ -42,7 +43,7 @@ function SignOutConfirm({ onClose }: { onClose: () => void }) {
   async function leave() {
     setLeaving(true);
     try {
-      await signOut();
+      await signOut({ everywhere });
       router.replace("/boas-vindas");
     } finally {
       setLeaving(false);
@@ -51,7 +52,7 @@ function SignOutConfirm({ onClose }: { onClose: () => void }) {
 
   return (
     <ConfirmDialog
-      title="Sair da conta?"
+      title={everywhere ? "Sair de todos os aparelhos?" : "Sair da conta?"}
       centered
       onClose={onClose}
       actions={
@@ -72,8 +73,9 @@ function SignOutConfirm({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="m-0 text-15 leading-[1.5] text-mist">
-        Você volta para a tela de entrada. Seus dados continuam guardados; é só entrar de novo
-        quando quiser.
+        {everywhere
+          ? "Todos os aparelhos saem da conta, inclusive este. Seus dados continuam guardados; é só entrar de novo."
+          : "Você volta para a tela de entrada. Seus dados continuam guardados; é só entrar de novo quando quiser."}
       </p>
     </ConfirmDialog>
   );
@@ -143,11 +145,7 @@ export function AccountPopover({
   const menuId = useId();
   const wrapper = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const mounted = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
 
   // Esc e um toque fora (do botão e do menu) fecham.
   useDismiss({ isOpen: open, refs: [wrapper, menu], onDismiss: () => setOpen(false) });

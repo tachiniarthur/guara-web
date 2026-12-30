@@ -3,6 +3,9 @@ import { z } from "zod";
 import { env } from "./env";
 import { getSupabase } from "./supabase";
 
+/** Endereço de um recurso da API. */
+export type ApiPath = `/v1/${string}`;
+
 export type ApiErrorCode =
   | "bad_request"
   | "validation_failed"
@@ -117,35 +120,49 @@ async function authHeader(): Promise<Record<string, string>> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-/**
- * Chama a API do Guará com o token da sessão e valida a resposta com o schema. `path` começa em
- * `/v1/`.
- */
-export async function apiRequest<T>(
-  path: `/v1/${string}`,
-  schema: z.ZodType<T>,
-  { method = "GET", body, signal }: { method?: string; body?: unknown; signal?: AbortSignal } = {},
-): Promise<T> {
+/** Quanto esperar uma resposta: a API de teste leva até uns 50 s para acordar. */
+const RESPONSE_TIMEOUT = 60_000;
+
+/** A resposta da API para um pedido com o token da sessão, ou `ApiError`. */
+async function send(path: ApiPath, init: RequestInit): Promise<Response> {
   if (!env.apiUrl) throw new ApiError("unavailable", "A API não está configurada.");
   let response: Response;
   try {
     response = await fetch(`${env.apiUrl.replace(/\/+$/, "")}${path}`, {
-      method,
-      signal,
-      headers: {
-        Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(await authHeader()),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...init,
+      headers: { ...init.headers, ...(await authHeader()) },
     });
   } catch (error) {
+    // Quem pediu desistiu (saiu da tela, parou a resposta): não é uma falha para mostrar.
     if (error instanceof Error && error.name === "AbortError") throw error;
-    // Tempo esgotado (`AbortSignal.timeout`): a internet está lá, quem não respondeu foi a API.
+    // Tempo esgotado: a internet está lá, quem não respondeu foi a API.
     if (error instanceof Error && error.name === "TimeoutError") throw new ApiError("unavailable");
     throw new ApiError("network");
   }
   if (!response.ok) throw await errorFrom(response);
+  return response;
+}
+
+function withTimeout(signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(RESPONSE_TIMEOUT);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+/** Chama a API do Guará e valida a resposta com o schema. */
+export async function apiRequest<T>(
+  path: ApiPath,
+  schema: z.ZodType<T>,
+  { method = "GET", body, signal }: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
+  const response = await send(path, {
+    method,
+    signal: withTimeout(signal),
+    headers: {
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
   // 204 (excluir): sem corpo para ler.
   if (response.status === 204) return schema.parse(undefined);
   return schema.parse(await response.json());
@@ -154,50 +171,36 @@ export async function apiRequest<T>(
 /**
  * `POST` que responde em streaming (Server-Sent Events): devolve o corpo para ler aos poucos.
  * Erros antes do streaming (limite, conflito, sessão) chegam em JSON e viram `ApiError`, como no
- * `apiRequest`. Fechar o `signal` corta a conexão (a API para de gerar a resposta).
+ * `apiRequest`. Fechar o `signal` corta a conexão (a API para de gerar a resposta). Sem limite de
+ * tempo: ele cortaria uma resposta longa no meio.
  */
 export async function apiStream(
-  path: `/v1/${string}`,
+  path: ApiPath,
   body: unknown,
   signal?: AbortSignal,
 ): Promise<ReadableStream<Uint8Array>> {
-  if (!env.apiUrl) throw new ApiError("unavailable", "A API não está configurada.");
-  let response: Response;
-  try {
-    response = await fetch(`${env.apiUrl.replace(/\/+$/, "")}${path}`, {
-      method: "POST",
-      signal,
-      headers: {
-        Accept: "text/event-stream",
-        "Content-Type": "application/json",
-        ...(await authHeader()),
-      },
-      body: JSON.stringify(body),
-    });
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") throw error;
-    throw new ApiError("network");
-  }
-  if (!response.ok) throw await errorFrom(response);
+  const response = await send(path, {
+    method: "POST",
+    signal,
+    headers: { Accept: "text/event-stream", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
   if (!response.body) throw new ApiError("internal");
   return response.body;
 }
 
-/** Baixa um arquivo da API (com o token da sessão) e devolve o conteúdo e o nome dele. */
-export async function apiDownload(
-  path: `/v1/${string}`,
-): Promise<{ blob: Blob; fileName: string | null }> {
-  if (!env.apiUrl) throw new ApiError("unavailable", "A API não está configurada.");
-  let response: Response;
-  try {
-    response = await fetch(`${env.apiUrl.replace(/\/+$/, "")}${path}`, {
-      headers: await authHeader(),
-    });
-  } catch {
-    throw new ApiError("network");
-  }
-  if (!response.ok) throw await errorFrom(response);
+/** Baixa um arquivo da API e devolve o conteúdo e o nome dele. */
+export async function apiDownload(path: ApiPath): Promise<{ blob: Blob; fileName: string | null }> {
+  const response = await send(path, { signal: withTimeout() });
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const fileName = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? null;
   return { blob: await response.blob(), fileName };
+}
+
+/**
+ * Acorda a API de teste, que dorme quando fica parada: o primeiro pedido sai enquanto a pessoa
+ * ainda lê a tela. Só adianta trabalho, então uma falha aqui não importa.
+ */
+export function wakeApi(): void {
+  void apiRequest("/v1/health", z.unknown()).catch(() => undefined);
 }
