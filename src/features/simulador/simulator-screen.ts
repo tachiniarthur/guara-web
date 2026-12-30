@@ -31,8 +31,8 @@ export type TimelineSection = RetirementSimulation["milestones"];
 export type CompositionSection = RetirementSimulation["composition"];
 
 export const RETIREMENT_PATH = "/v1/screens/simulator/retirement";
-export const GOAL_PATH = "/v1/screens/simulator/goal";
-export const SPENDING_CUT_PATH = "/v1/screens/simulator/spending-cut";
+const GOAL_PATH = "/v1/screens/simulator/goal";
+const SPENDING_CUT_PATH = "/v1/screens/simulator/spending-cut";
 
 /** Cada ajuste gera uma resposta nova: ela não precisa ficar muito tempo na memória. */
 const ADJUSTED_CACHE_TIME = 60_000;

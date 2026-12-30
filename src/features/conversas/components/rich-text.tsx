@@ -42,7 +42,7 @@ export function parseBlocks(text: string): Block[] {
 }
 
 /** `**negrito**` vira <strong>; o resto é texto (nada de HTML vindo da resposta). */
-export function inline(text: string): ReactNode {
+function inline(text: string): ReactNode {
   return text
     .split(/(\*\*[^*]+\*\*)/g)
     .map((part, i) =>

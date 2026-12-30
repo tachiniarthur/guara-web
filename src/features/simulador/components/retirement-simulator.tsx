@@ -2,7 +2,7 @@
 
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { formatWhole } from "@/lib/live-format";
+import { formatWhole } from "@/lib/format";
 
 import { formatYearlyRate, formatYears } from "../premises";
 import { useRetirementSimulator, type RetirementSimulation } from "../simulator-screen";

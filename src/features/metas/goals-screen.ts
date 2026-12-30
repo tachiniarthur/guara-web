@@ -2,11 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { z } from "zod";
 
 import { apiRequest } from "@/lib/api";
-import type {
-  GoalPreviewDtoOutput,
-  GoalScreenDtoOutput,
-  GoalsScreenDtoOutput,
-} from "@/lib/api-contract/types.gen";
+import type { GoalScreenDtoOutput, GoalsScreenDtoOutput } from "@/lib/api-contract/types.gen";
 import {
   zGoalPositionOptionsDtoOutput,
   zGoalPreviewDtoOutput,
@@ -21,7 +17,6 @@ import type { GoalInput } from "./goal-input";
 export type GoalsScreenData = GoalsScreenDtoOutput;
 export type GoalView = GoalScreenDtoOutput;
 export type GoalStatus = GoalView["status"];
-export type GoalPreview = GoalPreviewDtoOutput;
 
 export const GOALS_SCREEN_PATH = "/v1/screens/goals";
 

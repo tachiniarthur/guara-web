@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Interruptor (48×28; "sm": 40×24): trilho amarelo-tucano ligado, bolinha escura à direita. */
-export function Switch({
+function Switch({
   size = "md",
   className,
   ...props

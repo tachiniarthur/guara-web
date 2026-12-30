@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { SlidingGroup } from "./sliding-group";
 
-export type SegmentOption<T extends string> = { value: T; label: ReactNode; ariaLabel?: string };
+type SegmentOption<T extends string> = { value: T; label: ReactNode; ariaLabel?: string };
 
 type SegmentedControlProps<T extends string> = {
   options: readonly SegmentOption<T>[];

@@ -23,20 +23,22 @@ import { SummaryCard } from "@/features/inicio/components/summary-card";
 import { useSession } from "@/lib/session";
 import { useHomeScreen } from "@/features/inicio/home-screen";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { withFirstName } from "@/lib/live-format";
+import { greeting, withFirstName } from "@/lib/greeting";
+import { monthLabels } from "@/lib/months";
+import { capitalize } from "@/lib/text";
 import { formatDate } from "@/lib/format";
-import { capitalize, greeting, monthLabels } from "@/lib/live-format";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { HOME_BLOCKS } from "@/features/inicio/layout";
 import { EditableGrid } from "@/features/layout/components/editable-grid";
 import { EditLayoutButton, LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
 import { useScreenLayout } from "@/features/layout/use-screen-layout";
+
+import { HOME_BLOCKS } from "./home-blocks";
 
 /**
  * Início: resumo do mês, visão geral e detalhes, com os dados da API. Quem ainda não conectou
  * banco vê os primeiros passos.
  */
-export function InicioScreen() {
+export function HomeScreen() {
   const { live } = useSession();
   const home = useHomeScreen({ enabled: live });
   const layout = useScreenLayout("home", HOME_BLOCKS);

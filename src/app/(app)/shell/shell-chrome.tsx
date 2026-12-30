@@ -1,7 +1,7 @@
 "use client";
 
 import { BottomNav } from "@/components/layout/bottom-nav";
-import { ConversarFabCompact } from "@/components/layout/conversar-fab";
+import { ChatFab } from "@/components/layout/chat-fab";
 import { PANEL_EXIT_MS, Presence } from "@/components/ui/presence";
 import { ChatOverlay } from "@/features/conversas/components/chat-overlay";
 import { HistoryHandle } from "@/features/conversas/components/history-handle";
@@ -49,9 +49,7 @@ export function ShellChrome({ chat }: { chat: ChatLayout }) {
       {hasTabletHandle && (
         <HistoryHandle className={cn("hidden md:flex", config.aside !== false && "lg:hidden")} />
       )}
-      {config.mobileFab && (
-        <ConversarFabCompact position={config.mobileFab} className="md:hidden" />
-      )}
+      {config.mobileFab && <ChatFab position={config.mobileFab} className="md:hidden" />}
       {config.bottomNav && <BottomNav className="md:hidden" />}
     </>
   );

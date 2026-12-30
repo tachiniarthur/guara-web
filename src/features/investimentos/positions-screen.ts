@@ -12,7 +12,7 @@ import { apiQuery, invalidateApi, type ApiPath } from "@/lib/api-query";
 import { INVESTMENTS_SCREEN_PATH, type PositionItem } from "./investments-screen";
 
 export type PositionsScreenData = PositionsScreenDtoOutput;
-export type DuplicatesScreenData = DuplicatesScreenDtoOutput;
+type DuplicatesScreenData = DuplicatesScreenDtoOutput;
 export type DuplicatePair = DuplicatesScreenData["pairs"][number];
 export type DuplicateSide = DuplicatePair["manual"];
 

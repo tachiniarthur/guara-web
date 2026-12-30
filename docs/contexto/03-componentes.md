@@ -9,7 +9,7 @@ mobile; **toda tela leva `header={<MobileHeader …/>}`**), `Page` (respiros por
 detail|form|none`; props `header`, `padding`, `zoom`, `fill`) + `PageTitle` + `DetailHeader`,
 `AccountMenu`/`AccountActions`/`UserChip`, `PrivacyToggle` e `ValuesMask` (oculta "R$"), `CountUpNumbers`,
 `SettingsEffects` (aplica tamanho de texto/reduzir movimento), `ChatPanel`/`ChatSheet`/`HistoryPanel`/
-`ConversarFab` (chat), `Brand`.
+`ChatFab` (chat), `Brand`.
 
 ## UI (`components/ui`, 40 arquivos, todos próprios)
 

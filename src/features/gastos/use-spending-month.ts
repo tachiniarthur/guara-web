@@ -1,6 +1,6 @@
 import { formatDate } from "@/lib/format";
-import { futureMonthOrNull, labelsOfMonth, pastMonthOrNull, shiftMonth } from "@/lib/live-format";
-import { useGastosMonth } from "@/stores/gastos-month";
+import { futureMonthOrNull, labelsOfMonth, pastMonthOrNull, shiftMonth } from "@/lib/months";
+import { useChosenSpendingMonth } from "@/stores/spending-month";
 
 import type { MonthOption } from "./components/month-picker";
 
@@ -11,7 +11,7 @@ const PAST_MONTHS = 12;
  * Opções do seletor de mês, do mais novo ao mais velho: a previsão dos próximos meses, o mês atual
  * e os anteriores.
  */
-export function spendingMonthOptions(currentMonth: string, projectedMonths: number): MonthOption[] {
+function spendingMonthOptions(currentMonth: string, projectedMonths: number): MonthOption[] {
   const toOption = (delta: number, section: string): MonthOption => {
     const value = shiftMonth(currentMonth, delta);
     return { value, long: labelsOfMonth(value).long, section };
@@ -28,8 +28,8 @@ export function spendingMonthOptions(currentMonth: string, projectedMonths: numb
 export function useSpendingMonth({ projectedMonths }: { projectedMonths: number }) {
   const now = new Date();
   const currentMonth = formatDate(now, "yyyy-MM");
-  const chosen = useGastosMonth((state) => state.month);
-  const setChosen = useGastosMonth((state) => state.setMonth);
+  const chosen = useChosenSpendingMonth((state) => state.month);
+  const setChosen = useChosenSpendingMonth((state) => state.setMonth);
   // Um mês guardado que já saiu da lista (virou o ano) volta ao atual.
   const pastMonth = pastMonthOrNull(chosen, now, PAST_MONTHS - 1);
   const futureMonth = futureMonthOrNull(chosen, now, projectedMonths);

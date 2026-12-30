@@ -11,7 +11,7 @@ import {
   TextInput,
 } from "@/components/ui/form";
 import { Note } from "@/components/ui/note";
-import { shiftMonth } from "@/lib/live-format";
+import { shiftMonth } from "@/lib/months";
 import { cn } from "@/lib/utils";
 
 import {

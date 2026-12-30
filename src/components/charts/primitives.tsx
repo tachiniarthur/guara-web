@@ -62,10 +62,9 @@ export const buildBar = (index: number) => ({
   className: "build-bar",
   style: { animationDelay: `${index * 90}ms` },
 });
-export const buildLine = { pathLength: 1, className: "build-line" } as const;
 export const buildAfter = { className: "build-after" } as const;
 
-export const revealClass = {
+const revealClass = {
   wipe: "animate-reveal-x",
   rise: "animate-reveal-y",
   none: "",

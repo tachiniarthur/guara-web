@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/components/layout/brand";
+import { DetailHeader, Page } from "@/components/layout/page";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
@@ -71,7 +74,7 @@ export function PreviewListPanel({
   className,
 }: {
   title: string;
-  items: readonly { icon: IconName; titulo: string; texto?: string; valor?: string }[];
+  items: readonly { icon: IconName; title: string; description?: string; value?: string }[];
   note?: ReactNode;
   className?: string;
 }) {
@@ -81,11 +84,11 @@ export function PreviewListPanel({
       <RowList>
         {items.map((item, i) => (
           <ListRow
-            key={item.titulo}
-            title={item.titulo}
-            meta={item.texto}
-            value={item.valor}
-            valueMeta={item.valor ? <></> : undefined}
+            key={item.title}
+            title={item.title}
+            meta={item.description}
+            value={item.value}
+            valueMeta={item.value ? <></> : undefined}
             divider={i < items.length - 1}
             leading={<RowIcon icon={item.icon} />}
           />
@@ -93,5 +96,59 @@ export function PreviewListPanel({
       </RowList>
       {note && <p className="m-0 text-13 leading-[1.55] text-caption">{note}</p>}
     </Panel>
+  );
+}
+
+/**
+ * Molde das telas sem dados de quem ainda não conectou banco: estado vazio com o próximo passo,
+ * cards de apoio e, no desktop, quatro números em "—".
+ */
+export function NewUserScreen({
+  title,
+  subtitle,
+  stats,
+  empty,
+  side,
+  sideGridOnTablet,
+}: {
+  title: string;
+  subtitle: string;
+  stats: { label: string; hint: string }[];
+  empty: { icon: IconName; title: string; message: string; actions: ReactNode };
+  side: ReactNode[];
+  /** No tablet, os cards de apoio ficam lado a lado. */
+  sideGridOnTablet?: boolean;
+}) {
+  return (
+    <Page
+      padding="detail"
+      zoom={1.4}
+      className="gap-4 @tab:gap-5 @desk:gap-6"
+      header={<NewUserHeader title={title} />}
+    >
+      <Breadcrumb className="hidden flex-wrap @tab:flex" items={[{ label: title }]} />
+      <DetailHeader title={title} subtitle={subtitle} />
+      <div className="flex flex-col gap-4 @tab:gap-5 @desk:hidden">
+        <EmptyState icon={empty.icon} title={empty.title} actions={empty.actions}>
+          {empty.message}
+        </EmptyState>
+        {sideGridOnTablet ? (
+          <div className="flex flex-col gap-4 @tab:grid @tab:grid-cols-2 @tab:items-stretch">
+            {side}
+          </div>
+        ) : (
+          side
+        )}
+      </div>
+      <div className="hidden flex-col gap-6 @desk:flex">
+        <EmptyStatTiles items={stats} />
+        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-stretch gap-5">
+          <EmptyState icon={empty.icon} title={empty.title} actions={empty.actions} large>
+            {empty.message}
+          </EmptyState>
+          <div className="flex min-w-0 flex-col gap-4 [&>*:last-child]:grow">{side}</div>
+        </div>
+      </div>
+    </Page>
   );
 }

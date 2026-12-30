@@ -1,5 +1,5 @@
 /** Texto sem acentos, maiúsculas nem espaços nas pontas, para comparar buscas. */
-export function normalizeForSearch(text: string): string {
+function normalizeForSearch(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
-import { shiftMonth } from "@/lib/live-format";
+import { shiftMonth } from "@/lib/months";
 
 import { getCurrentMonth, getNewExpenseFields } from "../planned-expense-input";
 import { PlannedExpenseForm } from "./planned-expense-form";

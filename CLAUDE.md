@@ -13,7 +13,7 @@ Toda chamada HTTP passa por `lib/api.ts` (`apiRequest` + schema zod); Supabase s
 Mapa completo em `docs/contexto/README.md` (visão geral, rotas, componentes, integração com a API,
 fluxos, padrões, pontos de atenção). Confira sempre o código atual antes de alterar.
 O questionário de perfil de investidor (onboarding e `/perfil/investidor`) vem da API e grava nela
-(`features/onboarding/questionnaire.ts`); não volte a escrever perguntas ou pontuação no Web.
+(`features/perfil-investidor`); não volte a escrever perguntas ou pontuação no Web.
 
 **Telas e funcionalidades futuras:** o que o design tem e ainda não tem dado real (indicadores,
 gráficos comparados, 5 grupos de alocação, "Como guardar" das metas…) está em
@@ -52,8 +52,8 @@ tela atual sem `href` (ex.: `[{ label: "Investimentos", href: "/investimentos" }
 
 ## Editor de layout (Início e Gastos)
 
-Código em `src/features/layout`; os blocos de cada tela em `src/features/inicio/layout.ts` e
-`src/features/gastos/layout.ts` (`BlockDef`). O app mobile tem o mesmo editor
+Código em `src/features/layout`; os blocos de cada tela em `src/app/(app)/home-blocks.ts`
+e `src/app/(app)/gastos/spending-blocks.ts` (`BlockDef`). O app mobile tem o mesmo editor
 (`apps/mobile/src/features/layout`, repositório do app) e **os ids dos blocos são iguais nos dois**:
 o layout é da conta, e o que se salva num aparece igual no outro.
 

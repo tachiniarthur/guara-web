@@ -24,7 +24,7 @@ const CONCURRENCY = 3;
 const MAX_WAIT = 10_000;
 
 /** Endereços de todas as abas do menu, na ordem do menu e sem repetir. */
-export function menuPaths(): ApiPath[] {
+function menuPaths(): ApiPath[] {
   const all: ApiPath[] = [
     HOME_SCREEN_PATH,
     SPENDING_SCREEN_PATH,

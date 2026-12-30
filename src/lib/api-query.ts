@@ -30,7 +30,7 @@ export function shouldRetryQuery(failureCount: number, error: Error): boolean {
   return !isRefusal || TRANSIENT_STATUSES.has(status);
 }
 
-export const apiKey = (path: ApiPath) => ["api", path] as const;
+export const apiKey = (path: ApiPath): readonly ["api", ApiPath] => ["api", path];
 
 /** O endereço da página que começa no cursor; vazio = a primeira. */
 export function withCursor(path: ApiPath, cursor: string): ApiPath {
@@ -41,7 +41,8 @@ export function withCursor(path: ApiPath, cursor: string): ApiPath {
 const raw = z.unknown();
 
 /** Busca a resposta sem validar (quem lê valida com o próprio schema). */
-export const fetchRaw = (path: ApiPath, signal?: AbortSignal) => apiRequest(path, raw, { signal });
+const fetchRaw = (path: ApiPath, signal?: AbortSignal): Promise<unknown> =>
+  apiRequest(path, raw, { signal });
 
 /**
  * Um leitor por schema, sempre a mesma função: o React Query só converte de novo quando a
@@ -73,7 +74,7 @@ export function apiQuery<T>(
 }
 
 /** Busca antes de a tela pedir (não faz nada se já houver resposta fresca). */
-export function prefetchApi(client: QueryClient, path: ApiPath) {
+export function prefetchApi(client: QueryClient, path: ApiPath): Promise<void> {
   return client.prefetchQuery({
     queryKey: apiKey(path),
     queryFn: ({ signal }) => fetchRaw(path, signal),
@@ -85,7 +86,7 @@ export function prefetchApi(client: QueryClient, path: ApiPath) {
  * Marca como velhas (e busca de novo as que estão na tela) as respostas cujos endereços começam
  * com algum dos prefixos. Sem prefixo, todas as da API.
  */
-export function invalidateApi(client: QueryClient, ...prefixes: ApiPath[]) {
+export function invalidateApi(client: QueryClient, ...prefixes: ApiPath[]): Promise<void> {
   return client.invalidateQueries({
     predicate: (query) => {
       const [scope, path] = query.queryKey;
@@ -109,7 +110,7 @@ const isAffected = (path: string, prefixes: ApiPath[]) =>
  * Como `invalidateApi`, mas sem buscar agora: as telas abertas não pedem de novo (ex.: a página
  * de um item que acabou de ser excluído, que daria 404). Quem abrir depois busca a resposta nova.
  */
-export function markApiStale(client: QueryClient, ...prefixes: ApiPath[]) {
+export function markApiStale(client: QueryClient, ...prefixes: ApiPath[]): Promise<void> {
   return client.invalidateQueries({
     refetchType: "none",
     predicate: (query) => {

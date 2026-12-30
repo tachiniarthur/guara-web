@@ -43,14 +43,14 @@ Estado: `live ? (erro ? "erro" : data ? null : "carregando") : parseScreenState(
   trás. Sair limpa o cache e a cópia.
 - Escrita: `invalidateApi(client, ...prefixos)` invalida as chaves `["api", ...]` pelo começo do endereço. Sem contas
   (`hasAccounts=false`/`semDados`) → telas "novo usuário" (`features/novo`). Formatação em `lib/format` (moeda
-  em centavos → `R$`, datas em America/Sao_Paulo) e `lib/live-format.ts`.
+  em centavos → `R$`, datas em America/Sao_Paulo) e `lib/months.ts`.
 
 ## Mapa tela → hook → endpoints
 
 | Tela                                | Hook (arquivo)                                                                            | Endpoints                                                                                                                                                                                                              |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Início                              | `useHomeView` (`inicio/live.ts`)                                                          | dashboard, insights daily/monthly(2)/spending, budgets/summary, transactions?limit=5, anomalies, subscriptions, investments/allocation, goals, categories, me                                                          |
-| Gastos                              | `useGastosView` (`gastos/live.ts`)                                                        | insights daily/monthly(6)/spending, budgets/summary, transactions?limit=8, anomalies, accounts, categories. Seletor de mês (12 meses, `stores/gastos-month`): tudo com `month=`; categoria abre com `?mes=`            |
+| Gastos                              | `useGastosView` (`gastos/live.ts`)                                                        | insights daily/monthly(6)/spending, budgets/summary, transactions?limit=8, anomalies, accounts, categories. Seletor de mês (12 meses, `stores/spending-month`): tudo com `month=`; categoria abre com `?mes=`          |
 | Lançamentos                         | `useLancamentos` (`live-lancamentos.ts`, infinite query)                                  | transactions (from/to/limit/cursor), insights/spending, accounts, categories, anomalies                                                                                                                                |
 | Lançamento / Categoria              | `useTransactionDetail` / `useCategoryLedger` (`live-ledger.ts`)                           | transactions/:id, insights/spending/categories/:id, budgets/summary, accounts, categories, anomalies                                                                                                                   |
 | Tetos (lista/detalhe)               | `useTetosView` (`live-tetos.ts`)                                                          | budgets/summary, insights/spending?month (retroativo)                                                                                                                                                                  |

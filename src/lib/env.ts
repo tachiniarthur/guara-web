@@ -20,8 +20,19 @@ export const env = z
     supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 
+const requiredForLive = [env.apiUrl, env.supabaseUrl, env.supabaseKey];
+const configuredCount = requiredForLive.filter(Boolean).length;
+
+// Falha no build em vez de publicar, em silêncio, o protótipo no lugar do site de verdade.
+if (configuredCount > 0 && configuredCount < requiredForLive.length) {
+  throw new Error(
+    "Configuração incompleta: defina NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SUPABASE_URL e " +
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY juntas, ou nenhuma delas (protótipo).",
+  );
+}
+
 /**
  * Com a API e o Supabase configurados, o site usa login e dados de verdade. Sem eles, continua
  * o protótipo navegável, com os dados de exemplo e sem login.
  */
-export const isLive = Boolean(env.apiUrl && env.supabaseUrl && env.supabaseKey);
+export const isLive = configuredCount === requiredForLive.length;

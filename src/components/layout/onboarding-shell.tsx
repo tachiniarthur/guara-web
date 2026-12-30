@@ -15,7 +15,7 @@ const HIGHLIGHTS: { icon: IconName; text: string }[] = [
 ];
 
 /** Textura da mata (vetor) com degradê escuro por cima, preenchendo o contêiner. */
-export function MataPhoto({
+function MataPhoto({
   position = "center",
   overlay = "linear-gradient(180deg, rgba(11,17,14,0.15) 0%, rgba(11,17,14,0.35) 55%, #0B110E 100%)",
 }: {

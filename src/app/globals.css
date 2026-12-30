@@ -922,8 +922,8 @@ details[open]::details-content {
 }
 
 /*
- * Menos movimento pedido no sistema: sem deslocamentos (o bloco acima já zera as durações).
- * Fica no fim para valer sobre os comportamentos acima.
+ * Menos movimento pedido no sistema: o card não sobe ao passar o mouse. Fica no fim para valer
+ * sobre os comportamentos acima.
  */
 @media (prefers-reduced-motion: reduce) {
   :is(a, button):is(.rounded-card, .rounded-bubble, .rounded-tile):hover {

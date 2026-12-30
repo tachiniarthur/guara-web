@@ -34,6 +34,12 @@ export function formatCurrency(cents: Cents | null | undefined): string {
   return brl.format(decimal as unknown as number);
 }
 
+/** "R$ 1.249" (sem centavos), para os cards resumidos e as escalas dos gráficos. */
+export function formatWhole(cents: number | null | undefined): string {
+  if (isNil(cents)) return EMPTY_VALUE;
+  return formatCurrency(Math.round(cents / 100) * 100).replace(/,00$/, "");
+}
+
 /**
  * Formata um valor em reais (a unidade dos gráficos, que guardam reais para a escala) como moeda.
  * Converte para centavos inteiros antes: `2181.72 * 100` vira `218171.99999999997` em ponto

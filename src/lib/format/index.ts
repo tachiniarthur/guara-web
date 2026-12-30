@@ -1,3 +1,3 @@
-export { formatCurrency, formatMoney, formatReais, formatUsd } from "./currency";
-export { APP_TIME_ZONE, formatDate, formatDateTime, todayInSaoPaulo } from "./date";
-export { EMPTY_VALUE, NO_AMOUNT, isNil } from "./empty";
+export { formatCurrency, formatMoney, formatReais, formatWhole } from "./currency";
+export { formatDate, todayInSaoPaulo } from "./date";
+export { EMPTY_VALUE, NO_AMOUNT } from "./empty";

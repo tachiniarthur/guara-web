@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatDateTime } from "./date";
+import { formatDate } from "./date";
 
 describe("formatDate", () => {
   it("formata no fuso America/Sao_Paulo, independente do fuso do sistema", () => {
@@ -14,14 +14,9 @@ describe("formatDate", () => {
     expect(formatDate(date.getTime(), "EEEE")).toBe("domingo");
   });
 
-  it("formata data e hora", () => {
-    expect(formatDateTime("2026-10-02T12:15:00Z")).toBe("02/10/2026 09:15");
-  });
-
   it("retorna travessão para nulo, indefinido ou data inválida", () => {
     expect(formatDate(null)).toBe("—");
     expect(formatDate(undefined)).toBe("—");
     expect(formatDate("não é data")).toBe("—");
-    expect(formatDateTime(undefined)).toBe("—");
   });
 });

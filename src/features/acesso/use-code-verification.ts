@@ -21,7 +21,7 @@ import { authErrorCode, authErrorMessage, sendCodeErrorMessage } from "./auth-er
 export type CodePurpose = "sign_up" | "recover_password";
 export type CodeStatus = "typing" | "invalid" | "expired";
 
-export const CODE_LENGTH = 6;
+const CODE_LENGTH = 6;
 const EMPTY_CODE: readonly string[] = Array.from({ length: CODE_LENGTH }, () => "");
 /** Espera entre um código e outro. */
 const RESEND_SECONDS = 45;

@@ -22,7 +22,10 @@ export function niceStep(lo: number, hi: number, count = 4): number {
 }
 
 /** Escala e linhas de grade: começa e termina num múltiplo do passo, com o dado dentro. */
-export function niceScale(values: number[], count = 4) {
+export function niceScale(
+  values: number[],
+  count = 4,
+): { min: number; max: number; ticks: number[] } {
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const step = niceStep(lo, hi, count);

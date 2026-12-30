@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { StatTile } from "@/components/ui/stat-tile";
-import { labelsOfMonth } from "@/lib/live-format";
+import { labelsOfMonth } from "@/lib/months";
 import { useSession } from "@/lib/session";
 
 import {

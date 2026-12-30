@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useRetryFailedQueries } from "@/hooks/use-retry-failed-queries";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,7 @@ export function StatusToast({
 
 /** Erro ao atualizar a tela (`?estado=erro`). */
 export function ErrorToast() {
+  const retryFailedQueries = useRetryFailedQueries();
   return (
     <StatusToast
       tone="error"
@@ -96,6 +98,7 @@ export function ErrorToast() {
       action={
         <button
           type="button"
+          onClick={retryFailedQueries}
           className="hidden h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-tucano bg-tucano px-4.5 text-14 font-bold whitespace-nowrap text-canvas md:inline-flex"
         >
           <Icon name="retry" size={18} />

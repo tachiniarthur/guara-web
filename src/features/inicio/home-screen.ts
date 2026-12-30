@@ -5,7 +5,7 @@ import { zHomeScreenDtoOutput } from "@/lib/api-contract/zod.gen";
 import { apiQuery } from "@/lib/api-query";
 
 /** O que o Início mostra, pronto da API: a tela só desenha. */
-export type HomeScreenData = HomeScreenDtoOutput;
+type HomeScreenData = HomeScreenDtoOutput;
 export type HomeSummary = HomeScreenData["summary"];
 export type HomeCashFlow = NonNullable<HomeScreenData["cashFlow"]["month"]>;
 export type HomePendingItem = HomeScreenData["pendingItems"][number];

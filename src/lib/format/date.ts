@@ -4,7 +4,7 @@ import { ptBR } from "date-fns/locale";
 
 import { EMPTY_VALUE, isNil } from "./empty";
 
-export const APP_TIME_ZONE = "America/Sao_Paulo";
+const APP_TIME_ZONE = "America/Sao_Paulo";
 
 const inSaoPaulo = tz(APP_TIME_ZONE);
 
@@ -21,11 +21,6 @@ export function formatDate(value: DateInput | null | undefined, pattern = "dd/MM
   const date = value instanceof Date ? value : new Date(value);
   if (!isValid(date)) return EMPTY_VALUE;
   return format(date, pattern, { in: inSaoPaulo, locale: ptBR });
-}
-
-/** Data e hora no fuso America/Sao_Paulo (ex.: "02/10/2026 09:15"). */
-export function formatDateTime(value: DateInput | null | undefined): string {
-  return formatDate(value, "dd/MM/yyyy HH:mm");
 }
 
 /** Hoje em São Paulo no formato da API ("2026-11-17"), para campos de data e o `max` deles. */

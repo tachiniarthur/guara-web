@@ -1,7 +1,7 @@
 "use client";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { withFirstName } from "@/lib/live-format";
+import { withFirstName } from "@/lib/greeting";
 
 /** "Olá, Marina": a saudação com o primeiro nome de quem está logado. */
 export function UserGreeting({ text }: { text: string }) {

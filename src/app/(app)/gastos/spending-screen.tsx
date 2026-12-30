@@ -23,7 +23,6 @@ import {
   TransactionsBlock,
 } from "@/features/gastos/components/blocks/list-blocks";
 import { MonthPicker } from "@/features/gastos/components/month-picker";
-import { SPENDING_BLOCKS } from "@/features/gastos/layout";
 import {
   EMPTY_SPENDING_SCREEN,
   useSpendingScreen,
@@ -33,11 +32,13 @@ import { useSpendingMonth } from "@/features/gastos/use-spending-month";
 import { EditableGrid } from "@/features/layout/components/editable-grid";
 import { EditLayoutButton, LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
 import { useScreenLayout } from "@/features/layout/use-screen-layout";
-import { NewUserSpending } from "@/features/novo/empty-screens";
+import { NewUserSpending } from "@/features/gastos/components/new-user-spending";
 import { NextMonthsBlock } from "@/features/projecao/components/next-months-block";
 import { ProjectionView } from "@/features/projecao/components/projection-view";
 import { SuggestionPrompt } from "@/features/projecao/components/suggestion-prompt";
 import { PROJECTION_MONTHS, useSuggestedExpenses } from "@/features/projecao/planned-expenses";
+
+import { SPENDING_BLOCKS } from "./spending-blocks";
 
 type SpendingMonth = ReturnType<typeof useSpendingMonth>;
 type ScreenLayout = ReturnType<typeof useScreenLayout>;

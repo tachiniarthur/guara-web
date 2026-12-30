@@ -35,7 +35,7 @@ export function RetryButton({ compact, onClick }: { compact?: boolean; onClick?:
 }
 
 /** "Limpar filtros" do vazio com filtro. */
-export function ClearFiltersButton({ onClick }: { onClick?: () => void }) {
+function ClearFiltersButton({ onClick }: { onClick?: () => void }) {
   return (
     <button type="button" onClick={onClick} className={cn(retryButtonClass, "h-10 text-14")}>
       <Icon name="x" size={18} />

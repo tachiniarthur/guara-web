@@ -25,7 +25,7 @@ export type PriceAlertsScreenData = PriceAlertsScreenDtoOutput;
 export type PriceAlertScreenData = PriceAlertScreenDtoOutput;
 
 export const ALERTS_SCREEN_PATH = "/v1/screens/alerts";
-export const PRICE_ALERTS_SCREEN_PATH = "/v1/screens/price-alerts";
+const PRICE_ALERTS_SCREEN_PATH = "/v1/screens/price-alerts";
 
 /** Tetos do mês, alertas de preço ativos e os avisos já dados. */
 export function useAlertsScreen({ enabled }: { enabled: boolean }) {

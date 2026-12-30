@@ -51,7 +51,7 @@ export function toHoldingsSections(
 }
 
 /** Se algum filtro esconde posições (a ordem e o agrupamento não escondem nada). */
-export function isFiltering({ origin, query }: HoldingsFilter): boolean {
+function isFiltering({ origin, query }: HoldingsFilter): boolean {
   return origin !== "all" || query.trim() !== "";
 }
 

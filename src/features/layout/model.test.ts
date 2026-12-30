@@ -6,7 +6,6 @@ import {
   isDefaultLayout,
   mergeLayout,
   moveBlock,
-  shiftBlock,
   sizeForColumns,
   snapColumns,
   stepColumns,
@@ -84,17 +83,9 @@ describe("layout editável", () => {
     expect(isDefaultLayout(defs, mergeLayout(defs, []))).toBe(true);
   });
 
-  it("arrastar troca de posição; teclado anda um passo dentro do grupo", () => {
+  it("arrastar troca de posição", () => {
     const layout = defaultLayout(defs);
     expect(moveBlock(layout, "alertas", "metas").map((b) => b.id)).toEqual([
-      "resumo",
-      "pendencias",
-      "alertas",
-      "metas",
-    ]);
-    // "metas" é o primeiro do grupo b: não pula para o grupo a.
-    expect(shiftBlock(layout, defs, "metas", -1).map((b) => b.id)).toEqual(layout.map((b) => b.id));
-    expect(shiftBlock(layout, defs, "metas", 1).map((b) => b.id)).toEqual([
       "resumo",
       "pendencias",
       "alertas",

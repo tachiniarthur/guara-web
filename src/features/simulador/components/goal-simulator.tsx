@@ -1,6 +1,6 @@
 "use client";
 
-import { formatWhole } from "@/lib/live-format";
+import { formatWhole } from "@/lib/format";
 
 import { formatMonths } from "../premises";
 import { useGoalSimulator, type GoalSimulation } from "../simulator-screen";

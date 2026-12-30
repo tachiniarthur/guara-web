@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render as baseRender, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 
-import { InicioScreen } from "@/app/(app)/inicio-screen";
+import { HomeScreen } from "@/app/(app)/home-screen";
 import { SessionProvider } from "@/lib/session";
 
 function render(ui: ReactElement) {
@@ -21,7 +21,7 @@ beforeEach(() => window.localStorage.clear());
 
 describe("Editar layout (Início)", () => {
   it("ocultar some com o bloco; reexibir traz idêntico; nada muda fora da edição", () => {
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     expect(screen.getByText("Metas")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ocultar Metas" })).not.toBeInTheDocument();
 
@@ -34,7 +34,7 @@ describe("Editar layout (Início)", () => {
   });
 
   it("concluir salva no navegador e o layout volta ao recarregar", () => {
-    const { unmount } = render(<InicioScreen />);
+    const { unmount } = render(<HomeScreen />);
     startEditing();
     fireEvent.click(screen.getByRole("button", { name: "Ocultar Metas" }));
     fireEvent.click(screen.getByRole("button", { name: "Concluir" }));
@@ -45,13 +45,13 @@ describe("Editar layout (Início)", () => {
     });
     unmount();
 
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     expect(screen.queryByText("Metas")).not.toBeInTheDocument();
     expect(screen.getByText("Investimentos")).toBeInTheDocument();
   });
 
   it("largura pelos botões − e +, entre as larguras pré-definidas que o bloco aceita", () => {
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     startEditing();
     const grow = () => screen.getByRole("button", { name: "Aumentar a largura de Metas" });
     const width = () => screen.getByRole("button", { name: /^Largura de Metas:/ });
@@ -71,13 +71,13 @@ describe("Editar layout (Início)", () => {
   });
 
   it("só a largura muda: não há controles de altura", () => {
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     startEditing();
     expect(screen.queryByRole("button", { name: /altura/i })).not.toBeInTheDocument();
   });
 
   it("restaurar padrão desfaz tudo (e fica desligado quando já é o padrão)", () => {
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     startEditing();
     const restoreDefault = within(editBar()).getByRole("button", { name: "Restaurar padrão" });
     expect(restoreDefault).toBeDisabled();
@@ -99,7 +99,7 @@ describe("Editar layout (Início)", () => {
         ],
       }),
     );
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     expect(screen.queryByText("Metas")).not.toBeInTheDocument();
     expect(screen.getByText("Investimentos")).toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe("Editar layout (Início)", () => {
         ],
       }),
     );
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     startEditing();
     expect(screen.getByRole("button", { name: /^Largura de Metas:/ })).toHaveAccessibleName(
       /1\/3 da largura/,

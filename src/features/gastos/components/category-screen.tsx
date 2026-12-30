@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/icon";
 import { Panel } from "@/components/ui/panel";
 import { SearchField } from "@/components/ui/search-field";
 import { useSession } from "@/lib/session";
-import { pastMonthOrNull } from "@/lib/live-format";
+import { pastMonthOrNull } from "@/lib/months";
 import { matchesSearch } from "@/lib/text-search";
 
 import { useCategoryScreen, type CategoryScreenData } from "../category-screen";

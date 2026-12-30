@@ -17,7 +17,7 @@ src/
 │   ├── states/         estados de tela: skeleton, erro, vazio, toasts
 │   └── charts/         ChartBox/ChartFit/Donut/ValueBars/Inspector (SVG próprio)
 ├── features/<dominio>/ data.ts (protótipo) · live.ts (API) · context.tsx · components/
-├── lib/                api.ts, env.ts, supabase.ts, navigation.ts, format/, live-format.ts, cpf/phone/money-input…
+├── lib/                api.ts, env.ts, supabase.ts, navigation.ts, format/, months.ts, greeting.ts, cpf/phone/money-input…
 ├── stores/             zustand: auth-flow, chat-panel, privacy, settings, saved-simulations, profile-answers, onboarding-banks
 ├── hooks/              use-tween, use-active-indicator
 └── types/              (vazio: só index.ts)
@@ -62,7 +62,7 @@ ids do protótipo (só `conversas/[id]` tem `dynamicParams=false`).
 
 | Rota                                                                            | Tela                                      | Dados                                                                                                      |
 | ------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `/`                                                                             | InicioScreen (blocos editáveis)           | **API**                                                                                                    |
+| `/`                                                                             | HomeScreen (blocos editáveis)             | **API**                                                                                                    |
 | `/notificacoes`                                                                 | Notificações                              | protótipo (`notificacoes/data.ts`)                                                                         |
 | `/gastos`                                                                       | GastosScreen (blocos editáveis)           | **API**                                                                                                    |
 | `/gastos/lancamentos`, `/gastos/lancamentos/[id]`                               | Lista (paginada) e detalhe de lançamento  | **API**                                                                                                    |

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { chartColors } from "./primitives";
 
 /** Uma linha da leitura: o valor em destaque, a série em segundo plano, a cor numa tira. */
-export type InspectRow = {
+type InspectRow = {
   label: string;
   value: string;
   color: string;

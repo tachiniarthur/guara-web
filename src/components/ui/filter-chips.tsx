@@ -9,7 +9,7 @@ import { BankMark } from "./bank-mark";
 import { chipClass } from "./chip";
 import { Icon, type IconName } from "./icon";
 
-export type FilterChipOption = {
+type FilterChipOption = {
   value: string;
   label: string;
   icon?: IconName;

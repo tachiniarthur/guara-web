@@ -10,8 +10,7 @@ import {
 } from "@/components/charts/primitives";
 import { ChartBox } from "@/components/charts/chart-box";
 import { ChartInspector, InspectorLayer } from "@/components/charts/inspector";
-import { formatCurrency } from "@/lib/format";
-import { formatWhole } from "@/lib/live-format";
+import { formatCurrency, formatWhole } from "@/lib/format";
 
 import { moneyTicks, scaleTop } from "../chart-scale";
 import type { SpendingPace } from "../spending-screen";

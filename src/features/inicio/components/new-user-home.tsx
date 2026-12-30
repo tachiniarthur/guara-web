@@ -12,32 +12,32 @@ import {
   NewUserHeader,
   PreviewListPanel,
   RowIcon,
-} from "@/features/novo/components";
+} from "@/components/states/new-user";
 import { UserGreeting } from "@/components/layout/user-text";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { withFirstName } from "@/lib/live-format";
+import { greeting, withFirstName } from "@/lib/greeting";
+import { capitalize } from "@/lib/text";
 import { formatDate } from "@/lib/format";
-import { capitalize, greeting } from "@/lib/live-format";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const steps = [
   {
     icon: "bank",
-    titulo: "Conectar seu primeiro banco",
-    texto: "Saldo e gastos chegam sozinhos",
+    title: "Conectar seu primeiro banco",
+    description: "Saldo e gastos chegam sozinhos",
     href: "/onboarding/bancos",
   },
   {
     icon: "user",
-    titulo: "Responder o perfil de investidor",
-    texto: "6 perguntas, 2 minutos",
+    title: "Responder o perfil de investidor",
+    description: "6 perguntas, 2 minutos",
     href: "/perfil/investidor",
   },
   {
     icon: "target",
-    titulo: "Criar um teto de gasto",
-    texto: "Depois de conectar um banco",
+    title: "Criar um teto de gasto",
+    description: "Depois de conectar um banco",
     href: "/alertas/novo-teto",
   },
 ] as const;
@@ -77,10 +77,10 @@ function FirstSteps({ className }: { className?: string }) {
       <RowList>
         {steps.map((step) => (
           <ListRow
-            key={step.titulo}
+            key={step.title}
             href={step.href}
-            title={step.titulo}
-            meta={step.texto}
+            title={step.title}
+            meta={step.description}
             leading={<RowIcon icon={step.icon} tone="tucano" />}
             trailing={
               <span aria-hidden="true" className="text-caption">
@@ -122,27 +122,27 @@ const tip = (
 );
 
 const later = [
-  { icon: "trending-up", titulo: "Ritmo do mês e previsão de fechamento" },
-  { icon: "target", titulo: "Tetos de gasto e avisos" },
-  { icon: "repeat-alt", titulo: "Assinaturas detectadas" },
+  { icon: "trending-up", title: "Ritmo do mês e previsão de fechamento" },
+  { icon: "target", title: "Tetos de gasto e avisos" },
+  { icon: "repeat-alt", title: "Assinaturas detectadas" },
 ] as const;
 
 const emptyCards = [
   {
     icon: "target",
-    titulo: "Tetos de gasto",
-    texto:
+    title: "Tetos de gasto",
+    description:
       "Depois de conectar, crie um teto por categoria e receba avisos antes de passar do limite.",
   },
   {
     icon: "repeat-alt",
-    titulo: "Assinaturas",
-    texto: "Detectadas sozinhas a partir dos lançamentos recorrentes.",
+    title: "Assinaturas",
+    description: "Detectadas sozinhas a partir dos lançamentos recorrentes.",
   },
   {
     icon: "trending-up",
-    titulo: "Ritmo do mês",
-    texto: "Gasto acumulado comparado com a sua média, dia a dia.",
+    title: "Ritmo do mês",
+    description: "Gasto acumulado comparado com a sua média, dia a dia.",
   },
 ] as const;
 
@@ -203,7 +203,7 @@ export function NewUserHome() {
         </div>
         <div className="grid grid-cols-3 items-stretch gap-5">
           {emptyCards.map((card) => (
-            <Panel key={card.titulo} className="justify-center p-5.5">
+            <Panel key={card.title} className="justify-center p-5.5">
               <div className="flex flex-col items-center gap-2.5 px-2 py-3 text-center">
                 <span
                   aria-hidden="true"
@@ -211,8 +211,8 @@ export function NewUserHome() {
                 >
                   <Icon name={card.icon} size={20} />
                 </span>
-                <strong className="font-display text-18 font-bold">{card.titulo}</strong>
-                <p className="m-0 text-14 leading-[1.55] text-mist">{card.texto}</p>
+                <strong className="font-display text-18 font-bold">{card.title}</strong>
+                <p className="m-0 text-14 leading-[1.55] text-mist">{card.description}</p>
               </div>
             </Panel>
           ))}

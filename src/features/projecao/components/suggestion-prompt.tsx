@@ -8,7 +8,7 @@ import { CheckboxRow, FieldLabel } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { getErrorMessage } from "@/lib/api";
-import { shiftMonth } from "@/lib/live-format";
+import { shiftMonth } from "@/lib/months";
 
 import { getCurrentMonth, getEndMonthError } from "../planned-expense-input";
 import {

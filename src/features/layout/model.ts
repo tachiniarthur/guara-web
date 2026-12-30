@@ -15,11 +15,11 @@ export const LAYOUT_SIZES = ["xs", "s", "m", "l", "xl"] as const;
 export type LayoutSize = (typeof LAYOUT_SIZES)[number];
 
 /** Colunas que cada tamanho ocupa na grade de 12 do desktop. */
-export const SIZE_COLUMNS: Record<LayoutSize, number> = { xs: 3, s: 4, m: 6, l: 8, xl: 12 };
+const SIZE_COLUMNS: Record<LayoutSize, number> = { xs: 3, s: 4, m: 6, l: 8, xl: 12 };
 
 /** Alturas do formato salvo antigo: lidas e ignoradas (a altura é a do conteúdo). */
 export const LAYOUT_HEIGHTS = ["short", "auto", "tall"] as const;
-export type LayoutHeight = (typeof LAYOUT_HEIGHTS)[number];
+type LayoutHeight = (typeof LAYOUT_HEIGHTS)[number];
 
 export const GRID_COLUMNS = 12;
 
@@ -27,7 +27,7 @@ export const GRID_COLUMNS = 12;
  * Larguras que a pessoa escolhe (colunas da grade de 12): 1/4, 1/3, metade, 2/3, 3/4 e toda. Cada
  * bloco usa as que cabem entre o menor e o maior tamanho dele.
  */
-export const WIDTH_PRESETS = [3, 4, 6, 8, 9, 12] as const;
+const WIDTH_PRESETS = [3, 4, 6, 8, 9, 12] as const;
 
 /** Versão do formato salvo. Suba quando o significado de um campo mudar. */
 export const LAYOUT_VERSION = 1;
@@ -75,7 +75,7 @@ export interface StoredBlock {
   minHeight?: number;
 }
 
-export const defaultColumns = (def: BlockDef) => SIZE_COLUMNS[def.defaultSize];
+const defaultColumns = (def: BlockDef) => SIZE_COLUMNS[def.defaultSize];
 
 /** Menor e maior largura (colunas) que o bloco aceita. */
 export function columnRange(def: BlockDef): { min: number; max: number } {
@@ -86,7 +86,7 @@ export function columnRange(def: BlockDef): { min: number; max: number } {
 }
 
 /** Larguras que o bloco aceita, da menor à maior. */
-export function widthOptions(def: BlockDef): number[] {
+function widthOptions(def: BlockDef): number[] {
   const { min, max } = columnRange(def);
   return WIDTH_PRESETS.filter((columns) => columns >= min && columns <= max);
 }
@@ -205,25 +205,6 @@ export function moveBlock(
   const [moved] = next.splice(from, 1);
   next.splice(to, 0, moved!);
   return next;
-}
-
-/**
- * Move o bloco uma posição entre os blocos visíveis do mesmo grupo (teclado: "mover para
- * antes/depois"). Fica onde está se já é o primeiro/último.
- */
-export function shiftBlock(
-  layout: readonly LayoutBlock[],
-  defs: readonly BlockDef[],
-  id: string,
-  direction: -1 | 1,
-): LayoutBlock[] {
-  const group = defs.find((def) => def.id === id)?.group;
-  const peers = layout.filter(
-    (b) => !b.hidden && defs.find((def) => def.id === b.id)?.group === group,
-  );
-  const index = peers.findIndex((b) => b.id === id);
-  const target = peers[index + direction];
-  return target ? moveBlock(layout, id, target.id) : [...layout];
 }
 
 /**

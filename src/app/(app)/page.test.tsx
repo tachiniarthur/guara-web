@@ -2,10 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render as baseRender, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 
-import { InicioScreen } from "@/app/(app)/inicio-screen";
+import { HomeScreen } from "@/app/(app)/home-screen";
 import { SessionProvider } from "@/lib/session";
 import { NewUserHome } from "@/features/inicio/components/new-user-home";
-import { MONTHS } from "@/lib/live-format";
+import { MONTHS } from "@/lib/months";
 
 function render(ui: ReactElement) {
   return baseRender(
@@ -17,7 +17,7 @@ function render(ui: ReactElement) {
 
 describe("Início", () => {
   it("mostra as seções do mês atual, sem dados de exemplo", () => {
-    render(<InicioScreen />);
+    render(<HomeScreen />);
     const month = MONTHS[new Date().getMonth()]!.toLowerCase();
     expect(
       screen.getByRole("heading", { level: 2, name: `Resumo de ${month}` }),

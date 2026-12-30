@@ -18,74 +18,19 @@ import {
   SortableContext,
   type SortingStrategy,
   sortableKeyboardCoordinates,
-  useSortable,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  type Transition,
-} from "motion/react";
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { AnimatePresence, MotionConfig } from "motion/react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "@/components/ui/icon";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 
-import {
-  type BlockDef,
-  GRID_COLUMNS,
-  type LayoutBlock,
-  columnRange,
-  moveBlock,
-  snapColumns,
-  stepColumns,
-  tabletHalf,
-  updateBlock,
-  widthLabel,
-} from "../model";
+import { type BlockDef, type LayoutBlock, moveBlock, updateBlock, widthLabel } from "../model";
+import { spanOf } from "../grid-columns";
 import type { ScreenLayout } from "../use-screen-layout";
-
-/**
- * Colunas no desktop (1 a 12) e no tablet (metade ou tudo, ver `tabletHalf`). Classes escritas
- * por extenso: o Tailwind não enxerga classes montadas. Celular: sempre a largura toda.
- */
-const DESK = [
-  "",
-  "@desk:col-span-1",
-  "@desk:col-span-2",
-  "@desk:col-span-3",
-  "@desk:col-span-4",
-  "@desk:col-span-5",
-  "@desk:col-span-6",
-  "@desk:col-span-7",
-  "@desk:col-span-8",
-  "@desk:col-span-9",
-  "@desk:col-span-10",
-  "@desk:col-span-11",
-  "@desk:col-span-12",
-] as const;
-const spanOf = (def: BlockDef, columns: number) =>
-  cn("col-span-12", tabletHalf(def, columns) && "@tab:col-span-6", DESK[columns]);
-
-/** Arranjo em uso agora (o da página, pelas mesmas medidas dos `@tab`/`@desk` do CSS). */
-type GridMode = "phone" | "tablet" | "desk";
-function gridMode(grid: HTMLElement): GridMode {
-  const page = grid.parentElement?.closest<HTMLElement>(".\\@container") ?? grid;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const width = page.getBoundingClientRect().width;
-  // Sem medida (fora da tela, testes): o arranjo mais completo.
-  if (width === 0 || width >= 68.75 * rem) return "desk";
-  return width >= 37.5 * rem ? "tablet" : "phone";
-}
-
-/**
- * Reflow dos vizinhos (tamanho, ocultar, reexibir): mola curta e sem ultrapassar o ponto, como
- * pede um app de finanças. Só transform (o `layout` do Motion anima por transform).
- */
-const REFLOW: Transition = { type: "spring", bounce: 0, visualDuration: 0.28 };
+import { EditableBlock } from "./editable-block";
 
 /**
  * Sem deslocamento calculado pelo dnd-kit: com blocos de tamanhos diferentes, a estratégia de grade
@@ -197,8 +142,8 @@ function EditingGrid({
   emptyLabel?: string;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  // Menos movimento pedido no sistema: o bloco solto aparece no lugar, sem deslizar.
-  const reduceMotion = useReducedMotion();
+  // Menos movimento (sistema ou Configurações): o bloco solto aparece no lugar, sem deslizar.
+  const reduceMotion = prefersReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
   /** A ordem de antes do arrasto, para o Esc devolver tudo. */
   const before = useRef<LayoutBlock[] | null>(null);
@@ -233,7 +178,7 @@ function EditingGrid({
   const active = activeId ? visible.find((b) => b.id === activeId) : undefined;
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -292,269 +237,5 @@ function DragGhost({ label, columns }: { label: string; columns: number }) {
       <span className="text-15 font-bold">{label}</span>
       <span className="text-13 text-mist">· {widthLabel(columns)}</span>
     </div>
-  );
-}
-
-type Patch = Partial<Omit<LayoutBlock, "id">>;
-
-function EditableBlock({
-  block,
-  def,
-  gridRef,
-  onChange,
-  children,
-}: {
-  block: LayoutBlock;
-  def: BlockDef;
-  gridRef: React.RefObject<HTMLDivElement | null>;
-  onChange: (patch: Patch) => void;
-  children: ReactNode;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: block.id });
-  /** Enquanto uma alça é arrastada: mostra a medida no meio do bloco. */
-  const [resizing, setResizing] = useState(false);
-  const { min, max } = columnRange(def);
-  // Os ouvintes do dnd-kit vêm tipados como `Function`: estes são os dos três sensores usados.
-  const on = listeners as
-    | {
-        onMouseDown?: React.MouseEventHandler<HTMLElement>;
-        onTouchStart?: React.TouchEventHandler<HTMLElement>;
-        onKeyDown?: React.KeyboardEventHandler<HTMLElement>;
-      }
-    | undefined;
-  // Mouse e toque arrastam pelo bloco inteiro; o teclado, pela alça (foco e leitor de tela).
-  const pointerListeners = { onMouseDown: on?.onMouseDown, onTouchStart: on?.onTouchStart };
-  const mode = () => (gridRef.current ? gridMode(gridRef.current) : "desk");
-  const stepWidth = (direction: -1 | 1) => {
-    const current = mode();
-    if (current === "phone") return;
-    const next = stepColumns(def, block.columns, direction, current);
-    if (next !== block.columns) onChange({ columns: next });
-  };
-
-  return (
-    // Fora: a coluna (o deslocamento do dnd-kit fica nulo com o reordenar ao vivo).
-    // Dentro: reflow, entrada e saída (Motion). Cada um no seu elemento, sem brigar.
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("flex min-w-0 touch-manipulation flex-col *:grow", spanOf(def, block.columns))}
-      {...pointerListeners}
-    >
-      <motion.div
-        // Reflow dos vizinhos (arrasto, tamanho, ocultar). Só a posição anima: o tamanho segue o
-        // ponteiro na hora (esticar o conteúdo deformaria os gráficos).
-        layout="position"
-        transition={REFLOW}
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.17 } }}
-        className={cn(
-          "relative flex min-w-0 flex-col rounded-card outline-2 outline-offset-4 outline-dashed select-none *:grow",
-          resizing ? "outline-sand" : "outline-line-strong",
-          isDragging && "opacity-40",
-          !isDragging && "cursor-grab",
-        )}
-      >
-        {/* O conteúdo continua à vista, mas não reage a clique nem a foco durante a edição. */}
-        <div inert className="flex min-w-0 flex-col *:grow">
-          {children}
-        </div>
-
-        {resizing && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-1/2 rounded-full border border-line-strong bg-canvas/95 px-3.5 py-1.5 text-13 font-bold whitespace-nowrap text-sand shadow-[0_8px_24px_rgba(0,0,0,.35)] backdrop-blur"
-          >
-            {widthLabel(block.columns)}
-          </div>
-        )}
-
-        <div
-          className="absolute -top-3.5 right-3 z-10 flex items-center gap-0.5 rounded-full border border-line-strong bg-canvas p-0.5 shadow-[0_6px_16px_rgba(0,0,0,.25)]"
-          onMouseDown={(event) => event.stopPropagation()}
-          onTouchStart={(event) => event.stopPropagation()}
-        >
-          <button
-            ref={setActivatorNodeRef}
-            type="button"
-            aria-label={`Mover ${def.label}`}
-            className="flex size-11 cursor-grab items-center justify-center rounded-full text-mist hover:text-sand focus-visible:outline-2 focus-visible:outline-sand @desk:size-9"
-            {...attributes}
-            onKeyDown={on?.onKeyDown}
-            // A alça também arrasta com mouse e toque (o resto da pílula não).
-            onMouseDown={on?.onMouseDown}
-            onTouchStart={on?.onTouchStart}
-            style={{ touchAction: "none" }}
-          >
-            <Icon name="grip" size={18} strokeWidth={2.6} />
-          </button>
-          <PillButton
-            label={`Diminuir a largura de ${def.label}`}
-            icon="minus"
-            disabled={block.columns <= min}
-            className="hidden @tab:flex"
-            onClick={() => stepWidth(-1)}
-          />
-          <PillButton
-            label={`Aumentar a largura de ${def.label}`}
-            icon="plus"
-            disabled={block.columns >= max}
-            className="hidden @tab:flex"
-            onClick={() => stepWidth(1)}
-          />
-          <PillButton
-            label={`Ocultar ${def.label}`}
-            icon="eye-off"
-            onClick={() => onChange({ hidden: true })}
-          />
-        </div>
-
-        {max > min && (
-          <WidthHandle
-            label={`Largura de ${def.label}: ${widthLabel(block.columns)}. Setas para os lados mudam.`}
-            block={block}
-            def={def}
-            gridRef={gridRef}
-            onResizing={setResizing}
-            onChange={onChange}
-            onKey={(key) => {
-              if (key === "ArrowRight") stepWidth(1);
-              else if (key === "ArrowLeft") stepWidth(-1);
-              else return false;
-              return true;
-            }}
-          />
-        )}
-      </motion.div>
-    </div>
-  );
-}
-
-function PillButton({
-  label,
-  icon,
-  onClick,
-  disabled,
-  className,
-}: {
-  label: string;
-  icon: "minus" | "plus" | "eye-off";
-  onClick: () => void;
-  disabled?: boolean;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex size-11 pressable items-center justify-center rounded-full text-mist hover:bg-shade hover:text-sand focus-visible:outline-2 focus-visible:outline-sand disabled:opacity-35 @desk:size-9",
-        className,
-      )}
-    >
-      <Icon name={icon} size={18} />
-    </button>
-  );
-}
-
-/**
- * Alça do lado direito, no meio (tablet e desktop; no celular o bloco ocupa a largura toda). Segue
- * o ponteiro e encaixa nas larguras pré-definidas: 1/4, 1/3, metade, 2/3, 3/4 ou toda (no tablet,
- * metade ou toda). O bloco muda na hora, com a largura no meio dele; o estado só muda quando a
- * largura encaixada muda (não a cada movimento do ponteiro).
- */
-function WidthHandle({
-  label,
-  block,
-  def,
-  gridRef,
-  onResizing,
-  onChange,
-  onKey,
-}: {
-  label: string;
-  block: LayoutBlock;
-  def: BlockDef;
-  gridRef: React.RefObject<HTMLDivElement | null>;
-  onResizing: (resizing: boolean) => void;
-  onChange: (patch: Patch) => void;
-  /** Teclado: devolve `true` quando a tecla foi usada. */
-  onKey: (key: string) => boolean;
-}) {
-  const start = useRef<{
-    x: number;
-    width: number;
-    column: number;
-    gridWidth: number;
-    mode: GridMode;
-  } | null>(null);
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const grid = gridRef.current;
-    // A coluna é a caixa de fora (a de dentro pode estar no meio de uma animação).
-    const cell = event.currentTarget.parentElement?.parentElement;
-    if (!grid || !cell) return;
-    event.stopPropagation();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const gridWidth = grid.getBoundingClientRect().width;
-    start.current = {
-      x: event.clientX,
-      width: cell.getBoundingClientRect().width,
-      column: (gridWidth + gap) / GRID_COLUMNS,
-      gridWidth,
-      mode: gridMode(grid),
-    };
-    onResizing(true);
-  };
-  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const origin = start.current;
-    if (!origin || origin.mode === "phone") return;
-    const width = origin.width + event.clientX - origin.x;
-    const columns =
-      origin.mode === "desk"
-        ? snapColumns(def, width / origin.column)
-        : // Tablet: duas colunas só. Passou de 3/4 da grade, largura toda.
-          snapColumns(def, width > origin.gridWidth * 0.75 ? GRID_COLUMNS : GRID_COLUMNS / 2);
-    // O handler é recriado a cada render: `block` é sempre o atual.
-    if (columns !== block.columns) onChange({ columns });
-  };
-  const end = () => {
-    if (!start.current) return;
-    start.current = null;
-    onResizing(false);
-  };
-
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title="Arraste para mudar a largura"
-      className="absolute top-1/2 -right-3 z-10 hidden h-14 w-6 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-line-strong bg-canvas text-mist shadow-[0_6px_16px_rgba(0,0,0,.25)] hover:border-sand hover:text-sand focus-visible:outline-2 focus-visible:outline-sand @tab:flex"
-      style={{ touchAction: "none" }}
-      onMouseDown={(event) => event.stopPropagation()}
-      onTouchStart={(event) => event.stopPropagation()}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onKeyDown={(event) => {
-        if (onKey(event.key)) event.preventDefault();
-      }}
-    >
-      <Icon name="move-horizontal" size={14} />
-    </button>
   );
 }

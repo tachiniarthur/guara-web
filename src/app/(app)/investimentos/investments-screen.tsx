@@ -37,7 +37,7 @@ import {
   usePerformanceState,
   type PerformanceState,
 } from "@/features/investimentos/use-performance-state";
-import { NewUserInvestments } from "@/features/novo/empty-screens";
+import { NewUserInvestments } from "@/features/investimentos/components/new-user-investments";
 import { cn } from "@/lib/utils";
 
 type Variant = "desktop" | "tablet" | "mobile";

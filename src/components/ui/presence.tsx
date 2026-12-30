@@ -7,7 +7,7 @@ const EXIT_MS = 190;
 /** Igual a `--duration-panel-exit`: painéis do chat saindo pela borda. */
 export const PANEL_EXIT_MS = 400;
 /** Igual a `--duration-panel`: painéis do chat entrando pela borda. */
-export const PANEL_ENTER_MS = 580;
+const PANEL_ENTER_MS = 580;
 
 /**
  * Mantém um overlay na tela enquanto ele sai. Com `show` falso, o conteúdo que estava aberto fica

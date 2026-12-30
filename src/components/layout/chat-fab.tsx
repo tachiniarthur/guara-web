@@ -5,7 +5,7 @@ import { OpenChat } from "@/components/chat/open-chat";
 import { cn } from "@/lib/utils";
 
 /** Botão redondo de conversa do mobile, nas telas sem barra inferior. */
-export function ConversarFabCompact({
+export function ChatFab({
   position,
   className,
 }: {

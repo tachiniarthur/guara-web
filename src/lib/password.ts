@@ -1,5 +1,5 @@
 /** Rules for a new password (sign-up, "Esqueci minha senha", "Senha de acesso"). The server has the final word. */
-export const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 72;
 
 /** Uppercase letters, accented ones included (no `\p{Lu}`: not every engine has it). */

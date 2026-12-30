@@ -12,7 +12,7 @@ export function parseDecimalInput(text: string): string | null {
   let normalized: string;
   if (cleaned.includes(",")) {
     normalized = cleaned.replace(/\./g, "").replace(",", ".");
-  } else if (/^\d+\.\d{1,2}$/.test(cleaned) && !/^\d{1,3}\.\d{3}$/.test(cleaned)) {
+  } else if (/^\d+\.\d{1,2}$/.test(cleaned)) {
     normalized = cleaned;
   } else {
     normalized = cleaned.replace(/\./g, "");

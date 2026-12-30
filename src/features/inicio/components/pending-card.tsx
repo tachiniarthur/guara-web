@@ -29,7 +29,7 @@ function pendingHref({ kind, transactionId }: HomePendingItem): string {
 }
 
 /** Quantas pendências o card mostra antes do "Ver mais" (as mais importantes vêm primeiro). */
-export const PENDING_VISIBLE = 5;
+const PENDING_VISIBLE = 5;
 
 function PendingList({ items }: { items: HomePendingItem[] }) {
   return (

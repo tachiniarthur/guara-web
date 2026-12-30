@@ -21,12 +21,12 @@ export function ScreenStateProvider({
   return <ScreenStateContext value={state}>{children}</ScreenStateContext>;
 }
 
-export function useScreenState() {
+function useScreenState() {
   return useContext(ScreenStateContext);
 }
 
 /** Sem dados (erro ou vazio): os cards trocam o conteúdo e perdem ações e números do subtítulo. */
-export function useNoData() {
+function useNoData() {
   const state = useScreenState();
   return state === "erro" || state === "vazio";
 }
@@ -86,9 +86,4 @@ export function CardAction({ children }: { children: ReactNode }) {
 /** Mostra `children` só quando a tela está sem dados (erro ou vazio). */
 export function WhenNoData({ children }: { children: ReactNode }) {
   return useNoData() ? children : null;
-}
-
-/** Mostra `children` só quando há dados (some no erro e no vazio). */
-export function WhenHasData({ children }: { children: ReactNode }) {
-  return useNoData() ? null : children;
 }

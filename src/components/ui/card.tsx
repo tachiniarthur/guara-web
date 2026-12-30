@@ -18,7 +18,7 @@ export function Card({ className, ...props }: ComponentProps<"section">) {
   );
 }
 
-export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
+function CardTitle({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
       className={cn(

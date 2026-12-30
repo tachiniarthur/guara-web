@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { axisTicks, endLabels, valueAxis } from "./cash-flow-chart";
+import { axisTicks, endLabels, valueAxis } from "./cash-flow-layout";
 
 describe("marcas do eixo de entradas e saídas", () => {
   it("mês: dias 1, 10 e 20, hoje e o último dia", () => {
