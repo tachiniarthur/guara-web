@@ -18,7 +18,7 @@ bichos, nem no Web nem na API).
 
 ## Web (`web/`)
 
-- **Next.js 16.3** (App Router, Turbopack), **React 19**, **TypeScript ~6.0** estrito, **Tailwind 4**
+- **Next.js 16.4** (App Router, Turbopack), **React 19**, **TypeScript ~6.0** estrito, **Tailwind 4**
   (`@tailwindcss/postcss`; tokens em `src/app/globals.css`), pnpm 12, **Node 24** (`.nvmrc`;
   `source ~/.nvm/nvm.sh && nvm use`, o shell padrão está na v22).
 - Dados: **TanStack Query 5** (cache/requests), **zod 4** (valida toda resposta da API), **Zustand 5**
@@ -54,12 +54,12 @@ O Web **nunca** fala com o banco. A API valida o JWT do Supabase (JWKS) e filtra
 
 `src/lib/env.ts` exporta `isLive = apiUrl && supabaseUrl && supabaseKey` (3 variáveis `NEXT_PUBLIC_*`).
 
-- **Sem as variáveis:** protótipo navegável: sem login, tudo com dados de exemplo (`features/*/data.ts`).
-- **Com as variáveis:** login real e dados da API, **mas só em parte das telas**. As demais continuam
-  com dados de exemplo mesmo logado (ver tabela em [02-web-rotas.md](02-web-rotas.md#o-que-é-real-e-o-que-é-protótipo)).
+- **Sem as variáveis:** protótipo navegável, sem login, com dados de exemplo só onde ainda existem.
+- **Com as três:** login real e dados da API em toda a área logada (exceção: a conexão de banco).
+- **Com só parte delas:** o build falha, para não publicar um site pela metade.
 
-Padrão de convivência: cada tela tem os dados de exemplo (`data.ts`) e uma camada `live.ts` que busca
-na API e devolve **o mesmo formato** do `data.ts`; um Context (`context.tsx`) escolhe qual entrega.
+Cada tela tem um hook que lê uma rota `/v1/screens/...` e desenha o que veio (ver [05](05-fluxos-de-dados.md)). Os dados
+de exemplo que restam estão em `features/*/prototype*.ts`.
 
 ## Variáveis de ambiente (`.env.example`)
 

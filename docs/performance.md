@@ -67,12 +67,13 @@ Clique no menu até a tela nova (ms):
 
 Com login, as telas esperam a API. Para que a navegação não dependa disso a cada clique:
 
-- **Cache compartilhado por endereço** (`lib/api-query.ts`): o mesmo endereço é buscado uma vez para todas
-  as telas (ex.: `insights/spending/monthly?months=12` serve Início, Gastos, Metas, Simulador e Relatório).
-- **Pré-carregamento das abas** (`features/prefetch`): depois que a tela aberta carrega, as outras abas do
+- **Uma chamada por tela** (`/v1/screens/...`, desde 30/12/2026) e cache por endereço (`lib/api-query.ts`).
+- **Pré-carregamento das abas** (`app/(app)/shell/use-prefetch-screens.ts`): depois que a tela aberta carrega, as outras abas do
   menu são buscadas por trás (3 chamadas por vez).
-- **Cópia do cache no navegador** (`lib/query-persist.ts`) e sessão otimista: ao reabrir o site, as telas
-  aparecem na hora com o que a pessoa viu da última vez e se atualizam por trás.
+- **Cópia no navegador** (`lib/query-persist.ts`) e sessão otimista: ao reabrir o site, a abertura de cada aba
+  aparece na hora, se for do mesmo dia, e se atualiza por trás. O resto não vai para o `localStorage`.
+- **Menos JavaScript** (30/12/2026, comprimido, primeira visita): Início 345 KB (eram 473), Gastos 351 (478),
+  Entrar 321 (346). O zod entra com `import * as z`, sem as traduções; o editor de layout só carrega ao editar.
 
 Medição com Playwright, persona Marina, site local (`next dev`) e API local (a de teste no Render não
 respondia no dia): depois do Início, Gastos, Assinaturas, Investimentos, Simulador, Metas, Relatórios e

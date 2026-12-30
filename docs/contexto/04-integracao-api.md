@@ -10,7 +10,7 @@ A API é **só consulta**. Docs dela: `guara-api/CLAUDE.md`, `guara-api/docs/arc
   (regra), `repository` (SQL Drizzle), `processor` (fila, só no worker), `ai-tools`. Referência: `modules/users`.
   Schemas zod em `src/shared/schemas` (TS puro); DTO com `createZodDto`.
 - Prefixo global `/v1`; helmet; CORS por `CORS_ORIGINS`; headers aceitos `Authorization, Content-Type, Idempotency-Key, X-Request-Id`.
-- Globais: `JwtAuthGuard` (JWT Supabase via JWKS, `role=authenticated`), `ActivePlanGuard` (402 sem plano, exceto
+- Globais: `JwtAuthGuard` (JWT Supabase via JWKS, `role=authenticated`), `UserRateLimitGuard`, `ActivePlanGuard` (402 sem plano, exceto
   `@Public()`/`@WithoutPlan()`), `ZodValidationPipe`, `IdempotencyInterceptor`, `ZodSerializerInterceptor`, `GlobalExceptionFilter`.
 - Banco: Postgres/Supabase, RLS por usuário (`Database.withUser`), 42 migrações Drizzle (a `0040_single_assistant` tirou a turma de assistentes). Redis: BullMQ + cache. Worker separado.
 - Regras: dinheiro em **centavos inteiros** (`*Cents`), ausente = `null`, datas `timestamptz`, mês/dia em America/Sao_Paulo,
@@ -37,8 +37,8 @@ INTERNAL_ERROR, AI_USAGE_LIMIT_REACHED (429), UPSTREAM_UNAVAILABLE (503)` (+ `IN
 4. sucesso → `schema.parse(json)` (**resposta inesperada lança ZodError**).
    `ApiError.code` ∈ `bad_request, validation_failed, unauthorized, forbidden, not_found, conflict, plan_limit_reached,
 subscription_required, rate_limited, invalid_credentials, cpf_*, internal, unavailable, network`; `message` já é pt-BR.
-   Não há refresh/retry no cliente (o refresh do token é do Supabase, `autoRefreshToken`). Os schemas ficam **junto de cada
-   `live*.ts`**, quase sempre `.loose()` nos objetos que só se leem parcialmente.
+   Não há refresh/retry no cliente (o refresh do token é do Supabase, `autoRefreshToken`). Os schemas de
+   resposta são gerados do contrato (`lib/api-contract/zod.gen.ts`).
 
 ## Autenticação (Web)
 
@@ -47,52 +47,31 @@ subscription_required, rate_limited, invalid_credentials, cpf_*, internal, unava
   cadastro com senha (`signUp` + código), esqueci/nova senha (`updateUser`), login por senha ou CPF via **`POST /v1/auth/login`**
   (devolve `accessToken/refreshToken/expiresIn` → `supabase.auth.setSession`), checagem `POST /v1/auth/email-status`
   (`exists, providers, hasPassword, cpfRegistered`; 12 s de timeout, falha = segue sem aviso).
-- `SessionProvider` (`features/acesso/session.tsx`): `status = loading|signedOut|onboarding|signedIn|unavailable`.
-  `GET /v1/me/plan` decide: sem plano → `onboarding`; 401 → logout; falha → retries (2,4,8,12,16,18 s) → `unavailable`.
+- `SessionProvider` (`lib/session.tsx`): `status = loading|signedOut|onboarding|signedIn|unavailable`.
+  `GET /v1/me/plan` decide: sem plano → `onboarding`; 401 → encerra a sessão deste navegador; falha → retries (2,4,8,12,16,18 s) → `unavailable`.
   Acorda a API com `GET /v1/health` ao montar.
 - Permissões: o Web só distingue **plano** (limites: `bankConnections`, `aiQuestionsPerMonth`, …).
   Não há perfis/papéis. Autorização real é da API (RLS + plano).
 
-## Endpoints que o Web consome (confirmados por grep em `src/`)
+## Endpoints que o Web consome
 
-| Endpoint                                                                                                                 | Quem chama                             | Para quê                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `POST /v1/auth/email-status` · `POST /v1/auth/login`                                                                     | `acesso/auth.ts`                       | cadastro/entrada                                                                                                  |
-| `GET/PATCH /v1/me` · `PUT /v1/me/cpf`                                                                                    | `perfil/api.ts`, `usuario/live`        | nome, celular, CPF mascarado                                                                                      |
-| `GET/POST /v1/me/plan` · `PUT /v1/me/plan/billing-period`                                                                | `perfil/api.ts`, onboarding            | plano e uso                                                                                                       |
-| `GET /v1/accounts`                                                                                                       | usuario, gastos, ledger                | contas/bancos conectados                                                                                          |
-| `GET /v1/notifications/unread-count` · `GET /v1/notifications?limit=20`                                                  | usuario, alertas                       | não lidas; avisos                                                                                                 |
-| `GET /v1/dashboard`                                                                                                      | inicio, investimentos                  | agregados do painel (blocos com `data`/`reason`)                                                                  |
-| `GET /v1/insights/spending[?month]` · `/daily` · `/monthly?months=N` · `/categories/:id`                                 | gastos, inicio, metas, tetos           | gráficos de gasto                                                                                                 |
-| `GET /v1/budgets/summary`                                                                                                | gastos, tetos, alertas, inicio         | tetos: `items[{budget,spentCents,usedPct,projectedCents,status}]`                                                 |
-| `GET /v1/transactions` (`from,to,limit,cursor`) · `GET /v1/transactions/:id`                                             | gastos, lancamentos                    | lançamentos (cursor, 100/pág)                                                                                     |
-| `GET /v1/anomalies?status=pending` · `GET /v1/anomalies`                                                                 | gastos, ledger                         | compras fora do padrão                                                                                            |
-| `GET /v1/categories`                                                                                                     | gastos, inicio, ledger                 | categorias (cache 30 min)                                                                                         |
-| `GET /v1/subscriptions?status=active`                                                                                    | inicio                                 | assinaturas ativas                                                                                                |
-| `GET/POST /v1/goals` · `GET/PATCH/DELETE /v1/goals/:id`                                                                  | inicio, metas                          | metas + progresso; criar, corrigir, excluir (403 `plan_limit_reached` com `details.limit`: 2/4/8 metas por plano) |
-| `GET /v1/investments/summary·evolution?period=12m·allocation·positions?groupBy=class` · `POST /v1/investments/positions` | investimentos, inicio, metas, form     | carteira; criar posição                                                                                           |
-| `GET/PATCH/DELETE /v1/investments/positions/:id` · `POST …/:id/movements`                                                | ativo, posicoes                        | página do ativo; corrigir, risco, aporte/resgate, remover                                                         |
-| `GET /v1/market/assets/:symbol` · `/history?range=` (plano: `ASSET_PAGE`)                                                | ativo                                  | cotação, desempenho, proventos, histórico                                                                         |
-| `GET /v1/investor-profile` · `/v1/investor-profile/questionnaire`                                                        | alocacao, perfis, investimentos        | perfil salvo e carteira-alvo de cada perfil                                                                       |
-| `POST /v1/investor-profile/preview` · `POST /v1/investor-profile` (`chosenProfile` + `acceptedChangeTerm`)               | onboarding, perfil/investidor          | perfil calculado sem gravar; gravar (ou escolher outro com termo)                                                 |
-| `GET /v1/investments/duplicates` · `POST /v1/investments/positions/:id/keep-separate`                                    | duplicidade, investimentos, onboarding | manual igual a posição do Open Finance; "manter separados"                                                        |
-| `GET/POST /v1/belongings` · `GET/PATCH/DELETE /v1/belongings/:id`                                                        | investimentos, bens                    | imóveis e veículos                                                                                                |
-| `GET /v1/belongings` · `GET /v1/investor-profile`                                                                        | investimentos                          | bens; perfil (alvo da alocação)                                                                                   |
-| `GET/POST /v1/price-alerts` · `GET /v1/price-alerts/:id`                                                                 | alertas, investimentos                 | alertas de preço                                                                                                  |
-| `GET /v1/market/assets?q=` · `/assets/:symbol/quote?mic=` · `/assets/:symbol/history?range=1mo`                          | mercado, alertas                       | cotações                                                                                                          |
-| `GET/PUT /v1/me/layouts/:screen`                                                                                         | `layout/use-screen-layout`             | layout de `home`/`spending`                                                                                       |
-| `GET /v1/health`                                                                                                         | session                                | acordar a API                                                                                                     |
+- **Leitura das telas:** uma rota por tela em `GET /v1/screens/...`, com os números calculados e os textos prontos.
+  O mapa tela, hook e endereço está em [05](05-fluxos-de-dados.md#mapa-tela--hook--endpoints).
+- **Escrita:** as rotas de cada recurso (`/v1/goals`, `/v1/budgets`, `/v1/investments/positions`…).
+- **Contrato:** tipos e schemas gerados em `src/lib/api-contract` a partir do `openapi.json` exportado pela API
+  (`node dist/scripts/export-openapi.js <destino>` lá, `pnpm api:generate` aqui). Não editar à mão.
+- **Todas as rotas, com quem pode chamar:** `guara-api/docs/refatoracao/seguranca.md`.
 
-**Chat** (`features/conversas/api.ts`, `stream.ts`): `GET/POST /v1/chat/conversations`, `GET/PATCH/DELETE /conversations/:id`,
-`GET /conversations/:id/messages`, `POST /conversations/:id/messages` (SSE: `message`, `delta`, `tool`, `reply`, `done`, `error`;
-via `apiStream` em `lib/api.ts`) e `GET /v1/chat/search`. Lançamento: `PATCH /v1/transactions/:id` (categoria) e
-`PATCH /v1/anomalies/:id` (compra fora do padrão).
+**Chat** (`features/conversas/api.ts`, `chat-turns.ts`, `sse.ts`): `GET/POST /v1/chat/conversations`,
+`GET/PATCH/DELETE /conversations/:id`, `GET /conversations/:id/messages`, `POST /conversations/:id/messages`
+(SSE: `message`, `delta`, `tool`, `reply`, `done`, `error`) e `GET /v1/chat/search`.
 
-**Existem na API e o Web não chama** (futuras integrações): `chat/usage`, `onboarding`,
-`connections` (Open Finance), `budgets` POST/PATCH/DELETE,
-`subscriptions` escrita, `category-rules`, `reports/exports`, `simulations/*`,
-`price-alerts` PATCH/DELETE, `investments` preview/exposure, `notifications` read/devices/settings,
-`DELETE /v1/me` (exclusão), `GET /v1/plans`. (`GET /v1/chat/assistants` e `PUT /v1/me/plan/assistants` foram removidos da API em 16/11/2026.)
+**Limites que a tela pode receber:** 429 `RATE_LIMITED` (600 pedidos por minuto ou o teto diário de uma rota cara),
+409 `CONFLICT` nos tetos técnicos, 403 `PLAN_LIMIT_REACHED` e 402 `SUBSCRIPTION_REQUIRED`. A mensagem da API já é
+para a pessoa.
+
+**Existem na API e o site não chama:** `connections` (Open Finance), `category-rules`, `chat/usage`, `investments/exposure`
+e as leituras antigas (`dashboard`, `insights`, `budgets/summary`…), que o app mobile usa.
 
 ## Contas de teste (personas)
 

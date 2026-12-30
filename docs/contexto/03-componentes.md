@@ -4,14 +4,14 @@ Veja também `docs/ux/README.md` (movimento) e as regras de gráficos/breadcrumb
 
 ## Layout (`components/layout`)
 
-`AppShell`, `Sidebar` (desktop), `Rail` (tablet), `BottomNav` (mobile), `MobileHeader` (barra do
+`Sidebar` (desktop), `Rail` (tablet), `BottomNav` (mobile), `MobileHeader` (barra do
 mobile; **toda tela leva `header={<MobileHeader …/>}`**), `Page` (respiros por classe: `default|list|
 detail|form|none`; props `header`, `padding`, `zoom`, `fill`) + `PageTitle` + `DetailHeader`,
 `AccountMenu`/`AccountActions`/`UserChip`, `PrivacyToggle` e `ValuesMask` (oculta "R$"), `CountUpNumbers`,
-`SettingsEffects` (aplica tamanho de texto/reduzir movimento), `ChatPanel`/`ChatSheet`/`HistoryPanel`/
-`ChatFab` (chat), `Brand`.
+`SettingsEffects` (aplica tamanho de texto/reduzir movimento), `ChatFab`, `Brand`. A moldura que junta tudo
+(`AppShell` e o painel do chat) fica em `app/(app)/shell`, e o chat em `features/conversas/components`.
 
-## UI (`components/ui`, 40 arquivos, todos próprios)
+## UI (`components/ui`, todos próprios)
 
 - Ação: `Button`/`ButtonLink` (cva: `variant` primary|forest|…, `size`, `block`), `IconButton(Link)`,
   `PendingLinkButton`, `TextLink`.
@@ -24,8 +24,8 @@ detail|form|none`; props `header`, `padding`, `zoom`, `fill`) + `PageTitle` + `D
 - Diálogos: `ConfirmDialog` (props `title, heading, actions, onClose, centered`), `UrlDialog` (aberto por query param), `DialogText`.
 - Navegação: `Breadcrumb` (`items: {label, href?}[]`), `Presence` (entrada/saída animada, `PANEL_EXIT_MS`).
 - Marca/ícones: `Icon` (SVGs próprios por `IconName`), `BankMark`, `MataArt`, `BrandLogo`/`BrandLockup`.
-- **Identidade do assistente** (único: o Guará): `features/guara/identity.ts` (`guara.nome = "Lobo Guará"`,
-  `guara.curto = "Guará"`, retrato = `/images/marca/logo-guara.png`), `GuaraAvatar` (`size`, `variant: brush|ring`) e
+- **Identidade do assistente** (único: o Guará): `lib/guara.ts` (`guara.name = "Lobo Guará"`,
+  `guara.shortName = "Guará"`, retrato = `/images/marca/logo-guara.png`), `GuaraAvatar` (`size`, `variant: brush|ring`) e
   `GuaraTip` (`named`, `action`). Todo aviso, dica e mensagem do chat usa esses três. **Não existe mais catálogo de
   agentes** (`features/assistentes`, as imagens `assistentes/` e `cenas/` e os tokens `--guara-bioma-*` foram removidos
   em 16/11/2026). Não reintroduza bichos como remetentes.
@@ -42,10 +42,8 @@ detail|form|none`; props `header`, `padding`, `zoom`, `fill`) + `PageTitle` + `D
 
 ## Features: componentes específicos
 
-Em `features/<dominio>/components` (ex.: `gastos/components/ledger-list`, `teto-meter`,
-`investimentos/components/positions-table`, `world-card`, `acesso/components/login-form`,
-`onboarding/components/*`, `perfil/components/*`, `layout/components/editable-grid`).
-Telas de edição/detalhe frequentemente importam cards de outras features (`MataCard` de `gastos`).
+Em `features/<funcionalidade>/components`. O que duas funcionalidades usam fica em `components/`
+(ex.: `MataCard`, `RemovalDialog`, `WarningBlock` em `components/ui`; busca de ativo em `components/market`).
 
 ## Identidade visual
 
@@ -67,14 +65,14 @@ Telas de edição/detalhe frequentemente importam cards de outras features (`Mat
 
 1. `page.tsx` fino + `<Nome>Screen`; `Page` com `header={<MobileHeader/>}` e `Breadcrumb` primeiro.
 2. Só tokens/classes existentes e componentes de `ui`; nada de keyframe/duração novos.
-3. Se usa API: hook `live` com zod, estados carregando/erro/vazio via `states`.
+3. Se usa API: um hook com `apiQuery` e o schema gerado (ver [05](05-fluxos-de-dados.md)), estados
+   carregando/erro/vazio via `states`.
    **Carregando nunca é tela vazia**: desenhe os cards de verdade com um placeholder de "—"
    (`EMPTY_*`) dentro de `<Skeleton active>`; cada card fica no lugar com o círculo girando, e
    `<LoadingStatus />` fica fora do `Skeleton` (dentro ele some para o leitor de tela). Vale também
    para telas por id e para partes que carregam depois (ex.: a cotação na página do ativo).
-   Placeholders existentes: `EMPTY_ASSET`/`EMPTY_MARKET` (ativo), `EMPTY_FACTS`, `EMPTY_GOAL`,
-   `EMPTY_BELONGING`, `EMPTY_ALLOCATION`, `EMPTY_PROFILE_TARGETS`; a lista de Metas desenha 3
-   metas (`LOADING_GOALS`). **O card carregando tem o tamanho do card pronto**: o placeholder
+   Os que existem ficam em `*-placeholders.ts` de cada feature (ex.: `metas/goal-placeholders.ts`,
+   `investimentos/investments-placeholders.ts`). **O card carregando tem o tamanho do card pronto**: o placeholder
    preenche as mesmas linhas com texto neutro do mesmo comprimento ("R$ 0.000,00", "00/00/0000",
    "mmm/aaaa"), que fica escondido e quebra nas mesmas linhas que o real. Ao mexer num card,
    confira carregando × pronto no celular, tablet e desktop (só a diferença que depende do dado,

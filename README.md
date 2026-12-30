@@ -1,34 +1,23 @@
 # Guará · Web
 
-App de finanças pessoais para o Brasil: contas via Open Finance, gastos, tetos de gasto, relatórios, investimentos, alertas de preço, simulador e chat com assistentes de IA.
+App de finanças pessoais para o Brasil: contas via Open Finance, gastos, tetos de gasto, relatórios, investimentos, alertas de preço, simulador, metas e chat com o Lobo Guará (IA).
 
-Este repositório é o **frontend web** (Next.js). A API (NestJS) e o app mobile (Expo) terão repositórios próprios, lado a lado na mesma pasta:
-
-```
-guara-folder/
-├── web/      # este repositório
-├── api/      # futuro
-└── mobile/   # futuro
-```
+Este repositório é o **frontend web** (Next.js). A API (NestJS, `guara-api`) e o app mobile (Expo) têm repositórios próprios.
 
 ## Estrutura
 
 ```
-web/
-└── src/
-    ├── app/            # rotas (App Router)
-    ├── components/
-    │   ├── layout/
-    │   └── ui/         # reservada para os componentes do shadcn/ui
-    ├── features/       # módulos de domínio
-    ├── hooks/
-    ├── lib/
-    │   ├── format/     # formatadores puros (moeda, datas, valores vazios)
-    │   └── utils.ts    # utilitários do web (ex.: cn)
-    ├── stores/         # stores do zustand
-    ├── styles/
-    └── types/          # tipos de domínio
+src/
+├── app/            # rotas (App Router), composição das telas e a moldura do app (shell)
+├── features/       # uma pasta por funcionalidade: hook da tela, regras puras e componentes
+├── components/     # usado por mais de uma funcionalidade: layout, ui, estados, gráficos
+├── hooks/
+├── lib/            # API, sessão, formatação, entradas de formulário e contrato gerado
+├── stores/         # estado de interface (zustand)
+└── types/
 ```
+
+Padrões, com exemplos: `docs/padroes-de-codigo.md`. Mapa do projeto: `docs/contexto/README.md`.
 
 ### Tokens de design
 
@@ -65,6 +54,7 @@ variáveis entram em Settings → Environment Variables (valem a partir do próx
 | `pnpm lint`         | Roda o ESLint                                  |
 | `pnpm typecheck`    | Checa os tipos (TypeScript)                    |
 | `pnpm test`         | Roda os testes (Vitest)                        |
+| `pnpm api:generate` | Gera os tipos e schemas do contrato da API     |
 | `pnpm format`       | Formata o projeto com Prettier                 |
 | `pnpm format:check` | Verifica a formatação sem alterar arquivos     |
 

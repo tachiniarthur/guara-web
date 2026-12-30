@@ -65,7 +65,26 @@ Prévia do efeito na carteira enquanto se cadastra:
 `db0c927^:src/features/investimentos/components/position-preview.tsx`. A API já tem
 `/v1/investments/positions/preview`; falta religar a tela.
 
-## Onboarding
+## Primeiros passos
 
-`/onboarding/bancos/<banco>/sucesso` ainda mostra o resumo fixo do design ("O que encontramos",
-"Bancos conectados"). O aviso de duplicidade nessa tela já é real (só aparece se a API achar).
+A conexão de banco (`/onboarding/bancos/...`) segue o roteiro do design, sem dado inventado no resumo:
+falta ligar ao Open Finance.
+
+## O que saiu das telas com login em 30/12/2026
+
+Continua no protótipo (sem as variáveis `NEXT_PUBLIC_*`), menos onde indicado. Recuperar com
+`git show 4a72c7a:<caminho>`.
+
+| O que                                                                     | Precisa de                          | Onde estava (4a72c7a)                                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| Foto e cor do avatar, "Trocar e-mail" (`/perfil/editar/email`)            | rotas na API e no login             | no código, só no protótipo                                                                 |
+| Aparelhos com acesso, biometria, `/desbloqueio`                           | lista de sessões; app instalado     | no código, só no protótipo                                                                 |
+| Renovar, atualizar e desconectar banco (`/perfil/bancos/<banco>/renovar`) | Open Finance ligado                 | no código, só no protótipo                                                                 |
+| "Pausar" alerta de preço                                                  | estado de pausa na API              | no código, só no protótipo                                                                 |
+| Avisos configuráveis do teto e "Onde avisar"                              | faixas e canais por teto na API     | `prototype-budget-form.tsx`, só no protótipo                                               |
+| Matriz de avisos por tipo e canal                                         | preferência por tipo e canal        | `src/features/perfil/components/sections.tsx` (saiu do código)                             |
+| Plano Private                                                             | lançamento do plano                 | `src/features/perfil/planos.ts`, `src/features/onboarding/components/plan-step.tsx` (saiu) |
+| Aviso de exemplo de assinatura que subiu                                  | nenhum: a API já manda o de verdade | `src/features/notificacoes/data.ts` (saiu)                                                 |
+| Estados de `/simulador/salvas?estado=`, `?estado=novo` do shell           | nenhum: a tela é real               | `src/app/(app)/simulador/salvas` (saiu)                                                    |
+| Sugestões de resposta e etiqueta de assunto no chat                       | sugestões da API                    | `src/features/conversas/components/thread-parts.tsx`, `messages.tsx` (saiu)                |
+| "Mudar período" do Relatório                                              | período personalizado na API        | `src/features/relatorio/components/sections.tsx` (saiu)                                    |

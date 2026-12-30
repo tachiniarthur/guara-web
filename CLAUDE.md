@@ -3,13 +3,15 @@
 ## Contexto do projeto (ler primeiro)
 
 Web = Next.js 16 / React 19 / Tailwind 4 / TanStack Query / zod; **único escopo de implementação**.
-`../guara-api` (NestJS 11) é só consulta. App **híbrido**: sem as 3 variáveis `NEXT_PUBLIC_*` é protótipo
-(`features/*/data.ts`); com elas, só parte das telas lê a API (`features/*/live.ts` + `context.tsx`).
+`../guara-api` (NestJS 11) é só consulta. Sem as 3 variáveis `NEXT_PUBLIC_*` é protótipo; com elas, toda a área
+logada lê a API, uma rota `/v1/screens/...` por tela (exceção: a conexão de banco dos primeiros passos).
+**Antes de escrever código, leia `docs/padroes-de-codigo.md`** (camadas, nomes, dados, segurança).
 **Início, Gastos, Assinaturas, Investimentos (com posições, alocação, perfis, página do ativo, detalhes, gráfico, duplicidade e bens), Metas
 (lista, detalhe e nova) e o chat (`features/conversas`) são só API**: não reintroduza dados de exemplo nelas
 (carregando = forma vazia com "—"; sem API = estado de erro). As páginas por id (`/investimentos/<id da
 posição>`, `/investimentos/bens/<id>`, `/metas/<id>`) só chamam a API com uuid e mostram 404 para o resto.
-Toda chamada HTTP passa por `lib/api.ts` (`apiRequest` + schema zod); Supabase só para login.
+Toda chamada HTTP passa por `lib/api.ts` (`apiRequest` + schema zod gerado do contrato, em `lib/api-contract`: não
+edite à mão, use `pnpm api:generate`); Supabase só para login. Número calculado e texto de valor vêm prontos da API.
 Mapa completo em `docs/contexto/README.md` (visão geral, rotas, componentes, integração com a API,
 fluxos, padrões, pontos de atenção). Confira sempre o código atual antes de alterar.
 O questionário de perfil de investidor (onboarding e `/perfil/investidor`) vem da API e grava nela
@@ -92,4 +94,4 @@ o layout é da conta, e o que se salva num aparece igual no outro.
 - **Escalas seguem o dado:** os números do design são só exemplo; um gráfico com preço acima do
   alvo, retorno negativo ou meta acima da projeção precisa continuar dentro da área.
 - Ao mexer num gráfico, teste com dados extremos (valor perto do outro, negativo, muito maior que o
-  padrão) editando `data.ts` só localmente, e confira em celular, tablet e desktop.
+  padrão) trocando a resposta da API só localmente, e confira em celular, tablet e desktop.
