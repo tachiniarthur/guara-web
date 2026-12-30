@@ -256,6 +256,1050 @@ export type HomeScreenDtoOutput = {
   }>;
 };
 
+export type SpendingScreenDtoOutput = {
+  hasAccounts: boolean;
+  month: {
+    /**
+     * "novembro"
+     */
+    name: string;
+    /**
+     * "Nov 2026"
+     */
+    short: string;
+    /**
+     * "Novembro 2026"
+     */
+    long: string;
+  };
+  /**
+   * O mês já terminou: sem hoje nem previsão
+   */
+  isClosed: boolean;
+  /**
+   * "12 gastos"
+   */
+  expenseCountLabel: string;
+  /**
+   * "2 bancos"
+   */
+  bankCountLabel: string;
+  banks: Array<string>;
+  pace: {
+    /**
+     * Hoje, ou o último dia num mês fechado
+     */
+    throughDay: number;
+    current: {
+      /**
+       * "Novembro"
+       */
+      label: string;
+      /**
+       * Um por dia, arredondado para reais inteiros
+       */
+      accumulatedCents: Array<number>;
+    };
+    /**
+     * null quando o plano não mostra o mês anterior
+     */
+    previous: {
+      /**
+       * "Novembro"
+       */
+      label: string;
+      /**
+       * Um por dia, arredondado para reais inteiros
+       */
+      accumulatedCents: Array<number>;
+    } | null;
+    /**
+     * O gráfico em palavras, para leitores de tela
+     */
+    description: string;
+    footer: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  monthly: {
+    months: Array<{
+      month: string;
+      label: string;
+      name: string;
+      spent: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    /**
+     * Média dos meses fechados; null sem nenhum
+     */
+    average: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    averageLabel: string;
+    /**
+     * null num mês fechado ou sem dado
+     */
+    projected: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    projectedLabel: string;
+    description: string;
+    footer: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  weekdays: {
+    days: Array<{
+      label: string;
+      name: string;
+      average: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    description: string;
+    footer: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  categories: {
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * As de maior gasto
+     */
+    items: Array<{
+      categoryId: string;
+      name: string;
+      countLabel: string;
+      sharePct: number;
+      spent: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    /**
+     * A soma do que não coube em `items`
+     */
+    other: {
+      sharePct: number;
+      spent: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    };
+  };
+  recentTransactions: Array<{
+    id: string;
+    description: string;
+    /**
+     * "Hoje, 08:40 · Banco Dev crédito · Padaria"
+     */
+    detail: string;
+    /**
+     * "Hoje, 08:40 · Banco Dev crédito"
+     */
+    shortDetail: string;
+    direction: "debit" | "credit";
+    isUnusual: boolean;
+    /**
+     * Negativo na saída; o texto leva o sinal
+     */
+    amount: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+  budgets: Array<{
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    /**
+     * Sem centavos
+     */
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Sem centavos
+     */
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    /**
+     * ok abaixo de 80%; attention de 80%; exceeded de 100%
+     */
+    status: "ok" | "attention" | "exceeded";
+    /**
+     * "80% · atenção"
+     */
+    statusLabel: string;
+    marks: Array<{
+      /**
+       * Onde fica na barra do teto (80 ou 100)
+       */
+      percent: number;
+      /**
+       * "800" ou "teto 1.000"
+       */
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O aviso já foi enviado no mês
+       */
+      isReached: boolean;
+    }>;
+  }>;
+  forecast: {
+    /**
+     * A previsão, ou o total num mês fechado
+     */
+    headline: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    caption: string;
+    averageComparison: {
+      label: string;
+      isAbove: boolean;
+      average: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    } | null;
+    /**
+     * Parte do mês que já passou
+     */
+    elapsedPct: number;
+    /**
+     * "Dia 5 de 30"
+     */
+    elapsedLabel: string;
+    /**
+     * "Dia 5 de 30 · 17% da previsão já saiu"
+     */
+    progressLabel: string;
+    rows: Array<{
+      label: string;
+      value: string;
+    }>;
+  };
+};
+
+export type CategoryScreenDtoOutput = {
+  categoryId: string;
+  name: string;
+  month: {
+    /**
+     * "novembro"
+     */
+    name: string;
+    /**
+     * "Nov 2026"
+     */
+    short: string;
+    /**
+     * "Novembro 2026"
+     */
+    long: string;
+  };
+  /**
+   * "Alimentação em novembro · 12 lançamentos"
+   */
+  caption: string;
+  transactionCountLabel: string;
+  total: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "23% das saídas"
+   */
+  shareLabel: string;
+  /**
+   * Contra a média dos 3 meses anteriores; null sem esse histórico
+   */
+  change: {
+    label: string;
+    isIncrease: boolean;
+    reference: string;
+  } | null;
+  budget: {
+    limitLabel: string;
+    statusLabel: string;
+    usedPct: number;
+    reachedMarks: Array<number>;
+    note: string;
+  } | null;
+  subcategories: Array<{
+    name: string;
+    countLabel: string;
+    shareLabel: string;
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+  days: Array<{
+    date: string;
+    /**
+     * "Hoje · 5 de novembro"
+     */
+    title: string;
+    /**
+     * Entradas menos saídas do dia; o texto leva o sinal
+     */
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    items: Array<{
+      id: string;
+      description: string;
+      /**
+       * "02:14 · Banco Dev crédito · Eletrônicos"
+       */
+      detail: string;
+      /**
+       * Como `detail`, sem a categoria
+       */
+      shortDetail: string;
+      direction: "debit" | "credit";
+      isUnusual: boolean;
+      /**
+       * Negativo na saída; o texto leva o sinal
+       */
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  }>;
+};
+
+export type TransactionsScreenDtoOutput = {
+  /**
+   * false: mostrar o estado sem lançamentos
+   */
+  hasTransactions: boolean;
+  month: {
+    /**
+     * "novembro"
+     */
+    name: string;
+    /**
+     * "Nov 2026"
+     */
+    short: string;
+    /**
+     * "Novembro 2026"
+     */
+    long: string;
+  };
+  /**
+   * "12 gastos em novembro · Banco Dev"
+   */
+  caption: string;
+  banks: Array<string>;
+  income: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  spent: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  balance: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  topCategories: Array<{
+    categoryId: string;
+    name: string;
+    countLabel: string;
+    sharePct: number;
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+  otherCategoriesSpent: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  unusualNotice: string | null;
+};
+
+export type TransactionDaysDtoOutput = {
+  days: Array<{
+    date: string;
+    /**
+     * "Hoje · 5 de novembro"
+     */
+    title: string;
+    /**
+     * Entradas menos saídas do dia; o texto leva o sinal
+     */
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    items: Array<{
+      id: string;
+      description: string;
+      /**
+       * "02:14 · Banco Dev crédito · Eletrônicos"
+       */
+      detail: string;
+      /**
+       * Como `detail`, sem a categoria
+       */
+      shortDetail: string;
+      direction: "debit" | "credit";
+      isUnusual: boolean;
+      /**
+       * Negativo na saída; o texto leva o sinal
+       */
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  }>;
+  nextCursor: string | null;
+};
+
+export type TransactionDetailScreenDtoOutput = {
+  id: string;
+  description: string;
+  direction: "debit" | "credit";
+  isUnusual: boolean;
+  amount: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "Quinta, 05/11/2026 · 08:40 · Banco Dev crédito"
+   */
+  summary: string;
+  details: Array<{
+    label: string;
+    value: string;
+  }>;
+  /**
+   * A categoria de cima; null sem categoria
+   */
+  categoryId: string | null;
+  categoryOptions: Array<{
+    id: string;
+    name: string;
+  }>;
+  /**
+   * Pergunta "foi você?" ainda sem resposta
+   */
+  pendingAnomalyId: string | null;
+  noBudgetNote: string | null;
+};
+
+export type BudgetsScreenDtoOutput = {
+  month: {
+    /**
+     * "novembro"
+     */
+    name: string;
+    /**
+     * "Nov 2026"
+     */
+    short: string;
+    /**
+     * "Novembro 2026"
+     */
+    long: string;
+  };
+  /**
+   * Quando os tetos recomeçam ("1º de dezembro")
+   */
+  restartLabel: string;
+  summary: {
+    /**
+     * "3 tetos ativos"
+     */
+    activeCountLabel: string;
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    note: string;
+  };
+  items: Array<{
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    /**
+     * Sem centavos
+     */
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Sem centavos
+     */
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    /**
+     * ok abaixo de 80%; attention de 80%; exceeded de 100%
+     */
+    status: "ok" | "attention" | "exceeded";
+    /**
+     * "80% · atenção"
+     */
+    statusLabel: string;
+    marks: Array<{
+      /**
+       * Onde fica na barra do teto (80 ou 100)
+       */
+      percent: number;
+      /**
+       * "800" ou "teto 1.000"
+       */
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O aviso já foi enviado no mês
+       */
+      isReached: boolean;
+    }>;
+    situation: "on_track" | "near_limit" | "exceeded";
+    exactSpent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    exactLimit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "74% · Faltam R$ 258,00 · no ritmo atual, fecha perto de R$ 960"
+     */
+    summary: string;
+  }>;
+  /**
+   * O teto mais apertado, entre os que já pedem atenção
+   */
+  tightest: {
+    categoryId: string;
+    categoryName: string;
+    text: string;
+  } | null;
+  /**
+   * Os dois meses anteriores que o plano mostra
+   */
+  previousMonths: Array<{
+    month: string;
+    name: string;
+    note: string;
+    hasExceeded: boolean;
+  }>;
+};
+
+export type BudgetDetailScreenDtoOutput = {
+  month: {
+    /**
+     * "novembro"
+     */
+    name: string;
+    /**
+     * "Nov 2026"
+     */
+    short: string;
+    /**
+     * "Novembro 2026"
+     */
+    long: string;
+  };
+  budget: {
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    /**
+     * Sem centavos
+     */
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Sem centavos
+     */
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    /**
+     * ok abaixo de 80%; attention de 80%; exceeded de 100%
+     */
+    status: "ok" | "attention" | "exceeded";
+    /**
+     * "80% · atenção"
+     */
+    statusLabel: string;
+    marks: Array<{
+      /**
+       * Onde fica na barra do teto (80 ou 100)
+       */
+      percent: number;
+      /**
+       * "800" ou "teto 1.000"
+       */
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O aviso já foi enviado no mês
+       */
+      isReached: boolean;
+    }>;
+    situation: "on_track" | "near_limit" | "exceeded";
+    exactSpent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    exactLimit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "74% · Faltam R$ 258,00 · no ritmo atual, fecha perto de R$ 960"
+     */
+    summary: string;
+  };
+  highlight: {
+    usedPctLabel: string;
+    remaining: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Fechamento no ritmo atual, quando fica dentro do teto
+     */
+    projected: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+  };
+  history: {
+    subtitle: string;
+    footnote: string;
+    /**
+     * O gráfico em palavras, para leitores de tela
+     */
+    description: string;
+    months: Array<{
+      month: string;
+      label: string;
+      spentCents: number;
+      spentLabel: string;
+      isOverLimit: boolean;
+    }>;
+  };
+  notices: Array<{
+    title: string;
+    detail: string;
+    isSent: boolean;
+  }>;
+  countedTransactions: {
+    /**
+     * "12 em novembro"
+     */
+    countLabel: string;
+    items: Array<{
+      id: string;
+      description: string;
+      detail: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  };
+};
+
+export type AlertsScreenDtoOutput = {
+  /**
+   * "2 tetos e 1 alerta de preço"
+   */
+  shortCaption: string;
+  /**
+   * "2 tetos de gasto e 1 alerta de preço ativo"
+   */
+  caption: string;
+  budgets: Array<{
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    /**
+     * Sem centavos
+     */
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Sem centavos
+     */
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    /**
+     * ok abaixo de 80%; attention de 80%; exceeded de 100%
+     */
+    status: "ok" | "attention" | "exceeded";
+    /**
+     * "80% · atenção"
+     */
+    statusLabel: string;
+    marks: Array<{
+      /**
+       * Onde fica na barra do teto (80 ou 100)
+       */
+      percent: number;
+      /**
+       * "800" ou "teto 1.000"
+       */
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O aviso já foi enviado no mês
+       */
+      isReached: boolean;
+    }>;
+  }>;
+  priceAlerts: Array<{
+    id: string;
+    symbol: string;
+    direction: "buy" | "sell";
+    status: "active" | "triggered";
+    /**
+     * "Quando cair a R$ 34,00 · agora R$ 37,82"
+     */
+    condition: string;
+    /**
+     * 0 a 100: 100 no alvo
+     */
+    progressPct: number;
+    /**
+     * "Faltam 10,1%", "Sem cotação agora" ou "Disparou"
+     */
+    distanceLabel: string;
+  }>;
+  history: Array<{
+    id: string;
+    text: string;
+    /**
+     * "Hoje, 14:30"
+     */
+    whenLabel: string;
+  }>;
+};
+
+export type PriceAlertsScreenDtoOutput = {
+  /**
+   * "3 alertas ativos"
+   */
+  countLabel: string;
+  items: Array<{
+    id: string;
+    symbol: string;
+    direction: "buy" | "sell";
+    status: "active" | "triggered";
+    /**
+     * "Quando cair a R$ 34,00 · agora R$ 37,82"
+     */
+    condition: string;
+    /**
+     * 0 a 100: 100 no alvo
+     */
+    progressPct: number;
+    /**
+     * "Faltam 10,1%", "Sem cotação agora" ou "Disparou"
+     */
+    distanceLabel: string;
+  }>;
+};
+
+export type PriceAlertScreenDtoOutput = {
+  id: string;
+  symbol: string;
+  direction: "buy" | "sell";
+  status: "active" | "triggered";
+  /**
+   * "Quando cair a R$ 34,00 · agora R$ 37,82"
+   */
+  condition: string;
+  /**
+   * 0 a 100: 100 no alvo
+   */
+  progressPct: number;
+  /**
+   * "Faltam 10,1%", "Sem cotação agora" ou "Disparou"
+   */
+  distanceLabel: string;
+  /**
+   * Moeda do alvo e dos preços (BRL ou USD)
+   */
+  currency: string;
+  target: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "avisar quando cair até"
+   */
+  targetHint: string;
+  /**
+   * Preço agora
+   */
+  current: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "às 14:30"; vazio sem horário
+   */
+  currentHint: string;
+  /**
+   * Quanto falta para o alvo, sem sinal
+   */
+  distance: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  details: Array<{
+    label: string;
+    value: string;
+  }>;
+  tip: string;
+  history: {
+    /**
+     * O gráfico em palavras, para leitores de tela
+     */
+    description: string;
+    /**
+     * Fechamentos dos últimos 30 dias; sem histórico, só o preço de agora
+     */
+    prices: Array<{
+      /**
+       * "17/11"
+       */
+      label: string;
+      closeCents: number;
+    }>;
+    lowest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    highest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  };
+  /**
+   * O disparo, quando já aconteceu
+   */
+  trigger: {
+    price: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "Hoje, 15:12"
+     */
+    whenLabel: string;
+  } | null;
+};
+
 export type HomeScreenControllerGetData = {
   body?: never;
   path?: never;
@@ -269,3 +1313,177 @@ export type HomeScreenControllerGetResponses = {
 
 export type HomeScreenControllerGetResponse =
   HomeScreenControllerGetResponses[keyof HomeScreenControllerGetResponses];
+
+export type SpendingScreenControllerGetData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Padrão: o mês atual (São Paulo)
+     */
+    month?: string;
+  };
+  url: "/v1/screens/spending";
+};
+
+export type SpendingScreenControllerGetResponses = {
+  default: SpendingScreenDtoOutput;
+};
+
+export type SpendingScreenControllerGetResponse =
+  SpendingScreenControllerGetResponses[keyof SpendingScreenControllerGetResponses];
+
+export type SpendingScreenControllerGetCategoryData = {
+  body?: never;
+  path: {
+    /**
+     * Id da categoria, ou `uncategorized` para os sem categoria
+     */
+    id: string;
+  };
+  query?: {
+    /**
+     * Padrão: o mês atual (São Paulo)
+     */
+    month?: string;
+  };
+  url: "/v1/screens/spending/categories/{id}";
+};
+
+export type SpendingScreenControllerGetCategoryResponses = {
+  default: CategoryScreenDtoOutput;
+};
+
+export type SpendingScreenControllerGetCategoryResponse =
+  SpendingScreenControllerGetCategoryResponses[keyof SpendingScreenControllerGetCategoryResponses];
+
+export type TransactionsScreenControllerGetSummaryData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/transactions";
+};
+
+export type TransactionsScreenControllerGetSummaryResponses = {
+  default: TransactionsScreenDtoOutput;
+};
+
+export type TransactionsScreenControllerGetSummaryResponse =
+  TransactionsScreenControllerGetSummaryResponses[keyof TransactionsScreenControllerGetSummaryResponses];
+
+export type TransactionsScreenControllerListDaysData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Trecho da descrição, do estabelecimento ou da categoria
+     */
+    q?: string;
+    /**
+     * Nome do banco
+     */
+    bank?: string;
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+  };
+  url: "/v1/screens/transactions/days";
+};
+
+export type TransactionsScreenControllerListDaysResponses = {
+  default: TransactionDaysDtoOutput;
+};
+
+export type TransactionsScreenControllerListDaysResponse =
+  TransactionsScreenControllerListDaysResponses[keyof TransactionsScreenControllerListDaysResponses];
+
+export type TransactionsScreenControllerGetDetailData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/transactions/{id}";
+};
+
+export type TransactionsScreenControllerGetDetailResponses = {
+  default: TransactionDetailScreenDtoOutput;
+};
+
+export type TransactionsScreenControllerGetDetailResponse =
+  TransactionsScreenControllerGetDetailResponses[keyof TransactionsScreenControllerGetDetailResponses];
+
+export type BudgetsScreenControllerListData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/budgets";
+};
+
+export type BudgetsScreenControllerListResponses = {
+  default: BudgetsScreenDtoOutput;
+};
+
+export type BudgetsScreenControllerListResponse =
+  BudgetsScreenControllerListResponses[keyof BudgetsScreenControllerListResponses];
+
+export type BudgetsScreenControllerGetData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/budgets/{id}";
+};
+
+export type BudgetsScreenControllerGetResponses = {
+  default: BudgetDetailScreenDtoOutput;
+};
+
+export type BudgetsScreenControllerGetResponse =
+  BudgetsScreenControllerGetResponses[keyof BudgetsScreenControllerGetResponses];
+
+export type AlertsScreenControllerGetOverviewData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/alerts";
+};
+
+export type AlertsScreenControllerGetOverviewResponses = {
+  default: AlertsScreenDtoOutput;
+};
+
+export type AlertsScreenControllerGetOverviewResponse =
+  AlertsScreenControllerGetOverviewResponses[keyof AlertsScreenControllerGetOverviewResponses];
+
+export type AlertsScreenControllerListPriceAlertsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/price-alerts";
+};
+
+export type AlertsScreenControllerListPriceAlertsResponses = {
+  default: PriceAlertsScreenDtoOutput;
+};
+
+export type AlertsScreenControllerListPriceAlertsResponse =
+  AlertsScreenControllerListPriceAlertsResponses[keyof AlertsScreenControllerListPriceAlertsResponses];
+
+export type AlertsScreenControllerGetPriceAlertData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/price-alerts/{id}";
+};
+
+export type AlertsScreenControllerGetPriceAlertResponses = {
+  default: PriceAlertScreenDtoOutput;
+};
+
+export type AlertsScreenControllerGetPriceAlertResponse =
+  AlertsScreenControllerGetPriceAlertResponses[keyof AlertsScreenControllerGetPriceAlertResponses];
