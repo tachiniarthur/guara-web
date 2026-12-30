@@ -48,6 +48,9 @@ const LocalSchema = z.object({
 });
 type Local = z.infer<typeof LocalSchema>;
 
+/** A cópia local em envio: o texto guardado (para saber se mudou no meio) e os blocos dele. */
+type PendingCopy = { raw: string; blocks: StoredBlock[] };
+
 /** Da conta: some ao sair (`clearPersistedQueries`, em `lib/query-persist.ts`). */
 const storageKey = (screen: LayoutScreen) => `guara:layout:${screen}`;
 
@@ -89,7 +92,7 @@ function writeLocal(screen: LayoutScreen, value: Local) {
   for (const notify of subscribers) notify();
 }
 
-export const layoutKeys = { screen: (screen: LayoutScreen) => ["layout", screen] as const };
+const layoutKeys = { screen: (screen: LayoutScreen) => ["layout", screen] as const };
 
 /**
  * Layout de uma tela: o salvo na conta (API) ou, sem conta ou sem internet, a cópia do navegador.
@@ -118,27 +121,28 @@ export function useScreenLayout(screen: LayoutScreen, defs: readonly BlockDef[])
   });
 
   const save = useMutation({
-    mutationFn: (blocks: StoredBlock[]) =>
+    mutationFn: ({ blocks }: PendingCopy) =>
       apiRequest(`/v1/me/layouts/${screen}`, LayoutSchema, {
         method: "PUT",
         body: { version: LAYOUT_VERSION, blocks },
       }),
-    onSuccess: (saved, blocks) => {
+    onSuccess: (saved, { raw: sentRaw, blocks }) => {
       queryClient.setQueryData(layoutKeys.screen(screen), saved);
-      writeLocal(screen, { version: LAYOUT_VERSION, blocks });
+      // Uma edição concluída durante o envio continua pendente e vai em seguida.
+      if (readRaw(screen) === sentRaw) writeLocal(screen, { version: LAYOUT_VERSION, blocks });
     },
   });
 
-  // Ficou algo sem enviar (estava sem internet): envia agora, uma vez por cópia pendente.
-  const { mutate, isPending: sending } = save;
-  const pendingBlocks = local?.pending ? raw : null;
+  // Ficou algo sem enviar (acabou de salvar ou estava sem internet): envia agora. A cópia que
+  // falhou só vai de novo quando mudar ou quando a tela abrir outra vez.
+  const { mutate, isPending: isSending } = save;
+  const pendingRaw = local?.pending ? raw : null;
+  const failedRaw = save.isError ? save.variables.raw : null;
   useEffect(() => {
-    if (!live || !pendingBlocks || sending) return;
-    const pending = parseLocal(pendingBlocks);
-    if (pending) mutate(pending.blocks);
-    // `sending` fora das dependências: reenviar só quando a cópia pendente mudar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, pendingBlocks, mutate]);
+    if (!live || !pendingRaw || isSending || pendingRaw === failedRaw) return;
+    const pending = parseLocal(pendingRaw);
+    if (pending) mutate({ raw: pendingRaw, blocks: pending.blocks });
+  }, [live, pendingRaw, failedRaw, isSending, mutate]);
 
   const saved = local?.pending
     ? local.blocks
