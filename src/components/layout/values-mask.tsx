@@ -4,8 +4,8 @@ import { useEffect } from "react";
 
 import { usePrivacy } from "@/stores/privacy";
 
-/** "R$ 1.249,90", "US$ 300,00", "R$ 3,0 milhões", "R$ 46 mil" → "R$ •••", "US$ •••". */
-const MONEY = /(R|US)\$([\s\u00a0])\d(?:[\d.,]*\d)?(?:[\s\u00a0](?:mil|milhões|milhão)\b)?/g;
+/** "R$ 1.249,90", "US$ 300,00", "R$ 3,0 milhões", "R$ 1,7 mi", "R$ 46 mil" → "R$ •••", "US$ •••". */
+const MONEY = /(R|US)\$([\s\u00a0])\d(?:[\d.,]*\d)?(?:[\s\u00a0](?:mil|milhões|milhão|mi)\b)?/g;
 
 type MaskedText = { original: string; masked: string };
 

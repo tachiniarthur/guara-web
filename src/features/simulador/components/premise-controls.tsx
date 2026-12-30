@@ -6,6 +6,7 @@ import { toggleChipClass } from "@/components/ui/chip";
 import { Field, FieldHint, FieldLabel, TextInput } from "@/components/ui/form";
 import { formatCurrency } from "@/lib/format";
 import { parseMoneyInput } from "@/lib/money-input";
+import { usePrivacy } from "@/stores/privacy";
 
 import type { ChoiceControl, RangeControl } from "../simulator-screen";
 
@@ -60,6 +61,7 @@ export function MoneyPremise({
 }) {
   const id = useId();
   const [text, setText] = useState(() => formatCurrency(control.cents));
+  const areValuesHidden = usePrivacy((state) => state.hidden);
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -71,6 +73,8 @@ export function MoneyPremise({
           setText(event.target.value);
           onChange(parseMoneyInput(event.target.value) ?? 0);
         }}
+        // O campo já abre com o valor da pessoa: com "ocultar valores", só aparece ao editar.
+        className={areValuesHidden ? "not-focus:[-webkit-text-security:disc]" : undefined}
       />
       <FieldHint>{control.hint}</FieldHint>
     </Field>

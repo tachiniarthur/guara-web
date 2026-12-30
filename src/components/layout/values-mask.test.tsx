@@ -28,6 +28,12 @@ describe("ocultar valores", () => {
     expect(balance()).toBe("R$ 1.249,90 e US$ 300,50, 12% e R$ 3,0 milhões");
   });
 
+  it("não revela que são milhões", () => {
+    render(<Balance value="R$ 1,74 mi, R$ 46 mil e R$ 2 milhões" />);
+    setHidden(true);
+    expect(balance()).toBe("R$ •••, R$ ••• e R$ •••");
+  });
+
   it("esconde o valor que chega depois no mesmo lugar", async () => {
     setHidden(true);
     const { rerender } = render(<Balance value="—" />);
