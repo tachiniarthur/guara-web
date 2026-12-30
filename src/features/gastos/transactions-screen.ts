@@ -45,7 +45,7 @@ export const EMPTY_TRANSACTIONS_SCREEN: TransactionsScreenData = {
   banks: [],
   income: NO_AMOUNT,
   spent: NO_AMOUNT,
-  balance: NO_AMOUNT,
+  balanceLabel: "Sobrou —",
   topCategories: [],
   otherCategoriesSpent: NO_AMOUNT,
   unusualNotice: null,

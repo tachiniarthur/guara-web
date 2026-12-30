@@ -70,13 +70,10 @@ export type HomeScreenDtoOutput = {
        * Saídas previstas no fim do mês; null sem teto total
        */
       projectedSpentCents: number | null;
-      balance: {
-        cents: number | null;
-        /**
-         * "R$ 1.234,56"; "—" sem valor
-         */
-        formatted: string;
-      };
+      /**
+       * "Sobrou R$ 420" ou "Faltou R$ 80"
+       */
+      balanceLabel: string;
       /**
        * O gráfico em palavras, para leitores de tela
        */
@@ -98,13 +95,10 @@ export type HomeScreenDtoOutput = {
        * Saídas previstas no fim do mês; null sem teto total
        */
       projectedSpentCents: number | null;
-      balance: {
-        cents: number | null;
-        /**
-         * "R$ 1.234,56"; "—" sem valor
-         */
-        formatted: string;
-      };
+      /**
+       * "Sobrou R$ 420" ou "Faltou R$ 80"
+       */
+      balanceLabel: string;
       /**
        * O gráfico em palavras, para leitores de tela
        */
@@ -117,6 +111,10 @@ export type HomeScreenDtoOutput = {
   pendingItems: Array<{
     id: string;
     kind: "anomaly" | "budget" | "subscription";
+    /**
+     * A compra a revisar, só na fora do padrão
+     */
+    transactionId: string | null;
     isUrgent: boolean;
     title: string;
     detail: string;
@@ -681,13 +679,10 @@ export type TransactionsScreenDtoOutput = {
      */
     formatted: string;
   };
-  balance: {
-    cents: number | null;
-    /**
-     * "R$ 1.234,56"; "—" sem valor
-     */
-    formatted: string;
-  };
+  /**
+   * "Sobrou R$ 420 até agora."
+   */
+  balanceLabel: string;
   topCategories: Array<{
     categoryId: string;
     name: string;

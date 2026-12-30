@@ -41,10 +41,7 @@ export const zHomeScreenDtoOutput = z.object({
         accumulatedIncomeCents: z.array(z.int()),
         accumulatedSpentCents: z.array(z.int()),
         projectedSpentCents: z.int().nullable(),
-        balance: z.object({
-          cents: z.int().nullable(),
-          formatted: z.string(),
-        }),
+        balanceLabel: z.string(),
         description: z.string(),
       })
       .nullable(),
@@ -56,10 +53,7 @@ export const zHomeScreenDtoOutput = z.object({
         accumulatedIncomeCents: z.array(z.int()),
         accumulatedSpentCents: z.array(z.int()),
         projectedSpentCents: z.int().nullable(),
-        balance: z.object({
-          cents: z.int().nullable(),
-          formatted: z.string(),
-        }),
+        balanceLabel: z.string(),
         description: z.string(),
       })
       .nullable(),
@@ -68,6 +62,7 @@ export const zHomeScreenDtoOutput = z.object({
     z.object({
       id: z.string(),
       kind: z.enum(["anomaly", "budget", "subscription"]),
+      transactionId: z.uuid().nullable(),
       isUrgent: z.boolean(),
       title: z.string(),
       detail: z.string(),
@@ -443,10 +438,7 @@ export const zTransactionsScreenDtoOutput = z.object({
     cents: z.int().nullable(),
     formatted: z.string(),
   }),
-  balance: z.object({
-    cents: z.int().nullable(),
-    formatted: z.string(),
-  }),
+  balanceLabel: z.string(),
   topCategories: z.array(
     z.object({
       categoryId: z.string(),

@@ -179,9 +179,7 @@ function WideTransactions({ screen, list, state }: SectionProps) {
           />
           <StateSwap replacement={compactNotice} className="gap-3.5">
             <MonthTiles screen={screen} valueClassName="text-19" />
-            <p className="m-0 text-13 leading-[1.55] text-caption">
-              Sobrou {screen.balance.formatted} até agora.
-            </p>
+            <p className="m-0 text-13 leading-[1.55] text-caption">{screen.balanceLabel}</p>
           </StateSwap>
         </Panel>
         <TopCategoriesPanel

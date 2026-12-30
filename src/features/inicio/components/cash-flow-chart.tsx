@@ -300,7 +300,7 @@ function CashFlowSvg({
           fontWeight="800"
           fill="#0B110E"
         >
-          Sobrou {data.balance.formatted}
+          {data.balanceLabel}
         </text>
         <line x1={X0} x2={X1} y1={Y0} y2={Y0} stroke="#34443B" />
         {ticks.map((point) => (

@@ -15,12 +15,18 @@ import { cn } from "@/lib/utils";
 
 import type { HomePendingItem } from "../home-screen";
 
-/** Botão de cada tipo de pendência. */
-const PENDING_ACTIONS: Record<HomePendingItem["kind"], { label: string; href: string }> = {
-  anomaly: { label: "Revisar", href: "/alertas" },
-  budget: { label: "Ver", href: "/gastos" },
-  subscription: { label: "Ver", href: "/assinaturas" },
+const ACTION_LABELS: Record<HomePendingItem["kind"], string> = {
+  anomaly: "Revisar",
+  budget: "Ver",
+  subscription: "Ver",
 };
+
+/** Onde se resolve a pendência: a compra fora do padrão abre nela mesma. */
+function pendingHref({ kind, transactionId }: HomePendingItem): string {
+  if (kind === "budget") return "/gastos";
+  if (kind === "subscription") return "/assinaturas";
+  return transactionId ? `/gastos/lancamentos/${transactionId}` : "/alertas";
+}
 
 /** Quantas pendências o card mostra antes do "Ver mais" (as mais importantes vêm primeiro). */
 export const PENDING_VISIBLE = 5;
@@ -47,13 +53,13 @@ function PendingList({ items }: { items: HomePendingItem[] }) {
             </span>
           </span>
           <Link
-            href={PENDING_ACTIONS[item.kind].href}
+            href={pendingHref(item)}
             className={cn(
               buttonVariants({ variant: item.isUrgent ? "primary" : "outline", size: "md" }),
               "px-3.5 @tab:px-5",
             )}
           >
-            <span>{PENDING_ACTIONS[item.kind].label}</span>
+            <span>{ACTION_LABELS[item.kind]}</span>
           </Link>
         </li>
       ))}
@@ -83,7 +89,7 @@ export function PendingCard({
             <CountBadge
               count={pendingItems.length}
               size="lg"
-              label={`${pendingItems.length} pendências`}
+              label={`${pendingItems.length} ${pendingItems.length === 1 ? "pendência" : "pendências"}`}
             />
           </CardAction>
         }
