@@ -2,7 +2,7 @@ import { MobileHeader } from "@/components/layout/mobile-header";
 import { DetailHeader, Page } from "@/components/layout/page";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { IconButtonLink } from "@/components/ui/icon-button";
-import { RedoResult } from "@/features/perfil/components/redo-result";
+import { RedoResult } from "@/features/perfil-investidor/components/redo-result";
 
 export default function ResultadoRefazerPage() {
   return (

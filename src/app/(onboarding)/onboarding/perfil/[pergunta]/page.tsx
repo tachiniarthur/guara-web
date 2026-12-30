@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { OnboardingQuestionStep } from "@/features/onboarding/components/question-step";
+import { QuestionStep } from "@/features/perfil-investidor/components/question-step";
+
+/** Teto do endereço: acima disso nem consulta a API. */
+const MAX_QUESTION_NUMBER = 50;
 
 /** O questionário atual da API tem 6 perguntas; outro número abre sob demanda (e dá 404 se não existir). */
 export function generateStaticParams() {
@@ -13,7 +16,7 @@ export default async function PerguntaPerfilPage({
 }: {
   params: Promise<{ pergunta: string }>;
 }) {
-  const numero = Number((await params).pergunta);
-  if (!Number.isInteger(numero) || numero < 1 || numero > 50) notFound();
-  return <OnboardingQuestionStep numero={numero} />;
+  const number = Number((await params).pergunta);
+  if (!Number.isInteger(number) || number < 1 || number > MAX_QUESTION_NUMBER) notFound();
+  return <QuestionStep number={number} />;
 }
