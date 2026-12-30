@@ -1,21 +1,51 @@
 import { Icon, type IconName } from "@/components/ui/icon";
-import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import type { SubscriptionStatsData } from "../types";
+import type { SubscriptionsScreenData } from "../subscriptions-screen";
 
-export type { SubscriptionStatsData };
+/**
+ * Faixa do topo de Assinaturas: quantas estão ativas, o gasto do mês, a projeção para o ano e a
+ * média por serviço. Duas colunas no celular, quatro a partir do tablet.
+ */
+export function SubscriptionStats({
+  stats,
+}: {
+  /** Sem `stats` (carregando), a faixa fica com a forma e sem números. */
+  stats?: SubscriptionsScreenData["stats"];
+}) {
+  return (
+    <section
+      aria-label="Resumo das assinaturas"
+      className="card-enter grid grid-cols-2 gap-x-4 gap-y-5 rounded-card border border-line bg-card p-5 @tab:grid-cols-4 @tab:p-6"
+    >
+      <Stat icon="repeat" label="Assinaturas" value={stats?.activeCount} caption="ativas" />
+      <Stat label="Gasto mensal" value={stats?.monthlyTotal.formatted} caption="por mês" />
+      <Stat
+        label="Projeção anual"
+        value={stats?.yearlyTotal.formatted}
+        caption="em 12 meses"
+        valueClassName="text-tucano"
+      />
+      <Stat
+        label="Média por serviço"
+        value={stats?.average.formatted}
+        caption="por assinatura"
+        valueClassName="text-folha"
+      />
+    </section>
+  );
+}
 
 function Stat({
   label,
-  value,
+  value = "—",
   caption,
   icon,
   valueClassName,
 }: {
   label: string;
-  value: string;
-  caption?: string;
+  value?: string | number;
+  caption: string;
   icon?: IconName;
   valueClassName?: string;
 }) {
@@ -33,51 +63,7 @@ function Stat({
       >
         {value}
       </span>
-      {caption && <span className="text-13 text-mist">{caption}</span>}
+      <span className="text-13 text-mist">{caption}</span>
     </div>
-  );
-}
-
-/**
- * Faixa do topo de Assinaturas: quantas estão ativas, o gasto do mês, a projeção para o ano e a
- * média por serviço. Duas colunas no celular, quatro a partir do tablet.
- */
-export function SubscriptionStats({
-  className,
-  stats,
-}: {
-  className?: string;
-  /** Sem `stats` (carregando), a faixa fica com a forma e sem números. */
-  stats?: SubscriptionStatsData;
-}) {
-  const { ativas = null, mensal = null, anual = null, media = null } = stats ?? {};
-  return (
-    <section
-      aria-label="Resumo das assinaturas"
-      className={cn(
-        "card-enter grid grid-cols-2 gap-x-4 gap-y-5 rounded-card border border-line bg-card p-5 @tab:grid-cols-4 @tab:p-6",
-        className,
-      )}
-    >
-      <Stat
-        icon="repeat"
-        label="Assinaturas"
-        value={ativas === null ? "—" : String(ativas)}
-        caption="ativas"
-      />
-      <Stat label="Gasto mensal" value={formatCurrency(mensal)} caption="por mês" />
-      <Stat
-        label="Projeção anual"
-        value={formatCurrency(anual)}
-        caption="em 12 meses"
-        valueClassName="text-tucano"
-      />
-      <Stat
-        label="Média por serviço"
-        value={formatCurrency(media)}
-        caption="por assinatura"
-        valueClassName="text-folha"
-      />
-    </section>
   );
 }

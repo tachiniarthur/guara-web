@@ -8,6 +8,7 @@ const items: HomePendingItem[] = Array.from({ length: 7 }, (_, i) => ({
   title: `Pendência ${i + 1}`,
   detail: "detalhe",
   kind: "budget",
+  transactionId: null,
   isUrgent: false,
   source: "Lobo Guará · Gastos",
   reasons: [],

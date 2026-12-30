@@ -1,29 +1,28 @@
 import { cn } from "@/lib/utils";
 
-/** Mês em grade de 7 colunas com os dias de cobrança destacados (mais de uma no dia: juntas). */
-export function BillingCalendar({
-  items,
-  days = 31,
-  month = "",
-}: {
-  items: readonly { dia: number; nome: string }[];
-  days?: number;
-  month?: string;
-}) {
-  const byDay = new Map<number, string[]>();
-  for (const item of items) byDay.set(item.dia, [...(byDay.get(item.dia) ?? []), item.nome]);
+import type { SubscriptionsScreenData } from "../subscriptions-screen";
+
+/** Enquanto carrega, o calendário vazio guarda o lugar. */
+const EMPTY_DAY_COUNT = 31;
+
+/** Mês em grade de 7 colunas com os dias de cobrança destacados. */
+export function BillingCalendar({ calendar }: { calendar?: SubscriptionsScreenData["calendar"] }) {
+  const descriptionByDay = new Map(
+    calendar?.days.map(({ day, description }) => [day, description]),
+  );
+  const days = Array.from({ length: calendar?.dayCount ?? EMPTY_DAY_COUNT }, (_, i) => i + 1);
   return (
     <div className="grid grid-cols-7 gap-1">
-      {Array.from({ length: days }, (_, i) => i + 1).map((day) => {
-        const names = byDay.get(day);
+      {days.map((day) => {
+        const description = descriptionByDay.get(day);
         return (
           <span
             key={day}
-            aria-hidden={names ? undefined : true}
-            aria-label={names ? `${day} de ${month}: ${names.join(", ")}` : undefined}
+            aria-hidden={description ? undefined : true}
+            aria-label={description}
             className={cn(
               "flex h-7.5 items-center justify-center rounded-lg text-12",
-              names ? "bg-sand font-bold text-canvas" : "text-caption",
+              description ? "bg-sand font-bold text-canvas" : "text-caption",
             )}
           >
             {day}

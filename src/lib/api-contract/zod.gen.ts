@@ -807,6 +807,155 @@ export const zPriceAlertScreenDtoOutput = z.object({
     .nullable(),
 });
 
+export const zSubscriptionsScreenDtoOutput = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      detail: z.string(),
+      nextChargeLabel: z.string(),
+      amount: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      periodLabel: z.string(),
+      priceIncreaseLabel: z.string().nullable(),
+    }),
+  ),
+  stats: z.object({
+    activeCount: z.int(),
+    monthlyTotal: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    yearlyTotal: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    average: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+  }),
+  calendar: z.object({
+    month: z.object({
+      name: z.string(),
+      short: z.string(),
+      long: z.string(),
+    }),
+    dayCount: z.int(),
+    days: z.array(
+      z.object({
+        day: z.int(),
+        description: z.string(),
+      }),
+    ),
+    note: z.string(),
+  }),
+  tip: z
+    .object({
+      text: z.string(),
+      subscriptionId: z.uuid().nullable(),
+    })
+    .nullable(),
+});
+
+export const zSubscriptionCalendarScreenDtoOutput = z.object({
+  todayNote: z.string(),
+  months: z.array(
+    z.object({
+      month: z.string(),
+      name: z.string(),
+      title: z.string(),
+      dayCount: z.int(),
+      firstWeekday: z.int().gte(0).lte(6),
+      summary: z.string(),
+      note: z.string(),
+      days: z.array(
+        z.object({
+          day: z.int(),
+          description: z.string(),
+          charges: z.array(
+            z.object({
+              subscriptionId: z.uuid(),
+              name: z.string(),
+              position: z.int(),
+              amount: z.object({
+                cents: z.int().nullable(),
+                formatted: z.string(),
+              }),
+              detail: z.string(),
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
+
+export const zSubscriptionDetailScreenDtoOutput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  detail: z.string(),
+  accountLabel: z.string(),
+  scheduleLabel: z.string().nullable(),
+  period: z.enum(["monthly", "yearly"]),
+  status: z.enum(["active", "ignored", "stopped"]),
+  amount: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  nextChargeLabel: z.string(),
+  yearlyTotal: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  yearlyNote: z.string(),
+  priceIncrease: z
+    .object({
+      label: z.string(),
+      previous: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      current: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      periodLabel: z.string(),
+      percentLabel: z.string(),
+      since: z.string(),
+      yearlyNote: z.string(),
+    })
+    .nullable(),
+  history: z.object({
+    summary: z.string(),
+    description: z.string(),
+    forecastNote: z.string().nullable(),
+    bars: z.array(
+      z.object({
+        label: z.string(),
+        amount: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        isForecast: z.boolean(),
+      }),
+    ),
+    recentCharges: z.array(
+      z.object({
+        dateLabel: z.string(),
+        amount: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+  }),
+  cancelSteps: z.array(z.string()),
+  tip: z.string(),
+});
+
 export const zHomeScreenControllerGetResponse = zHomeScreenDtoOutput;
 
 export const zSpendingScreenControllerGetQuery = z.object({
@@ -864,3 +1013,14 @@ export const zAlertsScreenControllerGetPriceAlertPath = z.object({
 });
 
 export const zAlertsScreenControllerGetPriceAlertResponse = zPriceAlertScreenDtoOutput;
+
+export const zSubscriptionsScreenControllerGetOverviewResponse = zSubscriptionsScreenDtoOutput;
+
+export const zSubscriptionsScreenControllerGetCalendarResponse =
+  zSubscriptionCalendarScreenDtoOutput;
+
+export const zSubscriptionsScreenControllerGetDetailPath = z.object({
+  id: z.uuid(),
+});
+
+export const zSubscriptionsScreenControllerGetDetailResponse = zSubscriptionDetailScreenDtoOutput;

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import { useSession } from "@/features/acesso/session";
 import { ALERTS_SCREEN_PATH } from "@/features/alertas/alerts-screen";
-import { ASSINATURAS_PATHS } from "@/features/assinaturas/live";
+import { SUBSCRIPTIONS_SCREEN_PATH } from "@/features/assinaturas/subscriptions-screen";
 import { SPENDING_SCREEN_PATH } from "@/features/gastos/spending-screen";
 import { HOME_SCREEN_PATH } from "@/features/inicio/home-screen";
 import { INVESTIMENTOS_PATHS } from "@/features/investimentos/live";
@@ -24,7 +24,7 @@ export function menuPaths(now: Date): ApiPath[] {
   const all: ApiPath[] = [
     HOME_SCREEN_PATH,
     SPENDING_SCREEN_PATH,
-    ...Object.values(ASSINATURAS_PATHS),
+    SUBSCRIPTIONS_SCREEN_PATH,
     ...Object.values(INVESTIMENTOS_PATHS),
     ...Object.values(SIMULADOR_PATHS),
     SIMULATIONS_PATH,

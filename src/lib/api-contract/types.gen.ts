@@ -1295,6 +1295,251 @@ export type PriceAlertScreenDtoOutput = {
   } | null;
 };
 
+export type SubscriptionsScreenDtoOutput = {
+  /**
+   * Da próxima cobrança para a mais distante
+   */
+  items: Array<{
+    id: string;
+    name: string;
+    /**
+     * "Streaming · Banco Dev crédito"
+     */
+    detail: string;
+    /**
+     * "Próxima cobrança em 08 nov"
+     */
+    nextChargeLabel: string;
+    amount: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "por mês" ou "por ano"
+     */
+    periodLabel: string;
+    /**
+     * "Subiu de R$ 39,90"
+     */
+    priceIncreaseLabel: string | null;
+  }>;
+  stats: {
+    activeCount: number;
+    monthlyTotal: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    yearlyTotal: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Por assinatura, no mês
+     */
+    average: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  };
+  calendar: {
+    month: {
+      /**
+       * "novembro"
+       */
+      name: string;
+      /**
+       * "Nov 2026"
+       */
+      short: string;
+      /**
+       * "Novembro 2026"
+       */
+      long: string;
+    };
+    dayCount: number;
+    /**
+     * Dias com cobrança; description: "8 de novembro: Netflix, Spotify"
+     */
+    days: Array<{
+      day: number;
+      description: string;
+    }>;
+    note: string;
+  };
+  tip: {
+    text: string;
+    /**
+     * A do maior aumento; null: simular um corte
+     */
+    subscriptionId: string | null;
+  } | null;
+};
+
+export type SubscriptionCalendarScreenDtoOutput = {
+  todayNote: string;
+  months: Array<{
+    /**
+     * YYYY-MM
+     */
+    month: string;
+    /**
+     * "Novembro"
+     */
+    name: string;
+    /**
+     * "Novembro de 2026"
+     */
+    title: string;
+    dayCount: number;
+    /**
+     * Dia da semana do dia 1 (0 = domingo)
+     */
+    firstWeekday: number;
+    /**
+     * "5 assinaturas · R$ 154,90"
+     */
+    summary: string;
+    /**
+     * Quando as cobranças caem no mês
+     */
+    note: string;
+    days: Array<{
+      day: number;
+      description: string;
+      charges: Array<{
+        subscriptionId: string;
+        name: string;
+        /**
+         * Ordem da assinatura na lista, para a cor não mudar de mês
+         */
+        position: number;
+        amount: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        /**
+         * "08/11 · próxima cobrança"
+         */
+        detail: string;
+      }>;
+    }>;
+  }>;
+};
+
+export type SubscriptionDetailScreenDtoOutput = {
+  id: string;
+  name: string;
+  detail: string;
+  accountLabel: string;
+  /**
+   * "todo dia 8" ou "todo ano em 8 de nov"
+   */
+  scheduleLabel: string | null;
+  period: "monthly" | "yearly";
+  /**
+   * ignored: não é assinatura (não volta a ser detectada); stopped: sem cobrança em 2 períodos
+   */
+  status: "active" | "ignored" | "stopped";
+  amount: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "08/11/2026"; "—" sem data prevista
+   */
+  nextChargeLabel: string;
+  yearlyTotal: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  yearlyNote: string;
+  priceIncrease: {
+    /**
+     * "Subiu R$ 5,00"
+     */
+    label: string;
+    previous: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    current: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    periodLabel: string;
+    percentLabel: string;
+    /**
+     * "08/11/2026"
+     */
+    since: string;
+    yearlyNote: string;
+  } | null;
+  history: {
+    /**
+     * "Últimos 6 meses · R$ 239,40"
+     */
+    summary: string;
+    /**
+     * O gráfico em palavras, para leitores de tela
+     */
+    description: string;
+    forecastNote: string | null;
+    bars: Array<{
+      label: string;
+      /**
+       * Texto sem o símbolo da moeda
+       */
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      isForecast: boolean;
+    }>;
+    recentCharges: Array<{
+      dateLabel: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  };
+  cancelSteps: Array<string>;
+  tip: string;
+};
+
 export type HomeScreenControllerGetData = {
   body?: never;
   path?: never;
@@ -1482,3 +1727,47 @@ export type AlertsScreenControllerGetPriceAlertResponses = {
 
 export type AlertsScreenControllerGetPriceAlertResponse =
   AlertsScreenControllerGetPriceAlertResponses[keyof AlertsScreenControllerGetPriceAlertResponses];
+
+export type SubscriptionsScreenControllerGetOverviewData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/subscriptions";
+};
+
+export type SubscriptionsScreenControllerGetOverviewResponses = {
+  default: SubscriptionsScreenDtoOutput;
+};
+
+export type SubscriptionsScreenControllerGetOverviewResponse =
+  SubscriptionsScreenControllerGetOverviewResponses[keyof SubscriptionsScreenControllerGetOverviewResponses];
+
+export type SubscriptionsScreenControllerGetCalendarData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/subscriptions/calendar";
+};
+
+export type SubscriptionsScreenControllerGetCalendarResponses = {
+  default: SubscriptionCalendarScreenDtoOutput;
+};
+
+export type SubscriptionsScreenControllerGetCalendarResponse =
+  SubscriptionsScreenControllerGetCalendarResponses[keyof SubscriptionsScreenControllerGetCalendarResponses];
+
+export type SubscriptionsScreenControllerGetDetailData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/subscriptions/{id}";
+};
+
+export type SubscriptionsScreenControllerGetDetailResponses = {
+  default: SubscriptionDetailScreenDtoOutput;
+};
+
+export type SubscriptionsScreenControllerGetDetailResponse =
+  SubscriptionsScreenControllerGetDetailResponses[keyof SubscriptionsScreenControllerGetDetailResponses];
