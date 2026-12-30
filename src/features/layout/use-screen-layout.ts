@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { z } from "zod";
+import * as z from "zod";
 
 import { useSession } from "@/lib/session";
 import { apiRequest } from "@/lib/api";

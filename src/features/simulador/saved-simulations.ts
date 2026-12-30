@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {} from "react";
-import { z } from "zod";
+import * as z from "zod";
 
 import { useHydrated } from "@/hooks/use-hydrated";
 import { apiRequest } from "@/lib/api";

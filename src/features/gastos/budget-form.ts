@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { z } from "zod";
+import * as z from "zod";
 
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiRequest, getErrorMessage } from "@/lib/api";

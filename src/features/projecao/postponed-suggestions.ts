@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /** Da conta: some ao sair (`clearPersistedQueries`, em `lib/query-persist.ts`). */
 const STORAGE_KEY = "guara:sugestoes-vistas";

@@ -8,7 +8,7 @@ import {
   type InfiniteData,
   type QueryClient,
 } from "@tanstack/react-query";
-import { z } from "zod";
+import * as z from "zod";
 
 import {
   zChatMessageListDtoOutput,

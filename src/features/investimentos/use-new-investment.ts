@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { z } from "zod";
+import * as z from "zod";
 
 import { useAssetQuote, useCatalogAsset } from "@/hooks/use-market-assets";
 import { apiRequest, getErrorMessage } from "@/lib/api";

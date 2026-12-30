@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { z } from "zod";
+import * as z from "zod";
 
 import { ApiError, apiStream } from "@/lib/api";
 

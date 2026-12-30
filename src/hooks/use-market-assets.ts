@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { z } from "zod";
+import * as z from "zod";
 
 import { apiQuery } from "@/lib/api-query";
 import { formatDate, formatMoney } from "@/lib/format";
