@@ -30,13 +30,13 @@ export function RedoQuestionFromAddress() {
 /** Refazer o perfil de investidor, uma pergunta por vez. */
 export function RedoQuestionScreen({ asked }: { asked: number }) {
   const { live } = useSession();
-  const { data, error } = useQuestionnaire({ enabled: live });
+  const { data, isLoadingError } = useQuestionnaire({ enabled: live });
   const total = data?.questions.length ?? 1;
   const number = Math.min(Math.max(asked, 1), total);
   const question = data?.questions[number - 1];
   const next =
     number === total ? "/perfil/investidor/resultado" : `/perfil/investidor?pergunta=${number + 1}`;
-  const hasFailed = !live || Boolean(error);
+  const hasFailed = !live || isLoadingError;
   const subtitle = data && currentProfileLabel(data.current);
 
   return (

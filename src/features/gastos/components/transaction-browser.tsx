@@ -121,15 +121,22 @@ function noResultsText({ query, bank }: TransactionFilters, monthName: string) {
 function LoadMoreButton({ loadMore }: Pick<TransactionList, "loadMore">) {
   if (!loadMore) return null;
   return (
-    <Button
-      variant="secondary"
-      size="md"
-      block
-      className="text-15"
-      disabled={loadMore.isPending}
-      onClick={loadMore.onClick}
-    >
-      <span>{loadMore.isPending ? "Carregando…" : "Carregar mais lançamentos"}</span>
-    </Button>
+    <>
+      {loadMore.hasFailed && (
+        <p role="alert" className="m-0 text-14 text-urucum">
+          Não deu para carregar mais lançamentos. Tente de novo.
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        size="md"
+        block
+        className="text-15"
+        disabled={loadMore.isPending}
+        onClick={loadMore.onClick}
+      >
+        <span>{loadMore.isPending ? "Carregando…" : "Carregar mais lançamentos"}</span>
+      </Button>
+    </>
   );
 }

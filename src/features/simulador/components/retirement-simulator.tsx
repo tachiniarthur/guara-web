@@ -35,8 +35,16 @@ export function RetirementSimulator() {
               hasRecalculationFailed={simulator.hasRecalculationFailed}
               actions={
                 <>
-                  <TurnIntoGoalButton draft={simulation.goalDraft} />
-                  <SaveSimulationButton kind="retirement" save={simulation.save} request={null} />
+                  <TurnIntoGoalButton
+                    draft={simulation.goalDraft}
+                    isOutdated={simulator.isOutdated}
+                  />
+                  <SaveSimulationButton
+                    kind="retirement"
+                    save={simulation.save}
+                    request={null}
+                    isOutdated={simulator.isOutdated}
+                  />
                 </>
               }
             />

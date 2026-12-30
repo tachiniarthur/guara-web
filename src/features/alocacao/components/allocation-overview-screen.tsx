@@ -30,8 +30,8 @@ const panelTitleClass = "text-18 tracking-normal";
 /** Alocação: a carteira nas quatro classes da API contra o alvo do perfil de investidor. */
 export function AllocationOverviewScreen() {
   const { live } = useSession();
-  const { data, error } = useAllocationScreen({ enabled: live });
-  const hasFailed = !live || error !== null;
+  const { data, isLoadingError } = useAllocationScreen({ enabled: live });
+  const hasFailed = !live || isLoadingError;
   const isLoading = !hasFailed && !data;
   const profile = data?.profile;
   const profileAction = profile ? "Mudar perfil" : "Definir perfil";

@@ -80,7 +80,7 @@ function ChartPanel({
   averagePrice: AssetPosition["averagePriceBrl"];
 }) {
   const [range, setRange] = useState(DEFAULT_HISTORY_RANGE);
-  const { data: history, isError } = usePriceHistory(id, range, { enabled: isEnabled });
+  const { data: history, isLoadingError } = usePriceHistory(id, range, { enabled: isEnabled });
   return (
     <Panel className="p-4.5 @desk:p-6">
       <QuoteHeader
@@ -89,7 +89,12 @@ function ChartPanel({
         onRangeChange={setRange}
         priceClassName="text-30"
       />
-      <PriceChart history={history} hasFailed={isError} averagePrice={averagePrice} isLarge />
+      <PriceChart
+        history={history}
+        hasFailed={isLoadingError}
+        averagePrice={averagePrice}
+        isLarge
+      />
       {history?.stats && <PeriodStats stats={history.stats} />}
     </Panel>
   );

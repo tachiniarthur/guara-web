@@ -22,8 +22,8 @@ import { RiskDialog } from "./risk-dialog";
 /** Todas as posições da carteira, com busca, agrupamento, ordenação e ajuste de risco. */
 export function PositionsOverviewScreen() {
   const { live } = useSession();
-  const { data, error } = usePositionsScreen({ enabled: live });
-  const hasFailed = !live || error !== null;
+  const { data, isLoadingError } = usePositionsScreen({ enabled: live });
+  const hasFailed = !live || isLoadingError;
   return (
     <>
       <Page

@@ -23,7 +23,7 @@ import { RequireEarlierAnswers } from "./require-earlier-answers";
 /** Onboarding 3 · uma pergunta do perfil de investidor. Obrigatória: não dá para pular. */
 export function QuestionStep({ number }: { number: number }) {
   const { live } = useSession();
-  const { data, error } = useQuestionnaire({ enabled: live });
+  const { data, isLoadingError } = useQuestionnaire({ enabled: live });
   const total = data?.questions.length;
   const question = data?.questions[number - 1];
   if (data && !question) notFound();
@@ -31,7 +31,7 @@ export function QuestionStep({ number }: { number: number }) {
   const back = number === 1 ? "/onboarding/bancos" : `/onboarding/perfil/${number - 1}`;
   const next =
     number === total ? "/onboarding/perfil/resultado" : `/onboarding/perfil/${number + 1}`;
-  const hasFailed = !live || Boolean(error);
+  const hasFailed = !live || isLoadingError;
 
   return (
     <OnboardingShell

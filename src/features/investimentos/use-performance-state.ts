@@ -23,13 +23,13 @@ export type PerformanceState = {
 export function usePerformanceState({ enabled }: { enabled: boolean }): PerformanceState {
   const [period, setPeriod] = useState(DEFAULT_PERFORMANCE_PERIOD);
   const query = usePerformance(period, { enabled });
-  const { data, isPending, isPlaceholderData, isError, refetch } = query;
+  const { data, isPending, isPlaceholderData, isLoadingError, refetch } = query;
   return {
     period,
     setPeriod,
     view: data ?? { ...EMPTY_PERFORMANCE, period, title: performanceTitle(period) },
     isLoading: isPending || isPlaceholderData,
-    hasFailed: isError,
+    hasFailed: isLoadingError,
     retry: () => void refetch(),
   };
 }

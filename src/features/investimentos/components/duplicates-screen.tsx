@@ -46,8 +46,8 @@ const PORTFOLIO_HREF = "/investimentos";
 export function DuplicatesScreen() {
   const router = useRouter();
   const { live } = useSession();
-  const { data, error } = useDuplicatesScreen({ enabled: live });
-  const hasFailed = !live || error !== null;
+  const { data, isLoadingError } = useDuplicatesScreen({ enabled: live });
+  const hasFailed = !live || isLoadingError;
   const resolveDuplicate = useResolveDuplicate();
   const pair = data?.pairs[0];
 

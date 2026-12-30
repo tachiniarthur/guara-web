@@ -4,6 +4,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { MARKET_OPTIONS, US_EXCHANGES, type AssetChoice } from "@/lib/market";
 import { cn } from "@/lib/utils";
 
+const isListedExchange = (micCode: string) => US_EXCHANGES.some(({ mic }) => mic === micCode);
+
 /** Mercado do ativo: B3 ou Estados Unidos. */
 export function MarketField({
   value,
@@ -64,11 +66,9 @@ export function TickerFields({
             <SelectInput
               id={`${idPrefix}-bolsa`}
               value={asset.mic}
-              onChange={(event) => {
-                const exchange = US_EXCHANGES.find(({ mic }) => mic === event.target.value);
-                if (exchange) onChange({ mic: exchange.mic });
-              }}
+              onChange={(event) => onChange({ mic: event.target.value })}
             >
+              {!isListedExchange(asset.mic) && <option value={asset.mic}>{asset.mic}</option>}
               {US_EXCHANGES.map(({ mic, label }) => (
                 <option key={mic} value={mic}>
                   {label}

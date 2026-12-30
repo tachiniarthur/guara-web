@@ -1,6 +1,6 @@
 import type { AssetQuote, CatalogLookup } from "@/hooks/use-market-assets";
 import { formatMoney, todayInSaoPaulo } from "@/lib/format";
-import { EMPTY_ASSET_CHOICE, toAssetReference, type AssetChoice, type UsMic } from "@/lib/market";
+import { EMPTY_ASSET_CHOICE, toAssetReference, type AssetChoice } from "@/lib/market";
 import {
   centsToDecimal,
   multiplyDecimalByCents,
@@ -92,7 +92,7 @@ function readB3Purchase(fields: ListedFields, symbol: string, lookup: CatalogLoo
   return { input: { instrumentType, symbol, quantity, averagePriceCents } };
 }
 
-function readUsPurchase(fields: ListedFields, symbol: string, micCode: UsMic): ReadResult {
+function readUsPurchase(fields: ListedFields, symbol: string, micCode: string): ReadResult {
   const amounts = readAmounts(fields);
   if ("error" in amounts) return amounts;
   const { usKind, purchasedOn } = fields;

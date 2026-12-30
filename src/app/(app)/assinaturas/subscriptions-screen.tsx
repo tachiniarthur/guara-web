@@ -31,8 +31,8 @@ import { useSession } from "@/lib/session";
 /** Assinaturas detectadas nos lançamentos, com o resumo, o calendário do mês e a dica. */
 export function SubscriptionsScreen() {
   const { live } = useSession();
-  const { data: screen, isError } = useSubscriptionsScreen({ enabled: live });
-  const state = screenState(screen, { hasFailed: !live || isError });
+  const { data: screen, isLoadingError } = useSubscriptionsScreen({ enabled: live });
+  const state = screenState(screen, { hasFailed: !live || isLoadingError });
   const isLoading = state === "carregando";
   const section = { state, screen };
   return (

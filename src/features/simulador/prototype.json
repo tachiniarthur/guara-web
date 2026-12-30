@@ -573,7 +573,8 @@
       "name": "Aposentadoria",
       "targetCents": 300000000,
       "targetDate": "2051-10-01",
-      "currentAmountCents": 4831090
+      "currentAmountCents": 4831090,
+      "note": null
     },
     "questions": [
       "Como chegar lá sem apertar tanto o mês?",
@@ -1088,7 +1089,8 @@
       "name": "Viagem para o Japão",
       "targetCents": 3000000,
       "targetDate": "2028-04-01",
-      "currentAmountCents": 400000
+      "currentAmountCents": 400000,
+      "note": null
     },
     "questions": [
       "Consigo viajar antes de 2028?",

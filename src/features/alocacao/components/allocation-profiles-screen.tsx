@@ -16,8 +16,8 @@ import { ProfileTargetCard } from "./profile-target-card";
 /** Os perfis do questionário, cada um com a carteira-alvo, e a carteira de hoje ao lado. */
 export function AllocationProfilesScreen() {
   const { live } = useSession();
-  const { data, error } = useAllocationProfiles({ enabled: live });
-  const hasFailed = !live || error !== null;
+  const { data, isLoadingError } = useAllocationProfiles({ enabled: live });
+  const hasFailed = !live || isLoadingError;
   const isLoading = !hasFailed && !data;
   const title = data ? `Os ${data.countLabel}` : "Os perfis";
   const questionnaireAction = data?.current ? "Refazer o questionário" : "Responder o questionário";

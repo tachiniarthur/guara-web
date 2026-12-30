@@ -6,3 +6,18 @@ export function changedFields<T extends object>(edits: Partial<T>, saved: T): Pa
   }
   return changes;
 }
+
+/**
+ * O que continua por salvar depois de gravar `sent`: o que a pessoa mudou enquanto a gravação
+ * corria não pode sumir da tela.
+ */
+export function editsAfterSaving<T extends object>(
+  current: Partial<T>,
+  sent: Partial<T>,
+): Partial<T> {
+  const remaining: Partial<T> = {};
+  for (const key in current) {
+    if (current[key] !== sent[key]) remaining[key] = current[key];
+  }
+  return remaining;
+}

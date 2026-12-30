@@ -40,6 +40,10 @@ describe("toPriceAlertFields", () => {
     trigger: null,
   };
 
+  it("mantém a bolsa do alerta mesmo quando ela não está entre as opções", () => {
+    expect(toPriceAlertFields({ ...saved, micCode: "XNCM" }).mic).toBe("XNCM");
+  });
+
   it("volta com o ativo, o tipo e o alvo", () => {
     expect(toPriceAlertFields(saved)).toEqual({
       market: "us",

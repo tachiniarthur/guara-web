@@ -168,7 +168,7 @@ function MarketColumn({
       <QuotePanel
         market={market ?? PLACEHOLDER_MARKET}
         history={history.data}
-        hasHistoryFailed={history.isError}
+        hasHistoryFailed={history.isLoadingError}
         range={range}
         onRangeChange={setRange}
         chartHref={`${positionHref(id)}/grafico`}

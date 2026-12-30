@@ -55,7 +55,7 @@ export function SpendingScreen() {
 
   if (spending.data?.hasAccounts === false) return <NewUserSpending />;
   const isCurrentMonth = !month.futureMonth && month.requestedMonth === null;
-  const hasFailed = !live || spending.isError;
+  const hasFailed = !live || spending.isLoadingError;
   return (
     <Page
       padding="list"

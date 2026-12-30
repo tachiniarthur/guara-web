@@ -31,13 +31,13 @@ const savedBelongingSchema = z.object({ id: z.string() });
 /** Um imóvel ou veículo. A tela mostra 404 para id inválido, bem excluído ou de outra conta. */
 export function useBelonging(id: string) {
   const { live } = useSession();
-  const { data, error } = useQuery(
+  const { data, error, isLoadingError } = useQuery(
     apiQuery(`${BELONGINGS_SCREEN_PATH}/${encodeURIComponent(id)}`, zBelongingScreenDtoOutput, {
       enabled: live && isUuid(id),
     }),
   );
   if (!isUuid(id) || isNotFoundError(error)) notFound();
-  return { belonging: data, hasFailed: !live || error !== null };
+  return { belonging: data, hasFailed: !live || isLoadingError };
 }
 
 /** O patrimônio com o bem que está sendo cadastrado. Sem o valor, só o patrimônio de hoje. */

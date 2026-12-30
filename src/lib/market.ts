@@ -15,10 +15,12 @@ export const US_EXCHANGES = [
   { mic: "BATS", label: "Cboe" },
   { mic: "XASE", label: "NYSE American" },
 ] as const;
-export type UsMic = (typeof US_EXCHANGES)[number]["mic"];
 
-/** Como a pessoa indica o ativo num formulário. */
-export type AssetChoice = { market: Market; mic: UsMic; ticker: string };
+/**
+ * Como a pessoa indica o ativo num formulário. `mic` é uma bolsa de `US_EXCHANGES` ou, ao editar
+ * algo salvo antes, a que veio da API.
+ */
+export type AssetChoice = { market: Market; mic: string; ticker: string };
 
 export const EMPTY_ASSET_CHOICE: AssetChoice = { market: "b3", mic: "XNAS", ticker: "" };
 
@@ -26,7 +28,7 @@ export const EMPTY_ASSET_CHOICE: AssetChoice = { market: "b3", mic: "XNAS", tick
 export type AssetReference = {
   symbol: string | null;
   /** Bolsa dos EUA; `null` na B3. */
-  micCode: UsMic | null;
+  micCode: string | null;
   exchangeLabel: string;
   currency: "BRL" | "USD";
 };

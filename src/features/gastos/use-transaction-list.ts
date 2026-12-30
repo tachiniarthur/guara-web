@@ -14,9 +14,10 @@ export type TransactionList = {
   clearFilters: () => void;
   days: TransactionDay[];
   isPending: boolean;
+  /** Não há nada para mostrar: a falha ao carregar mais ou ao atualizar mantém a lista. */
   hasFailed: boolean;
   /** Carregar dias anteriores; `null` quando não há mais. */
-  loadMore: { onClick: () => void; isPending: boolean } | null;
+  loadMore: { onClick: () => void; isPending: boolean; hasFailed: boolean } | null;
 };
 
 const NO_FILTERS: TransactionFilters = { query: "", bank: null };
@@ -40,9 +41,13 @@ export function useTransactionList({
     clearFilters: () => setFilters(NO_FILTERS),
     days: days.data ?? [],
     isPending: days.isPending || days.isPlaceholderData,
-    hasFailed: days.isError || !enabled,
+    hasFailed: days.isLoadingError || !enabled,
     loadMore: days.hasNextPage
-      ? { onClick: () => void days.fetchNextPage(), isPending: days.isFetchingNextPage }
+      ? {
+          onClick: () => void days.fetchNextPage(),
+          isPending: days.isFetchingNextPage,
+          hasFailed: days.isFetchNextPageError && !days.isFetchingNextPage,
+        }
       : null,
   };
 }

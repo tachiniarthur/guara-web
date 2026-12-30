@@ -28,7 +28,7 @@ const linkClass =
 /** Metas: tudo da API (carregando = forma vazia; sem API = erro). */
 export function GoalsOverviewScreen() {
   const { live } = useSession();
-  const { data, error } = useGoalsScreen({ enabled: live });
+  const { data, error, isLoadingError } = useGoalsScreen({ enabled: live });
   const isOutsidePlan = isPlanLimitError(error);
   // Com o plano cheio, some o "Nova meta" e aparece o aviso.
   const canCreate = !isOutsidePlan && (data?.usage.canCreate ?? true);
@@ -60,7 +60,7 @@ export function GoalsOverviewScreen() {
         actions={canCreate ? <NewGoalButton /> : undefined}
       />
       {data?.usage.limitNote && <PlanFullNote text={data.usage.limitNote} />}
-      <GoalsContent data={data} hasFailed={!live || error !== null} isOutsidePlan={isOutsidePlan} />
+      <GoalsContent data={data} hasFailed={!live || isLoadingError} isOutsidePlan={isOutsidePlan} />
     </Page>
   );
 }

@@ -34,14 +34,14 @@ type OpenDialog = "edit" | "remove" | null;
 /** Uma meta (`/metas/<id>`), toda com dados da API. */
 export function GoalDetailScreen({ id }: { id: string }) {
   const { live } = useSession();
-  const { data: goal, error } = useGoal(id, { enabled: live });
+  const { data: goal, error, isLoadingError } = useGoal(id, { enabled: live });
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
 
   if (!isUuid(id) || isNotFoundError(error)) notFound();
 
   const title = goal?.name ?? "Meta";
   const header = <MobileHeader title={title} back="/metas" balanced />;
-  if (!live || error) {
+  if (!live || isLoadingError) {
     return (
       <Page padding="detail" header={header}>
         {isPlanLimitError(error) ? <GoalsPlanBlock /> : <ErrorBlock />}

@@ -45,7 +45,7 @@ export function HomeScreen() {
   const user = useCurrentUser();
   if (home.data && !home.data.hasAccounts) return <NewUserHome />;
   // Carregando até a API responder; erro se alguma rota falhar (ou se a API não está configurada).
-  const state = home.error || !live ? "erro" : home.data ? null : "carregando";
+  const state = home.isLoadingError || !live ? "erro" : home.data ? null : "carregando";
   const loading = state === "carregando";
   const screen = home.data;
   const unreadNotifications = screen?.unreadNotifications ?? user.unreadNotifications;

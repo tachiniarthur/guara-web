@@ -9,7 +9,7 @@ import {
 import { useSession } from "@/lib/session";
 import { useSettings, type DeviceSettings } from "@/stores/settings";
 
-import { changedFields } from "./changed-fields";
+import { changedFields, editsAfterSaving } from "./changed-fields";
 
 export type SettingsDraft = {
   device: DeviceSettings;
@@ -59,8 +59,8 @@ export function useSettingsDraft(): SettingsDraft {
 
   function finishSaving() {
     saveDevice(deviceChanges);
-    setDeviceEdits({});
-    setNotificationEdits({});
+    setDeviceEdits((current) => editsAfterSaving(current, deviceEdits));
+    setNotificationEdits((current) => editsAfterSaving(current, notificationEdits));
     setSavedAt(Date.now());
   }
 

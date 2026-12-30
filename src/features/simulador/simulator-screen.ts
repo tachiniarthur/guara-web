@@ -49,6 +49,8 @@ export type Simulator<Simulation, P> = {
   isRecalculating: boolean;
   /** O último ajuste não pôde ser calculado. */
   hasRecalculationFailed: boolean;
+  /** Os números na tela não são os dos controles: recalculando ou o cálculo falhou. */
+  isOutdated: boolean;
 };
 
 function useSimulator<Simulation, P extends Premises>({
@@ -76,6 +78,10 @@ function useSimulator<Simulation, P extends Premises>({
     placeholderData: (previous) => previous,
   });
 
+  // Se um ajuste falhar, a tela segue no último que deu certo, não na simulação original.
+  const [lastAdjusted, setLastAdjusted] = useState<Simulation>();
+  if (adjusted.data !== undefined && adjusted.data !== lastAdjusted) setLastAdjusted(adjusted.data);
+
   const changePremises = (changes: Partial<P>) =>
     setPremises((current) => ({ ...current, ...changes }));
   if (!live) {
@@ -86,15 +92,19 @@ function useSimulator<Simulation, P extends Premises>({
       changePremises,
       isRecalculating: false,
       hasRecalculationFailed: false,
+      isOutdated: false,
     };
   }
+  const isRecalculating = query !== settledQuery || (isAdjusted && adjusted.isFetching);
+  const hasRecalculationFailed = isAdjusted && adjusted.isError;
   return {
-    simulation: (isAdjusted ? adjusted.data : undefined) ?? initial.data,
+    simulation: (isAdjusted ? (adjusted.data ?? lastAdjusted) : undefined) ?? initial.data,
     error: initial.data ? null : initial.error,
     premises,
     changePremises,
-    isRecalculating: query !== settledQuery || (isAdjusted && adjusted.isFetching),
-    hasRecalculationFailed: isAdjusted && adjusted.isError,
+    isRecalculating,
+    hasRecalculationFailed,
+    isOutdated: isRecalculating || hasRecalculationFailed,
   };
 }
 

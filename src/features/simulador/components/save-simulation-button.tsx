@@ -32,10 +32,13 @@ export function SaveSimulationButton({
   kind,
   save,
   request,
+  isOutdated,
 }: {
   kind: SimulationKind;
   save: RetirementSimulation["save"];
   request: SaveRequest | null;
+  /** Os números na tela não são os dos controles: recalculando ou o cálculo falhou. */
+  isOutdated: boolean;
 }) {
   const { live } = useSession();
   const browserSimulations = useBrowserSimulations();
@@ -78,7 +81,7 @@ export function SaveSimulationButton({
     <>
       <Button
         variant="secondary"
-        disabled={isSaved || saveToAccount.isPending}
+        disabled={isOutdated || isSaved || saveToAccount.isPending}
         onClick={handleSave}
       >
         {isSaved && <Icon name="check" size={18} />}

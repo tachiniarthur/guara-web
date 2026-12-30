@@ -1,11 +1,6 @@
 import type { AssetQuoteState } from "@/hooks/use-market-assets";
 import { EMPTY_VALUE, formatMoney } from "@/lib/format";
-import {
-  EMPTY_ASSET_CHOICE,
-  US_EXCHANGES,
-  type AssetChoice,
-  type AssetReference,
-} from "@/lib/market";
+import { EMPTY_ASSET_CHOICE, type AssetChoice, type AssetReference } from "@/lib/market";
 import { parseMoneyInput, toMoneyInputText } from "@/lib/money-input";
 
 import type { PriceAlertScreenData } from "./alerts-screen";
@@ -24,10 +19,9 @@ export const EMPTY_PRICE_ALERT_FIELDS: PriceAlertFields = {
 export function toPriceAlertFields(
   alert: Pick<PriceAlertScreenData, "symbol" | "micCode" | "direction" | "target" | "trigger">,
 ): PriceAlertFields {
-  const exchange = US_EXCHANGES.find(({ mic }) => mic === alert.micCode);
   return {
     market: alert.micCode === null ? "b3" : "us",
-    mic: exchange?.mic ?? EMPTY_ASSET_CHOICE.mic,
+    mic: alert.micCode ?? EMPTY_ASSET_CHOICE.mic,
     ticker: alert.symbol,
     direction: alert.direction,
     target: alert.trigger ? "" : toMoneyInputText(alert.target.cents),

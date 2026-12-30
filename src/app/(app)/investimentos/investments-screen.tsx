@@ -55,12 +55,12 @@ const PLACEHOLDER: InvestmentsScreenData = {
 /** Investimentos: carteira, alocação, exposição por país, bens, alertas de preço e posições. */
 export function InvestmentsScreen() {
   const { live } = useSession();
-  const { data, error } = useInvestmentsScreen({ enabled: live });
+  const { data, isLoadingError } = useInvestmentsScreen({ enabled: live });
   const performance = usePerformanceState({ enabled: live });
   if (data?.isEmpty) {
     return <NewUserInvestments profileLabel={data.allocation.profile?.label ?? null} />;
   }
-  const state = getScreenState({ hasFailed: !live || error !== null, hasData: Boolean(data) });
+  const state = getScreenState({ hasFailed: !live || isLoadingError, hasData: Boolean(data) });
   const isLoading = state === "carregando";
   const screen = data ?? PLACEHOLDER;
   return (

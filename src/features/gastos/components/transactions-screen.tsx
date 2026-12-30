@@ -57,14 +57,14 @@ function TransactionsFromUrl() {
 
 function TransactionsWithFilters({ initialFilters }: { initialFilters: TransactionFilters }) {
   const { live } = useSession();
-  const { data: screen, isError } = useTransactionsScreen({ enabled: live });
+  const { data: screen, isLoadingError } = useTransactionsScreen({ enabled: live });
   const list = useTransactionList({ enabled: live, initialFilters });
   return (
     <TransactionsFrame
       screen={screen ?? EMPTY_TRANSACTIONS_SCREEN}
       list={list}
       state={screenState({
-        hasFailed: !live || isError || (list.hasFailed && list.days.length === 0),
+        hasFailed: !live || isLoadingError || (list.hasFailed && list.days.length === 0),
         isLoading: !screen || (list.isPending && list.days.length === 0),
         isEmpty: screen?.hasTransactions === false,
       })}

@@ -35,11 +35,15 @@ export function GoalSimulator() {
               hasRecalculationFailed={simulator.hasRecalculationFailed}
               actions={
                 <>
-                  <TurnIntoGoalButton draft={simulation.goalDraft} />
+                  <TurnIntoGoalButton
+                    draft={simulation.goalDraft}
+                    isOutdated={simulator.isOutdated}
+                  />
                   <SaveSimulationButton
                     kind="goal"
                     save={simulation.save}
                     request={simulation.save.request}
+                    isOutdated={simulator.isOutdated}
                   />
                 </>
               }

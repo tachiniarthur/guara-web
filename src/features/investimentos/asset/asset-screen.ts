@@ -56,11 +56,12 @@ export function useAsset(id: string) {
   if (!isUuid(id) || isNotFoundError(position.error)) notFound();
   return {
     position: position.data,
-    hasFailed: !live || position.error !== null,
+    hasFailed: !live || position.isLoadingError,
     /** Sem saber ainda (entrada direta pelo endereço): `undefined`. */
     hasMarketPage,
     market: market.data,
-    marketError: market.error,
+    /** Só quando não há cotação para mostrar: a falha ao atualizar mantém a que já estava. */
+    marketError: market.data ? null : market.error,
   };
 }
 
@@ -89,13 +90,13 @@ export function usePriceHistory(
 /** A ficha completa do ativo ("Mais detalhes"). */
 export function useAssetDetails(id: string) {
   const { live } = useSession();
-  const { data, error } = useQuery(
+  const { data, error, isLoadingError } = useQuery(
     apiQuery(`${assetPath(id)}/details`, zPositionDetailsDtoOutput, {
       enabled: live && isUuid(id),
     }),
   );
   if (!isUuid(id) || isNotFoundError(error)) notFound();
-  return { details: data, hasFailed: !live || error !== null };
+  return { details: data, hasFailed: !live || isLoadingError };
 }
 
 const savedPositionSchema = z.object({ id: z.string() });

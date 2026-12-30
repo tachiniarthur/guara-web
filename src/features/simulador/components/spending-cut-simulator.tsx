@@ -47,6 +47,7 @@ export function SpendingCutSimulator() {
                     kind="spending_cut"
                     save={simulation.save}
                     request={simulation.save.request}
+                    isOutdated={simulator.isOutdated}
                   />
                 </>
               }

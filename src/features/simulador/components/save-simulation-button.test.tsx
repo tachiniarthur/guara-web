@@ -31,7 +31,12 @@ describe("Simulador · Salvar", () => {
 
   it("no protótipo, guarda no navegador e avisa onde ela está", () => {
     renderButton(
-      <SaveSimulationButton kind="retirement" save={prototypeRetirement.save} request={null} />,
+      <SaveSimulationButton
+        kind="retirement"
+        save={prototypeRetirement.save}
+        request={null}
+        isOutdated={false}
+      />,
     );
     expect(useSavedSimulations.getState().items[0]).toMatchObject({
       kind: "retirement",
@@ -48,7 +53,12 @@ describe("Simulador · Salvar", () => {
   it("com login, a aposentadoria avisa que fica só no navegador", () => {
     session.live = true;
     renderButton(
-      <SaveSimulationButton kind="retirement" save={prototypeRetirement.save} request={null} />,
+      <SaveSimulationButton
+        kind="retirement"
+        save={prototypeRetirement.save}
+        request={null}
+        isOutdated={false}
+      />,
     );
     expect(screen.getByText(/só neste navegador/)).toBeInTheDocument();
     expect(apiRequest).not.toHaveBeenCalled();
@@ -57,7 +67,9 @@ describe("Simulador · Salvar", () => {
   it("com login, o objetivo vai para a conta com o corpo que a API montou", async () => {
     session.live = true;
     vi.mocked(apiRequest).mockResolvedValue({});
-    renderButton(<SaveSimulationButton kind="goal" save={goal} request={goal.request} />);
+    renderButton(
+      <SaveSimulationButton kind="goal" save={goal} request={goal.request} isOutdated={false} />,
+    );
     expect(await screen.findByRole("button", { name: "Salva" })).toBeDisabled();
     expect(vi.mocked(apiRequest).mock.calls[0]?.[2]).toEqual({
       method: "POST",
@@ -71,8 +83,19 @@ describe("Simulador · Salvar", () => {
     vi.mocked(apiRequest).mockRejectedValue(
       new ApiError("plan_limit_reached", "Esse recurso não está disponível no seu plano."),
     );
-    renderButton(<SaveSimulationButton kind="goal" save={goal} request={goal.request} />);
+    renderButton(
+      <SaveSimulationButton kind="goal" save={goal} request={goal.request} isOutdated={false} />,
+    );
     expect(await screen.findByText(/não está disponível no seu plano/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver planos" })).toBeInTheDocument();
+  });
+
+  it("não salva números que não são os dos controles", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SaveSimulationButton kind="goal" save={goal} request={goal.request} isOutdated />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   });
 });

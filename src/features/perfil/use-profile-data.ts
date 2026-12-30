@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useUpdateMe } from "@/lib/account-api";
 import { useSession } from "@/lib/session";
 
+import { editsAfterSaving } from "./changed-fields";
 import {
   isPhoneComplete,
   toAccountChanges,
@@ -65,7 +66,7 @@ export function useProfileData(account: ProfileAccount): ProfileDataForm {
       if (!live) return setSavedAt(Date.now());
       update.mutate(changes, {
         onSuccess: () => {
-          setEdits({});
+          setEdits((current) => editsAfterSaving(current, edits));
           setSavedAt(Date.now());
         },
       });
