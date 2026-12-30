@@ -72,6 +72,10 @@ export class ApiError extends Error {
   }
 }
 
+/** O item pedido não existe, foi excluído ou é de outra conta. */
+export const isNotFoundError = (error: unknown) =>
+  error instanceof ApiError && error.code === "not_found";
+
 const ErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

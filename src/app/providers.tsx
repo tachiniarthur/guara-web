@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { CountUpNumbers } from "@/components/layout/count-up-numbers";
 import { SessionProvider } from "@/features/acesso/session";
+import { shouldRetryQuery } from "@/lib/api-query";
 import { isLive } from "@/lib/env";
 import { persistQueries, restorePersistedQueries } from "@/lib/query-persist";
 
@@ -18,7 +19,7 @@ function getQueryClient() {
   if (typeof window === "undefined") return new QueryClient();
   if (!browserQueryClient) {
     browserQueryClient = new QueryClient({
-      defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+      defaultOptions: { queries: { retry: shouldRetryQuery, refetchOnWindowFocus: false } },
     });
     if (isLive) restorePersistedQueries(browserQueryClient);
   }

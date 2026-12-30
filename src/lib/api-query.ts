@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { apiRequest } from "./api";
+import { ApiError, apiRequest } from "./api";
 
 /**
  * Consultas à API com cache compartilhado entre as telas.
@@ -16,6 +16,19 @@ import { apiRequest } from "./api";
 export type ApiPath = `/v1/${string}`;
 
 export const API_STALE_TIME = 5 * 60_000;
+
+/** Tentativas extras de uma leitura que falhou. */
+const MAX_RETRIES = 1;
+/** Recusas passageiras: o servidor demorou (408) ou pediu para esperar (429). */
+const TRANSIENT_STATUSES = new Set([408, 429]);
+
+/** Tenta de novo o que pode dar certo; uma recusa (403, 404…) daria a mesma resposta. */
+export function shouldRetryQuery(failureCount: number, error: Error): boolean {
+  if (failureCount >= MAX_RETRIES) return false;
+  const status = error instanceof ApiError ? error.status : null;
+  const isRefusal = status !== null && status >= 400 && status < 500;
+  return !isRefusal || TRANSIENT_STATUSES.has(status);
+}
 
 export const apiKey = (path: ApiPath) => ["api", path] as const;
 
