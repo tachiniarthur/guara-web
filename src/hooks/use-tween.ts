@@ -2,21 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { prefersReducedMotion } from "@/lib/reduced-motion";
+
 /** Troca de um perfil para outro: rápido o bastante para não atrasar quem compara. */
 const DURATION = 650;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /** Os testes leem o valor final na hora. */
 const SKIP = process.env.NODE_ENV === "test";
 
-const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * Os `values` a caminho do valor novo: quando mudam (outro perfil), cada um anda do que está na
  * tela até o novo, em vez de pular. Na primeira vez vale o valor como veio (a entrada de cada
- * gráfico é dele). "Reduzir movimento" do sistema e os testes pulam direto.
+ * gráfico é dele). "Reduzir movimento" e os testes pulam direto.
  */
 export function useTween(values: readonly number[], duration = DURATION): number[] {
   const key = values.join("|");
@@ -30,7 +27,7 @@ export function useTween(values: readonly number[], duration = DURATION): number
   useEffect(() => {
     const to = key.split("|").map(Number);
     const from = current.current;
-    if (from.length !== to.length || SKIP || reducedMotion()) {
+    if (from.length !== to.length || SKIP || prefersReducedMotion()) {
       setShown(to);
       return;
     }

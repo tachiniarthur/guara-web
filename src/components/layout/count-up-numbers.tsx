@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { usePrivacy } from "@/stores/privacy";
 
 /** Primeiro número de um texto: "R$ 12.480,32" → "12.480,32"; "+11,1%" → "11,1". */
@@ -36,14 +37,14 @@ type Running = {
 /**
  * Os números grandes contam a partir de zero quando aparecem na tela (ao abrir uma tela ou quando
  * os dados chegam), como no app. Mexe só no texto já desenhado: se o React trocar o valor no meio,
- * vale o do React. Valores ocultos e "reduzir movimento" do sistema não contam. Fica antes do
+ * vale o do React. Valores ocultos e "reduzir movimento" não contam. Fica antes do
  * `ValuesMask` na árvore, para terminar as contagens antes de ele guardar os originais.
  */
 export function CountUpNumbers() {
   const hidden = usePrivacy((state) => state.hidden);
 
   useEffect(() => {
-    if (hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (hidden) return;
     const running = new Map<Text, Running>();
     let frame = 0;
 
@@ -65,6 +66,7 @@ export function CountUpNumbers() {
     const count = (text: Text) => {
       if (counted.has(text) || !isBigNumber(text)) return;
       counted.add(text);
+      if (prefersReducedMotion()) return;
       const value = text.nodeValue ?? "";
       const match = NUMBER.exec(value);
       if (!match) return;

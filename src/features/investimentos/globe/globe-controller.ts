@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "@/lib/reduced-motion";
+
 import { MIN_MARKER_DEPTH, drawGlobe } from "./globe-drawing";
 import { buildGlobeDots, type GlobeDots } from "./globe-dots";
 import { placeLabels, type LabelAnchor } from "./globe-labels";
@@ -56,7 +58,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let places: GlobePlace[] = [];
   let orbit: GlobeOrbit | undefined;
   let selectedId: string | null = null;
@@ -93,7 +95,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
       places,
       orbit,
       selectedId,
-      pulse: reducedMotion.matches ? 0 : (now % PULSE_DURATION_MS) / PULSE_DURATION_MS,
+      pulse: prefersReducedMotion() ? 0 : (now % PULSE_DURATION_MS) / PULSE_DURATION_MS,
     });
     moveLabels(labels);
   }
@@ -142,12 +144,12 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
     else if (!isDragging) spin(elapsedSeconds, now);
     // Satélite: uma volta por minuto; para enquanto ele está selecionado.
     const isOrbitSelected = orbit !== undefined && selectedId === orbit.id;
-    if (!reducedMotion.matches && !isOrbitSelected) {
+    if (!prefersReducedMotion() && !isOrbitSelected) {
       orbitAngle = (orbitAngle - ORBIT_SPEED * elapsedSeconds + 360) % 360;
     }
     render();
     // Com "reduzir movimento" e nada acontecendo, o quadro fica parado até a próxima interação.
-    scheduleFrame(canAnimate() && (!reducedMotion.matches || isBusy()));
+    scheduleFrame(canAnimate() && (!prefersReducedMotion() || isBusy()));
   }
 
   function moveTowardsFocus({ from, to, startedAt }: NonNullable<typeof focus>, now: number) {
@@ -166,7 +168,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
       return;
     }
     const isIdle = now - lastInteraction > SPIN_RESUME_MS;
-    if (isIdle && !isHovered && !selectedId && !reducedMotion.matches) {
+    if (isIdle && !isHovered && !selectedId && !prefersReducedMotion()) {
       rotation.lambda += SPIN_SPEED * elapsedSeconds;
     }
   }
@@ -241,7 +243,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
   function onPointerUp(event: PointerEvent) {
     isDragging = false;
     lastInteraction = performance.now();
-    if (reducedMotion.matches) velocity = { lambda: 0, phi: 0 };
+    if (prefersReducedMotion()) velocity = { lambda: 0, phi: 0 };
     delete container.dataset.dragging;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     if (!pointer.hasMoved) onSelect(findPlaceAt(event));
@@ -269,7 +271,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
     { signal },
   );
   document.addEventListener("visibilitychange", start, { signal });
-  reducedMotion.addEventListener("change", start, { signal });
+  reducedMotionQuery.addEventListener("change", start, { signal });
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
@@ -303,7 +305,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
       if (!place) return;
       const to = getRotationTo(place, rotation);
       stopMoving();
-      if (reducedMotion.matches) Object.assign(rotation, to);
+      if (prefersReducedMotion()) Object.assign(rotation, to);
       else focus = { from: { ...rotation }, to, startedAt: performance.now() };
       render();
       start();

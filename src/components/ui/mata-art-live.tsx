@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { prefersReducedMotion } from "@/lib/reduced-motion";
+
 import { MataArt } from "./mata-art";
 
 /**
@@ -20,7 +22,7 @@ export function MataArtLive({
 
   useEffect(() => {
     const element = svg.current;
-    if (!element || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element || prefersReducedMotion()) return;
     let frame = 0;
     let x = 0;
     let y = 0;

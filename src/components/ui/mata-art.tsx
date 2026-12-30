@@ -26,10 +26,6 @@ const ALIGN = {
 } as const;
 
 /**
- * Textura Mata em vetor (nítida em qualquer tamanho), com um grão leve de papel. Preenche o
- * contêiner como um `object-cover`; `align` escolhe o lado que fica visível quando corta.
- */
-/**
  * Movimento de cada lâmina na versão animada: quanto ela flutua (unidades do desenho), quanto
  * gira, em quanto tempo e a profundidade no parallax (as âmbar, na frente, andam mais).
  */
@@ -46,6 +42,10 @@ function motionOf(index: number, fill: string): CSSProperties {
   } as CSSProperties;
 }
 
+/**
+ * Textura Mata em vetor (nítida em qualquer tamanho), com um grão leve de papel. Preenche o
+ * contêiner como um `object-cover`; `align` escolhe o lado que fica visível quando corta.
+ */
 export function MataArt({
   className,
   align = "center",
