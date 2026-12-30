@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink } from "@/components/ui/icon-button";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { useConversation } from "../api";
 import { startedLabel } from "../format";

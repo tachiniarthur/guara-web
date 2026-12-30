@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Presence } from "@/components/ui/presence";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { labelsOfMonth } from "@/lib/live-format";

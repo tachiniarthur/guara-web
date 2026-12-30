@@ -8,7 +8,7 @@ import { useSavedSimulations } from "@/stores/saved-simulations";
 
 import { UNDO_MS, useSavedSimulationList } from "./use-saved-simulation-list";
 
-vi.mock("@/features/acesso/session", () => ({ useSession: () => ({ live: true }) }));
+vi.mock("@/lib/session", () => ({ useSession: () => ({ live: true }) }));
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof OriginalApi>()),
   apiRequest: vi.fn(),

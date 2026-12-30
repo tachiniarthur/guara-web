@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { ALERTS_SCREEN_PATH } from "@/features/alertas/alerts-screen";
 import { SUBSCRIPTIONS_SCREEN_PATH } from "@/features/assinaturas/subscriptions-screen";
 import { SPENDING_SCREEN_PATH } from "@/features/gastos/spending-screen";

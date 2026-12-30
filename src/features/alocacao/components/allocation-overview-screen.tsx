@@ -12,7 +12,7 @@ import { GuaraTip } from "@/components/ui/guara-tip";
 import { IconButtonLink } from "@/components/ui/icon-button";
 import { MataCard } from "@/components/ui/mata-card";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { PLACEHOLDER_ALLOCATION } from "../allocation-placeholders";

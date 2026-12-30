@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { GuaraAvatar } from "@/components/ui/guara-avatar";
 import { Icon } from "@/components/ui/icon";
 import { guara } from "@/features/guara/identity";
-import { UserGreeting } from "@/features/usuario/live";
+import { UserGreeting } from "@/components/layout/user-text";
 import { cn } from "@/lib/utils";
 
 /** Cursor piscando no fim da resposta que ainda está sendo escrita. */

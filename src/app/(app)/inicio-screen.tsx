@@ -20,9 +20,10 @@ import { HomeOverviewCard } from "@/features/inicio/components/overview-cards";
 import { PendingCard } from "@/features/inicio/components/pending-card";
 import { RecentTransactions } from "@/features/inicio/components/recent-transactions";
 import { SummaryCard } from "@/features/inicio/components/summary-card";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { useHomeScreen } from "@/features/inicio/home-screen";
-import { useUser, withFirstName } from "@/features/usuario/live";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { withFirstName } from "@/lib/live-format";
 import { formatDate } from "@/lib/format";
 import { capitalize, greeting, monthLabels } from "@/lib/live-format";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -39,13 +40,13 @@ export function InicioScreen() {
   const { live } = useSession();
   const home = useHomeScreen({ enabled: live });
   const layout = useScreenLayout("home", HOME_BLOCKS);
-  const user = useUser();
+  const user = useCurrentUser();
   if (home.data && !home.data.hasAccounts) return <NewUserHome />;
   // Carregando até a API responder; erro se alguma rota falhar (ou se a API não está configurada).
   const state = home.error || !live ? "erro" : home.data ? null : "carregando";
   const loading = state === "carregando";
   const screen = home.data;
-  const unreadNotifications = screen?.unreadNotifications ?? user.notificacoesNovas;
+  const unreadNotifications = screen?.unreadNotifications ?? user.unreadNotifications;
   // Enquanto a API responde: o mês e a data de hoje, sem contar pendências.
   const now = new Date();
   const month = screen?.month ?? monthLabels(now);
@@ -140,7 +141,7 @@ export function InicioScreen() {
           <PageTitle
             title={
               // Enquanto a API responde, já com o nome de quem entrou.
-              screen?.greeting ?? `${withFirstName(greeting(now), user.nome)}.`
+              screen?.greeting ?? `${withFirstName(greeting(now), user.firstName)}.`
             }
             subtitle={<TodaySubtitle today={today} pendingCount={screen?.pendingItems.length} />}
           />

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { apiRequest, isNotFoundError } from "@/lib/api";
 import type {
   PositionDetailsDtoOutput,

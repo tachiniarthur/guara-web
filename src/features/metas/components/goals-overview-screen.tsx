@@ -12,7 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink } from "@/components/ui/icon-button";
 import { Note } from "@/components/ui/note";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isPlanLimitError } from "@/lib/api";
 
 import { PLACEHOLDER_GOALS_SCREEN } from "../goal-placeholders";

@@ -10,7 +10,7 @@ import { EmptyStateLayout } from "@/components/ui/empty-state";
 import { GuaraTip } from "@/components/ui/guara-tip";
 import { GuidePanel, type GuideItem } from "@/components/ui/guide-panel";
 import { Icon } from "@/components/ui/icon";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { prototypeBudgetsScreen } from "../budgets-prototype";
 import { useBudgetsScreen, type BudgetsScreenData } from "../budgets-screen";

@@ -7,7 +7,7 @@ import { ErrorBlock } from "@/components/states/state-block";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { Note } from "@/components/ui/note";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { PLACEHOLDER_ALLOCATION_PROFILES } from "../allocation-placeholders";
 import { useAllocationProfiles, type AllocationProfiles } from "../allocation-screen";

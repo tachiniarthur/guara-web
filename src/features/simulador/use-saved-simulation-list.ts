@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { getErrorMessage, isPlanLimitError } from "@/lib/api";
 import { useSavedSimulations, type SavedSimulation } from "@/stores/saved-simulations";
 

@@ -9,7 +9,7 @@ import { prototypeGoal, prototypeRetirement } from "../prototype";
 import { SaveSimulationButton } from "./save-simulation-button";
 
 const session = vi.hoisted(() => ({ live: false }));
-vi.mock("@/features/acesso/session", () => ({ useSession: () => session }));
+vi.mock("@/lib/session", () => ({ useSession: () => session }));
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof OriginalApi>()),
   apiRequest: vi.fn(),

@@ -13,7 +13,9 @@ import {
   PreviewListPanel,
   RowIcon,
 } from "@/features/novo/components";
-import { UserGreeting, useUser, withFirstName } from "@/features/usuario/live";
+import { UserGreeting } from "@/components/layout/user-text";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { withFirstName } from "@/lib/live-format";
 import { formatDate } from "@/lib/format";
 import { capitalize, greeting } from "@/lib/live-format";
 import { cn } from "@/lib/utils";
@@ -146,7 +148,7 @@ const emptyCards = [
 
 /** Início de quem ainda não conectou nenhum banco. */
 export function NewUserHome() {
-  const user = useUser();
+  const user = useCurrentUser();
   // A saudação e o dia de hoje (São Paulo).
   const now = new Date();
   const hello = greeting(now);
@@ -160,9 +162,9 @@ export function NewUserHome() {
     >
       <Breadcrumb className="hidden flex-wrap @tab:flex" items={[]} />
       <h1 className="m-0 font-display text-28 font-extrabold @tab:hidden">
-        {withFirstName(hello, user.nome)}.
+        {withFirstName(hello, user.firstName)}.
       </h1>
-      <DetailHeader title={`${withFirstName(hello, user.nome)}.`} subtitle={today} />
+      <DetailHeader title={`${withFirstName(hello, user.firstName)}.`} subtitle={today} />
 
       {/* Celular */}
       <div className="flex flex-col gap-4 @tab:hidden">

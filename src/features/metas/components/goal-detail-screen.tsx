@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { panelLinkClass } from "@/components/ui/panel";
 import { Presence } from "@/components/ui/presence";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isNotFoundError, isPlanLimitError } from "@/lib/api";
 import { isUuid } from "@/lib/uuid";
 

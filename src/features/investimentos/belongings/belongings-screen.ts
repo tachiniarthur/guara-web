@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiRequest, isNotFoundError } from "@/lib/api";
 import type {

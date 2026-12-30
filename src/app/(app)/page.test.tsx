@@ -3,7 +3,7 @@ import { render as baseRender, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 
 import { InicioScreen } from "@/app/(app)/inicio-screen";
-import { SessionProvider } from "@/features/acesso/session";
+import { SessionProvider } from "@/lib/session";
 import { NewUserHome } from "@/features/inicio/components/new-user-home";
 import { MONTHS } from "@/lib/live-format";
 

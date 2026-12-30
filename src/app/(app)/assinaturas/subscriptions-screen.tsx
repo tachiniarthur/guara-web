@@ -26,7 +26,7 @@ import {
   useSubscriptionsScreen,
   type SubscriptionsScreenData,
 } from "@/features/assinaturas/subscriptions-screen";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 /** Assinaturas detectadas nos lançamentos, com o resumo, o calendário do mês e a dica. */
 export function SubscriptionsScreen() {

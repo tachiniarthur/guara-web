@@ -15,7 +15,7 @@ import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Tag } from "@/components/ui/tag";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { PLACEHOLDER_DUPLICATE_PAIR } from "../investments-placeholders";
 import {

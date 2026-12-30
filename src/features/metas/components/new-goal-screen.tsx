@@ -10,7 +10,7 @@ import { DetailList } from "@/components/ui/detail-list";
 import { FormSection, SaveActions } from "@/components/ui/form-sections";
 import { Note } from "@/components/ui/note";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { todayInSaoPaulo } from "@/lib/format";
 import { useGoalDraft } from "@/stores/goal-draft";

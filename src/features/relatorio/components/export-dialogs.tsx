@@ -10,17 +10,16 @@ import { DetailList } from "@/components/ui/detail-list";
 import { RadioCard } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
+import { isExportInProgress, type FileExport } from "@/lib/file-exports";
 import { getErrorMessage } from "@/lib/api";
 
 import {
   EXPORT_REQUEST_ERROR,
   REPORT_EXPORT_FORMATS,
-  isInProgress,
   useDownloadReportExport,
   useReportExport,
   useRequestReportExport,
   type ExportPeriod,
-  type ReportExport,
   type ReportExportFormat,
 } from "../report-export";
 
@@ -119,7 +118,7 @@ function RequestDialog({ period, onClose }: { period: ExportPeriod; onClose: () 
   );
 }
 
-const STATUS_TEXT: Record<ReportExport["status"], string> = {
+const STATUS_TEXT: Record<FileExport["status"], string> = {
   queued: "Na fila para gerar…",
   processing: "Gerando o arquivo…",
   ready: "Pronto para baixar.",
@@ -132,7 +131,7 @@ function StatusDialog({ exportId, onClose }: { exportId: string; onClose: () => 
   const { data: item, isPending, isFetching } = useReportExport(exportId);
   const download = useDownloadReportExport();
   const isReady = item?.status === "ready";
-  const isWaiting = isInProgress(item) || (isPending && isFetching);
+  const isWaiting = isExportInProgress(item) || (isPending && isFetching);
   return (
     <ConfirmDialog
       title={isReady ? "Relatório pronto" : "Exportar relatório"}
@@ -176,7 +175,7 @@ function StatusDialog({ exportId, onClose }: { exportId: string; onClose: () => 
   );
 }
 
-function getStatusText(item: ReportExport | undefined, isWaiting: boolean): string {
+function getStatusText(item: FileExport | undefined, isWaiting: boolean): string {
   if (item) return item.error ?? STATUS_TEXT[item.status];
   return isWaiting ? "Consultando…" : "Não deu para consultar o pedido.";
 }

@@ -7,7 +7,7 @@ import type * as OriginalApi from "@/lib/api";
 import { prototypeGoal } from "../prototype";
 import { GoalSimulator } from "./goal-simulator";
 
-vi.mock("@/features/acesso/session", () => ({ useSession: () => ({ live: true }) }));
+vi.mock("@/lib/session", () => ({ useSession: () => ({ live: true }) }));
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof OriginalApi>()),
   apiRequest: vi.fn(),

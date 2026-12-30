@@ -10,7 +10,7 @@ import { ErrorBlock } from "@/components/states/state-block";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DialogText, UrlDialog } from "@/components/ui/confirm-dialog";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isNotFoundError } from "@/lib/api";
 import { isUuid } from "@/lib/uuid";
 

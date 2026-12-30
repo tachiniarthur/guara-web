@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import {} from "react";
 import { z } from "zod";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { apiRequest } from "@/lib/api";
 import { zSavedSimulationsScreenDtoOutput } from "@/lib/api-contract/zod.gen";
 import { apiQuery, invalidateApi } from "@/lib/api-query";
@@ -39,16 +40,11 @@ export function useDeleteSimulation() {
   });
 }
 
-const subscribeNothing = () => () => {};
 const NO_SIMULATIONS: SavedSimulation[] = [];
 
 /** As salvas só neste navegador; vazia no servidor e na hidratação, que não têm acesso a elas. */
 export function useBrowserSimulations(): SavedSimulation[] {
   const items = useSavedSimulations((state) => state.items);
-  const isMounted = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const isMounted = useHydrated();
   return isMounted ? items : NO_SIMULATIONS;
 }

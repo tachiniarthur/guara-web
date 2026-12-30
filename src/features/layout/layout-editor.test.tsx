@@ -3,7 +3,7 @@ import { fireEvent, render as baseRender, screen, within } from "@testing-librar
 import type { ReactElement } from "react";
 
 import { InicioScreen } from "@/app/(app)/inicio-screen";
-import { SessionProvider } from "@/features/acesso/session";
+import { SessionProvider } from "@/lib/session";
 
 function render(ui: ReactElement) {
   return baseRender(

@@ -12,7 +12,7 @@ import { AddChip, FilterChips } from "@/components/ui/filter-chips";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink, iconButtonVariants } from "@/components/ui/icon-button";
 import { Panel } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isPlanLimitError } from "@/lib/api";
 
 import { prototypeReport } from "../prototype";

@@ -22,7 +22,7 @@ import {
   CategoryHistoryChart,
   type MonthValue,
 } from "@/features/alertas/components/category-history-chart";
-import { UserEmail } from "@/features/usuario/live";
+import { UserEmail } from "@/components/layout/user-text";
 
 const previewMarks = findPrototypeBudget("alimentacao")?.budget.marks ?? [];
 

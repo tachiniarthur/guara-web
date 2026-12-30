@@ -5,7 +5,7 @@ import { useState } from "react";
 import { StatusToast } from "@/components/states/status-toast";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { getErrorMessage, isPlanLimitError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useSavedSimulations } from "@/stores/saved-simulations";

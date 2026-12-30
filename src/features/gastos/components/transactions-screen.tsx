@@ -16,7 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader, panelLinkClass } from "@/components/ui/panel";
 import { StatTile } from "@/components/ui/stat-tile";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import {
   EMPTY_TRANSACTIONS_SCREEN,

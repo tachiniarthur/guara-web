@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { useChatSearch, useConversations, type Conversation } from "../api";

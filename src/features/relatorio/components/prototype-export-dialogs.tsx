@@ -9,7 +9,7 @@ import { RadioCard } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { SwitchRow } from "@/components/ui/switch";
-import { useUser } from "@/features/usuario/live";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 import { PROTOTYPE_EXPORT_FORMATS } from "../prototype-export";
 
@@ -29,7 +29,7 @@ export function PrototypeExportDialogs() {
 }
 
 function FormatDialog({ onClose }: { onClose: () => void }) {
-  const user = useUser();
+  const user = useCurrentUser();
   const pathname = usePathname();
   return (
     <ConfirmDialog
@@ -82,7 +82,7 @@ function FormatDialog({ onClose }: { onClose: () => void }) {
 }
 
 function ReadyDialog({ onClose }: { onClose: () => void }) {
-  const user = useUser();
+  const user = useCurrentUser();
   const pathname = usePathname();
   return (
     <ConfirmDialog

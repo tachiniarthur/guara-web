@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { NewPriceAlertForm } from "./new-price-alert-form";
 import { PriceAlertFormPage } from "./price-alert-form-page";

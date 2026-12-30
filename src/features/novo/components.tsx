@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/layout/brand";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { UserInitialsText } from "@/features/usuario/live";
+import { UserInitialsText } from "@/components/layout/user-text";
 import { cn } from "@/lib/utils";
 
 /** Barra do celular de quem ainda não conectou banco: logo, título e as iniciais (Meu perfil). */

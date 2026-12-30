@@ -1,10 +1,15 @@
+import { ASSET_CLASSES } from "@/lib/asset-classes";
 import { EMPTY_VALUE } from "@/lib/format";
 
-import { ASSET_CLASSES, PROFILE_KINDS } from "./live";
 import type { AllocationProfiles, AllocationView, ClassComparison } from "./allocation-screen";
 
 /* Carregando: a forma das telas. Os textos ficam escondidos e só guardam a altura das linhas. */
 
+const PROFILE_KINDS: NonNullable<AllocationView["profile"]>["kind"][] = [
+  "conservative",
+  "moderate",
+  "aggressive",
+];
 const PLACEHOLDER_AMOUNT = { cents: null, formatted: "R$ 00.000,00" };
 const PLACEHOLDER_PERCENT = { value: null, formatted: "00,0%" };
 

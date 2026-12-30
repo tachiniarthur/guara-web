@@ -10,7 +10,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Icon } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { useSubscriptionCalendar, type SubscriptionCalendarMonth } from "../subscriptions-screen";
 import { BillingMonthGrid } from "./billing-month-grid";

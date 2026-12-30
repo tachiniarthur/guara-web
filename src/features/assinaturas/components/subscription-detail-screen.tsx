@@ -7,7 +7,7 @@ import { ErrorBlock, StateBlock } from "@/components/states/state-block";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { GuaraTip } from "@/components/ui/guara-tip";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isNotFoundError } from "@/lib/api";
 import { isUuid } from "@/lib/uuid";
 

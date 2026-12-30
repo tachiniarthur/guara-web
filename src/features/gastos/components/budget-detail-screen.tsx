@@ -15,7 +15,7 @@ import { Icon } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader, panelLinkClass } from "@/components/ui/panel";
 import { Tag } from "@/components/ui/tag";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isNotFoundError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { isUuid } from "@/lib/uuid";

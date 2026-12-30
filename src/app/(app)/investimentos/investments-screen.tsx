@@ -18,7 +18,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink } from "@/components/ui/icon-button";
 import { Panel, PanelHeader, panelLinkClass } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { PLACEHOLDER_ALLOCATION } from "@/features/alocacao/allocation-placeholders";
 import { AllocationCard } from "@/features/alocacao/components/allocation-card";
 import { ProfileLink } from "@/features/alocacao/components/profile-link";

@@ -5,7 +5,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { LoadingStatus } from "@/components/states/skeleton";
 import { ErrorBlock, StateBlock } from "@/components/states/state-block";
 import { Button } from "@/components/ui/button";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import { isPlanLimitError } from "@/lib/api";
 
 import { prototypeTimeline, prototypeTimelineDays } from "../prototype";

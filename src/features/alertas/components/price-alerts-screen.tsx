@@ -11,7 +11,7 @@ import { GuaraTip } from "@/components/ui/guara-tip";
 import { GuidePanel, type GuideItem } from "@/components/ui/guide-panel";
 import { Icon } from "@/components/ui/icon";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { usePriceAlertsScreen, type PriceAlertsScreenData } from "../alerts-screen";
 import { prototypePriceAlerts } from "../prototype";

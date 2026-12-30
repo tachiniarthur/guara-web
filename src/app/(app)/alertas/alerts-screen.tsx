@@ -19,7 +19,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { inlineLinkClass } from "@/components/ui/text-link";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 import {
   useAlertsScreen,
   type AlertHistoryItem,

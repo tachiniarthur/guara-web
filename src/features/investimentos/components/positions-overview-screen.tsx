@@ -11,7 +11,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Panel } from "@/components/ui/panel";
-import { useSession } from "@/features/acesso/session";
+import { useSession } from "@/lib/session";
 
 import { PLACEHOLDER_POSITIONS } from "../investments-placeholders";
 import { usePositionsScreen, type PositionsScreenData } from "../positions-screen";
