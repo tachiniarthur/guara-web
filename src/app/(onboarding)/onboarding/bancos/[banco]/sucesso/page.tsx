@@ -1,109 +1,17 @@
-import { BankMark } from "@/components/ui/bank-mark";
-import { ButtonLink } from "@/components/ui/button";
-import { Panel, PanelHeader } from "@/components/ui/panel";
-import { DuplicatesNotice } from "@/features/onboarding/components/duplicates-notice";
 import { banks } from "@/features/onboarding/data";
-import {
-  bankFromSlug,
-  MalvoShell,
-  ResultIcon,
-} from "@/features/onboarding/components/malvo-screens";
+import { ConnectionSuccess } from "@/features/onboarding/components/connection-success";
+import { bankFromSlug } from "@/features/onboarding/components/malvo-screens";
+import { ConnectionDuplicatesNotice } from "@/features/investimentos/components/connection-duplicates-notice";
 
 export function generateStaticParams() {
   return banks.map((bank) => ({ banco: bank.id }));
 }
 
-const found = [
-  { label: "Contas", value: "2 · corrente e poupança" },
-  { label: "Cartão", value: "1 · Itaú Click" },
-  { label: "Investimentos", value: "1 · Tesouro Selic 2029" },
-  { label: "Lançamentos de setembro", value: "64 organizados" },
-];
-
 export default async function SucessoBancoPage({ params }: { params: Promise<{ banco: string }> }) {
   const { banco } = await params;
-  const bank = bankFromSlug(banco);
-  const connected = [
-    { id: "nubank", nome: "Nubank", quando: "Hoje, 14:30" },
-    { id: bank.id, nome: bank.nome, quando: "Agora" },
-  ];
   return (
-    <MalvoShell
-      className="gap-4 md:gap-6.5 lg:gap-6"
-      mobileActions={
-        <>
-          <ButtonLink href="/onboarding/bancos" variant="secondary" size="xl">
-            <span>Conectar outro</span>
-          </ButtonLink>
-          <ButtonLink href="/onboarding/perfil/1" variant="primary" size="xl" className="grow">
-            <span>Continuar</span>
-          </ButtonLink>
-        </>
-      }
-    >
-      <div className="flex flex-col items-center gap-3 pt-2 text-center lg:pt-0">
-        <ResultIcon tone="folha" icon="check" />
-        <h1 className="m-0 font-display text-26 font-extrabold lg:text-30">
-          {bank.nome} conectado
-        </h1>
-        <p className="m-0 text-15 leading-[1.55] text-mist">
-          Seus dados do {bank.nome} já estão no Guará e vão atualizar sozinhos várias vezes ao dia.
-        </p>
-      </div>
-      <div className="flex flex-col gap-4 md:gap-6.5 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-5">
-        <Panel className="gap-3.5 p-4.5 lg:p-5.5">
-          <PanelHeader
-            title="O que encontramos"
-            titleClassName="text-17 tracking-normal lg:text-18"
-          />
-          <dl className="m-0 grid grid-cols-2 gap-x-3.5 gap-y-3 text-13 lg:text-14">
-            {found.map((item) => (
-              <div key={item.label} className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-caption">{item.label}</dt>
-                <dd className="m-0 font-semibold text-sand">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-        <Panel className="gap-3.5 p-4.5 lg:p-5.5">
-          <PanelHeader
-            title="Bancos conectados"
-            subtitle="2 de 4 conexões do plano Plus"
-            titleClassName="text-17 tracking-normal lg:text-18"
-          />
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {connected.map((item) => (
-              <li
-                key={item.nome}
-                className="flex items-center gap-3 rounded-[1.125rem] border border-line bg-field p-3.5"
-              >
-                <BankMark bank={item.id} size={46} />
-                <span className="flex min-w-0 grow flex-col leading-[1.3]">
-                  <strong className="text-16">{item.nome}</strong>
-                  <span className="inline-flex items-center gap-1.5 text-13 font-bold text-folha">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-folha" />
-                    Funcionando
-                  </span>
-                </span>
-                <span className="flex flex-col items-end text-12 leading-[1.4] text-caption">
-                  <span>{item.quando}</span>
-                  <span>até 23/09/2027</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
-      <DuplicatesNotice />
-      <div className="hidden items-center gap-2.5 md:flex">
-        <ButtonLink href="/onboarding/bancos" variant="secondary" size="xl">
-          <span>Conectar outro banco</span>
-        </ButtonLink>
-        <div className="grow" />
-        <ButtonLink href="/onboarding/perfil/1" variant="primary" size="xl">
-          <span>Continuar</span>
-        </ButtonLink>
-      </div>
-    </MalvoShell>
+    <ConnectionSuccess bank={bankFromSlug(banco)}>
+      <ConnectionDuplicatesNotice />
+    </ConnectionSuccess>
   );
 }

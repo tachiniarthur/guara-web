@@ -1,10 +1,7 @@
+import { Note } from "@/components/ui/note";
 import { banks } from "@/features/onboarding/data";
 import { BackToBanks, ConnectingSteps } from "@/features/onboarding/components/connecting-steps";
-import {
-  bankFromSlug,
-  MalvoShell,
-  StatusNote,
-} from "@/features/onboarding/components/malvo-screens";
+import { bankFromSlug, MalvoShell } from "@/features/onboarding/components/malvo-screens";
 
 export function generateStaticParams() {
   return banks.map((bank) => ({ banco: bank.id }));
@@ -23,9 +20,9 @@ export default async function ConectandoBancoPage({
       mobileActions={<BackToBanks block />}
     >
       <ConnectingSteps bank={bank} />
-      <StatusNote tone="arara" icon="clock">
+      <Note tone="info" icon="clock" className="bg-arara-bg" iconClassName="text-arara">
         Isso pode levar até 1 minuto. Pode sair desta tela: avisamos quando terminar.
-      </StatusNote>
+      </Note>
       <div className="hidden flex-wrap items-center justify-end gap-2.5 md:flex">
         <BackToBanks />
       </div>

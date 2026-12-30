@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 
-import { SessionProvider } from "@/features/acesso/session";
+import { SessionProvider } from "@/lib/session";
 
 import ErroBancoPage from "./page";
 

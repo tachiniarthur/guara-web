@@ -5,23 +5,23 @@ import { CpfStep } from "./cpf-step";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace }) }));
 
-vi.mock("@/features/acesso/session", () => ({ useSession: () => ({ live: true }) }));
+vi.mock("@/lib/session", () => ({ useSession: () => ({ live: true }) }));
 
 let me: { cpfMasked: string | null; phone?: string | null } = { cpfMasked: null, phone: null };
 let pending = false;
-const setCpf = vi.fn();
-const setPhone = vi.fn();
-vi.mock("@/features/perfil/api", () => ({
+const saveCpf = vi.fn();
+const updateMe = vi.fn();
+vi.mock("@/lib/account-api", () => ({
   useMe: () => ({ data: pending ? undefined : me, isSuccess: !pending, isPending: pending }),
-  useSetCpf: () => ({ mutateAsync: setCpf, isPending: false }),
-  useSetPhone: () => ({ mutateAsync: setPhone, isPending: false }),
+  useSaveCpf: () => ({ mutateAsync: saveCpf, isPending: false }),
+  useUpdateMe: () => ({ mutateAsync: updateMe, isPending: false }),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   pending = false;
-  setCpf.mockResolvedValue({});
-  setPhone.mockResolvedValue({});
+  saveCpf.mockResolvedValue({});
+  updateMe.mockResolvedValue({});
 });
 
 describe("Etapa do CPF e do celular", () => {
@@ -33,8 +33,8 @@ describe("Etapa do CPF e do celular", () => {
     fireEvent.change(screen.getByLabelText("Celular"), { target: { value: "(11) 98765-4321" } });
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/plano"));
-    expect(setPhone).toHaveBeenCalledWith("11987654321");
-    expect(setCpf).toHaveBeenCalledWith("52998224725");
+    expect(updateMe).toHaveBeenCalledWith({ phone: "+5511987654321" });
+    expect(saveCpf).toHaveBeenCalledWith("52998224725");
   });
 
   it("com o CPF na conta, pede só o celular", () => {
@@ -44,7 +44,7 @@ describe("Etapa do CPF e do celular", () => {
     expect(screen.queryByLabelText("CPF")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(screen.getByText("Informe o celular com DDD.")).toBeInTheDocument();
-    expect(setPhone).not.toHaveBeenCalled();
+    expect(updateMe).not.toHaveBeenCalled();
   });
 
   it("com CPF e celular na conta, vai direto para o plano", () => {

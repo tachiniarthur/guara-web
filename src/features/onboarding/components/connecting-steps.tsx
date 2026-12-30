@@ -1,137 +1,131 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/spinner";
+import type { BankBrand } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 import { useOnboardingBanks } from "@/stores/onboarding-banks";
 
-import { usePlanBanks } from "../hooks";
+import { usePlanBanks } from "../use-plan-banks";
 
 /** Tempo de cada passo da busca simulada (a conexão de verdade vem com o Open Finance). */
-const STEP_MS = 1100;
+const STEP_DURATION = 1_100;
+/** Tempo para ler "Itaú conectado" antes de seguir. */
+const DONE_DURATION = 900;
 
-function Spinner({ done }: { done: boolean }) {
-  if (done) {
-    return (
-      <span className="flex size-18 animate-pop items-center justify-center rounded-full bg-folha-bg text-folha">
-        <Icon name="check" size={34} strokeWidth={2.4} />
-      </span>
-    );
-  }
-  return (
-    <svg
-      width="72"
-      height="72"
-      viewBox="0 0 72 72"
-      role="img"
-      aria-label="Carregando"
-      className="block size-18 animate-spin"
-    >
-      <circle cx="36" cy="36" r="30" fill="none" stroke="#1A241F" strokeWidth="6" />
-      <circle
-        cx="36"
-        cy="36"
-        r="30"
-        fill="none"
-        stroke="#F2C230"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeDasharray="70 119"
-        transform="rotate(-60 36 36)"
-      />
-    </svg>
-  );
-}
+type StepStatus = "done" | "current" | "waiting";
+type Step = { title: string; doneText: string };
+
+const stepsOf = (bankName: string): Step[] => [
+  { title: `Autorização no ${bankName}`, doneText: "Confirmada" },
+  { title: "Buscando contas e cartões", doneText: "Contas e cartões encontrados" },
+  { title: "Buscando investimentos", doneText: "Investimentos encontrados" },
+  { title: "Organizando lançamentos em categorias", doneText: "Lançamentos organizados" },
+];
 
 /**
  * "Conectando o banco": os passos andam sozinhos e, no fim, o banco entra na lista. Se já chegou
  * ao limite do plano, segue para o perfil de investidor; senão volta para os bancos.
  */
-export function ConnectingSteps({ bank }: { bank: { id: string; nome: string } }) {
+export function ConnectingSteps({ bank }: { bank: BankBrand }) {
   const router = useRouter();
-  const connect = useOnboardingBanks((s) => s.connect);
-  const connected = useOnboardingBanks((s) => s.connected);
+  const connect = useOnboardingBanks((state) => state.connect);
+  const connected = useOnboardingBanks((state) => state.connected);
   const plan = usePlanBanks();
-  const [current, setCurrent] = useState(1);
+  // A autorização já veio do app do banco: a busca começa no segundo passo.
+  const [currentStep, setCurrentStep] = useState(1);
+  const steps = stepsOf(bank.name);
+  const isDone = currentStep >= steps.length;
 
-  const steps = [
-    { titulo: `Autorização no ${bank.nome}`, feito: "Confirmada" },
-    { titulo: "Buscando contas e cartões", feito: "Contas e cartões encontrados" },
-    { titulo: "Buscando investimentos", feito: "Investimentos encontrados" },
-    { titulo: "Organizando lançamentos em categorias", feito: "Lançamentos organizados" },
-  ];
-  const done = current >= steps.length;
+  const finish = useEffectEvent(() => {
+    const total = new Set([...connected, bank.id]).size;
+    const isFull = plan !== null && total >= plan.limit;
+    connect(bank.id);
+    return setTimeout(
+      () => router.replace(isFull ? "/onboarding/perfil/1" : "/onboarding/bancos"),
+      DONE_DURATION,
+    );
+  });
 
   useEffect(() => {
-    if (!done) {
-      const timer = setTimeout(() => setCurrent((step) => step + 1), STEP_MS);
-      return () => clearTimeout(timer);
-    }
-    const total = connected.includes(bank.id) ? connected.length : connected.length + 1;
-    connect(bank.id);
-    const timer = setTimeout(
-      () => router.replace(total >= plan.limite ? "/onboarding/perfil/1" : "/onboarding/bancos"),
-      900,
-    );
+    const timer = isDone
+      ? finish()
+      : setTimeout(() => setCurrentStep((step) => step + 1), STEP_DURATION);
     return () => clearTimeout(timer);
-    // Reage a cada passo; a lista e o limite são lidos quando a busca termina.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current]);
+  }, [currentStep, isDone]);
+
+  const statusOf = (index: number): StepStatus => {
+    if (index < currentStep) return "done";
+    return index === currentStep ? "current" : "waiting";
+  };
 
   return (
     <>
       <div className="flex flex-col items-center gap-3.5 pt-3 pb-1 text-center">
-        <Spinner done={done} />
+        {isDone ? (
+          <span className="flex size-18 animate-pop items-center justify-center rounded-full bg-folha-bg text-folha">
+            <Icon name="check" size={34} strokeWidth={2.4} />
+          </span>
+        ) : (
+          <Spinner size={72} />
+        )}
         <h1 className="m-0 font-display text-24 font-extrabold">
-          {done ? `${bank.nome} conectado` : `Conectando o ${bank.nome}…`}
+          {isDone ? `${bank.name} conectado` : `Conectando o ${bank.name}…`}
         </h1>
         <p className="m-0 text-15 leading-[1.55] text-mist">
-          {done
+          {isDone
             ? "Tudo certo. Já vamos seguir."
-            : `Você autorizou no app do ${bank.nome}. Agora estamos buscando seus dados.`}
+            : `Você autorizou no app do ${bank.name}. Agora estamos buscando seus dados.`}
         </p>
       </div>
       <ol aria-live="polite" className="m-0 list-none p-0">
-        {steps.map((step, index) => {
-          const state = index < current ? "feito" : index === current ? "agora" : "depois";
-          return (
-            <li key={step.titulo} className="flex items-center gap-3 border-b border-line py-2.5">
-              {state === "feito" ? (
-                <span className="flex size-7 shrink-0 animate-pop items-center justify-center rounded-full bg-folha-bg text-folha">
-                  <Icon name="check" size={16} strokeWidth={2.4} />
-                </span>
-              ) : (
-                <span
-                  className={cn(
-                    "size-7 shrink-0 rounded-full transition-colors duration-300",
-                    state === "agora"
-                      ? "border-3 border-tucano motion-safe:animate-pulse"
-                      : "border-2 border-line-strong",
-                  )}
-                />
-              )}
-              <span className="flex grow flex-col leading-[1.4]">
-                <span
-                  className={cn(
-                    "transition-colors duration-300",
-                    state === "agora" ? "font-bold" : "font-medium",
-                    state === "depois" ? "text-caption" : "text-sand",
-                  )}
-                >
-                  {step.titulo}
-                </span>
-                <span className="text-13 text-caption">
-                  {state === "feito" ? step.feito : state === "agora" ? "Buscando…" : "Aguardando"}
-                </span>
-              </span>
-            </li>
-          );
-        })}
+        {steps.map((step, index) => (
+          <ConnectingStep key={step.title} step={step} status={statusOf(index)} />
+        ))}
       </ol>
     </>
+  );
+}
+
+function ConnectingStep({ step, status }: { step: Step; status: StepStatus }) {
+  const statusText: Record<StepStatus, string> = {
+    done: step.doneText,
+    current: "Buscando…",
+    waiting: "Aguardando",
+  };
+  return (
+    <li className="flex items-center gap-3 border-b border-line py-2.5">
+      {status === "done" ? (
+        <span className="flex size-7 shrink-0 animate-pop items-center justify-center rounded-full bg-folha-bg text-folha">
+          <Icon name="check" size={16} strokeWidth={2.4} />
+        </span>
+      ) : (
+        <span
+          className={cn(
+            "size-7 shrink-0 rounded-full transition-colors duration-300",
+            status === "current"
+              ? "border-3 border-tucano motion-safe:animate-pulse"
+              : "border-2 border-line-strong",
+          )}
+        />
+      )}
+      <span className="flex grow flex-col leading-[1.4]">
+        <span
+          className={cn(
+            "font-medium text-sand transition-colors duration-300",
+            status === "current" && "font-bold",
+            status === "waiting" && "text-caption",
+          )}
+        >
+          {step.title}
+        </span>
+        <span className="text-13 text-caption">{statusText[status]}</span>
+      </span>
+    </li>
   );
 }
 

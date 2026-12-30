@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import { SessionProvider } from "@/features/acesso/session";
+import { SessionProvider } from "@/lib/session";
 import { useOnboardingBanks } from "@/stores/onboarding-banks";
 
-import { BankPicker, BankStepContinue } from "./bank-picker";
+import { BankPicker } from "./bank-picker";
+import { BankStepContinue } from "./bank-step-continue";
 
 function renderStep() {
   render(
@@ -49,5 +50,18 @@ describe("Onboarding · bancos (protótipo, plano Plus: 4 bancos)", () => {
     expect(screen.getByText("Nubank")).toBeInTheDocument();
     expect(screen.queryByText("Caixa")).not.toBeInTheDocument();
     expect(screen.queryByText("Santander")).not.toBeInTheDocument();
+  });
+
+  it("a busca acha pelo nome, sem acento, também os bancos fora da lista", () => {
+    act(() => useOnboardingBanks.setState({ connected: [], justConnected: null }));
+    renderStep();
+    const search = screen.getByLabelText("Buscar banco");
+    fireEvent.change(search, { target: { value: "itau" } });
+    expect(screen.getByText("Itaú")).toBeInTheDocument();
+    expect(screen.queryByText("Nubank")).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "caixa" } });
+    expect(screen.getByText("Caixa")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum banco com “zzz”");
   });
 });

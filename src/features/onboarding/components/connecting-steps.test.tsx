@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 
-import { SessionProvider } from "@/features/acesso/session";
+import { bankBrand } from "@/lib/banks";
+import { SessionProvider } from "@/lib/session";
 import { useOnboardingBanks } from "@/stores/onboarding-banks";
 
 import { ConnectingSteps } from "./connecting-steps";
@@ -18,7 +19,7 @@ function renderSteps() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <SessionProvider>
-        <ConnectingSteps bank={{ id: "itau", nome: "Itaú" }} />
+        <ConnectingSteps bank={bankBrand("itau")} />
       </SessionProvider>
     </QueryClientProvider>,
   );

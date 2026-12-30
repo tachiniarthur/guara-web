@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { ErrorBlock } from "@/components/states/state-block";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
-import { AuthIntro } from "@/features/acesso/components/auth-parts";
-import { CpfField, PhoneField } from "@/features/acesso/components/fields";
-import { useSession } from "@/features/acesso/session";
-import { useMe, useSetCpf, useSetPhone } from "@/features/perfil/api";
+import { AccessIntro } from "@/components/layout/onboarding-shell";
+import { CpfField, PhoneField } from "@/components/ui/masked-field";
+import { useSession } from "@/lib/session";
+import { useMe, useSaveCpf, useUpdateMe } from "@/lib/account-api";
 import { ApiError } from "@/lib/api";
 import { cpfProblem } from "@/lib/cpf";
-import { phoneProblem } from "@/lib/phone";
+import { phoneProblem, toE164 } from "@/lib/phone";
 
 import { LeaveOnboardingLink } from "./leave-onboarding";
 
@@ -25,15 +26,14 @@ export function CpfStep() {
   const router = useRouter();
   const { live } = useSession();
   const me = useMe({ enabled: live });
-  const setCpf = useSetCpf();
-  const setPhone = useSetPhone();
-  const [cpf, setCpfValue] = useState("");
-  const [phone, setPhoneValue] = useState("");
+  const saveCpf = useSaveCpf();
+  const updateMe = useUpdateMe();
+  const [cpf, setCpf] = useState("");
+  const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<{ cpf?: string | null; phone?: string | null }>({});
 
   const missingCpf = !me.data?.cpfMasked;
-  // `undefined` é a API antiga, que ainda não guarda o celular: aí não pede.
-  const missingPhone = me.data?.phone === null;
+  const missingPhone = !me.data?.phone;
   const skip = !live || (me.isSuccess && !missingCpf && !missingPhone);
   useEffect(() => {
     if (skip) router.replace("/onboarding/plano");
@@ -48,7 +48,17 @@ export function CpfStep() {
     );
   }
 
-  const pending = setCpf.isPending || setPhone.isPending;
+  // Sem saber o que falta, pedir os dois confundiria quem já informou um deles.
+  if (me.isError) {
+    return (
+      <>
+        <LeaveOnboardingLink />
+        <ErrorBlock />
+      </>
+    );
+  }
+
+  const isSaving = saveCpf.isPending || updateMe.isPending;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -59,14 +69,14 @@ export function CpfStep() {
     setErrors(found);
     if (found.cpf || found.phone) return;
     try {
-      if (missingPhone) await setPhone.mutateAsync(phone);
+      if (missingPhone) await updateMe.mutateAsync({ phone: toE164(phone) });
     } catch {
       return setErrors({
         phone: "Não deu para salvar o celular agora. Tente de novo em instantes.",
       });
     }
     try {
-      if (missingCpf) await setCpf.mutateAsync(cpf);
+      if (missingCpf) await saveCpf.mutateAsync(cpf);
     } catch (failure) {
       return setErrors({
         cpf:
@@ -81,7 +91,7 @@ export function CpfStep() {
   return (
     <>
       <LeaveOnboardingLink />
-      <AuthIntro
+      <AccessIntro
         title={
           missingCpf && missingPhone
             ? "Informe seu CPF e celular"
@@ -93,7 +103,7 @@ export function CpfStep() {
         {missingCpf
           ? "O CPF identifica você no Guará e vale para entrar na conta depois, junto com a senha."
           : "Usamos o celular para avisos importantes da sua conta."}
-      </AuthIntro>
+      </AccessIntro>
       <form className="m-0 flex flex-col gap-3.5" onSubmit={submit} noValidate>
         {missingCpf && (
           <CpfField
@@ -101,7 +111,7 @@ export function CpfStep() {
             label="CPF"
             value={cpf}
             onValueChange={(value) => {
-              setCpfValue(value);
+              setCpf(value);
               setErrors((all) => ({ ...all, cpf: null }));
             }}
             error={errors.cpf}
@@ -113,15 +123,15 @@ export function CpfStep() {
             label="Celular"
             value={phone}
             onValueChange={(value) => {
-              setPhoneValue(value);
+              setPhone(value);
               setErrors((all) => ({ ...all, phone: null }));
             }}
             error={errors.phone}
             hint="Com DDD. Usado para avisos importantes da sua conta."
           />
         )}
-        <Button type="submit" variant="primary" size="xl" block disabled={pending}>
-          <span>{pending ? "Salvando…" : "Continuar"}</span>
+        <Button type="submit" variant="primary" size="xl" block disabled={isSaving}>
+          <span>{isSaving ? "Salvando…" : "Continuar"}</span>
         </Button>
         {missingCpf && (
           <p className="m-0 flex items-start gap-2 text-13 leading-[1.55] text-caption">

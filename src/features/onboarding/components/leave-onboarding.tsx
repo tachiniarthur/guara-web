@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
-import { AuthBackButton } from "@/features/acesso/components/auth-parts";
-import { useSession } from "@/features/acesso/session";
+import { BackButton } from "@/components/ui/back-link";
+import { useSession } from "@/lib/session";
 
 /**
  * Volta para a escolha de como entrar. Antes do plano só existe a entrada (o CPF, quando pedido,
@@ -20,5 +20,5 @@ export function useLeaveOnboarding() {
 
 export function LeaveOnboardingLink({ className }: { className?: string }) {
   const leave = useLeaveOnboarding();
-  return <AuthBackButton onClick={() => void leave()} className={className} />;
+  return <BackButton onClick={() => void leave()} className={className} />;
 }

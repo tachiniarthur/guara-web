@@ -1,17 +1,17 @@
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { ButtonLink } from "@/components/ui/button";
-import { MobileActionBar, TextInput } from "@/components/ui/form";
+import { MobileActionBar } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { BankPicker, BankStepContinue } from "@/features/onboarding/components/bank-picker";
+import { BankPicker } from "@/features/onboarding/components/bank-picker";
+import { BankStepContinue } from "@/features/onboarding/components/bank-step-continue";
 import {
   OnboardingActions,
   OnboardingIntro,
   OnboardingShell,
   stepFrame,
   OnboardingSteps,
-} from "@/features/onboarding/components/onboarding-shell";
+} from "@/components/layout/onboarding-shell";
 import { AccessPanel } from "@/features/onboarding/components/access-panel";
-import { onboardingSteps } from "@/features/onboarding/data";
 
 export default function ConectarBancosPage() {
   return (
@@ -27,7 +27,7 @@ export default function ConectarBancosPage() {
         </MobileActionBar>
       }
     >
-      <OnboardingSteps current={2} steps={onboardingSteps} />
+      <OnboardingSteps current={2} />
       <OnboardingIntro title="Conecte seus bancos">
         Pelo Open Finance Brasil. Conecte pelo menos um banco em seu nome: ele confirma o seu CPF.
         Você autoriza no app do banco e revoga quando quiser.
@@ -39,20 +39,6 @@ export default function ConectarBancosPage() {
           conectado.
         </span>
       </p>
-      <div className="relative">
-        <label htmlFor="buscar-banco" className="sr-only">
-          Buscar banco
-        </label>
-        <span className="pointer-events-none absolute top-[0.9375rem] left-3.5 text-caption">
-          <Icon name="search" />
-        </span>
-        <TextInput
-          id="buscar-banco"
-          type="search"
-          placeholder="Buscar banco ou corretora"
-          className="pl-11"
-        />
-      </div>
       <BankPicker />
       <AccessPanel />
       <OnboardingActions>

@@ -5,13 +5,14 @@ import type { ReactNode } from "react";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { MobileActionBar } from "@/components/ui/form";
 import { Icon, type IconName } from "@/components/ui/icon";
+import type { BankBrand } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 
-import { banks, onboardingSteps } from "../data";
-import { OnboardingShell, OnboardingSteps, stepFrame } from "./onboarding-shell";
+import { banks } from "../data";
+import { OnboardingShell, OnboardingSteps, stepFrame } from "@/components/layout/onboarding-shell";
 
 /** Banco da rota (/onboarding/bancos/itau) ou 404. */
-export function bankFromSlug(slug: string) {
+export function bankFromSlug(slug: string): BankBrand {
   const bank = banks.find((b) => b.id === slug);
   if (!bank) notFound();
   return bank;
@@ -38,7 +39,7 @@ export function MalvoShell({
       mobileActions={<MobileActionBar>{mobileActions}</MobileActionBar>}
     >
       <div className="hidden md:block">
-        <OnboardingSteps current={2} steps={onboardingSteps} />
+        <OnboardingSteps current={2} />
       </div>
       {children}
     </OnboardingShell>
@@ -64,43 +65,14 @@ export function ResultIcon({ tone, icon }: { tone: "folha" | "urucum"; icon: Ico
   );
 }
 
-/** Aviso em bloco com ícone, nos tons dos fundos de status. */
-export function StatusNote({
-  tone,
-  icon,
-  children,
-}: {
-  tone: "arara" | "tucano" | "neutral";
-  icon: IconName;
-  children: ReactNode;
-}) {
-  const tones = {
-    arara: ["bg-arara-bg", "text-arara"],
-    tucano: ["bg-tucano-bg", "text-tucano"],
-    neutral: ["bg-shade", "text-mist"],
-  } as const;
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-2.5 rounded-[0.875rem] px-3.5 py-3 text-13 leading-normal text-sand",
-        tones[tone][0],
-      )}
-    >
-      <span className={cn("mt-px", tones[tone][1])}>
-        <Icon name={icon} size={16} />
-      </span>
-      <span>{children}</span>
-    </div>
-  );
-}
-
-export const supportLinkClass =
-  "inline-flex min-h-6 items-center gap-1 text-14 font-bold whitespace-nowrap text-sand underline hover:text-tucano";
-
+/** Leva ao chat, onde a pessoa pede ajuda. */
 export function SupportLink() {
   return (
     <div className="flex items-center justify-center gap-2.5">
-      <Link href="/conversas" className={supportLinkClass}>
+      <Link
+        href="/conversas"
+        className="inline-flex min-h-6 items-center gap-1 text-14 font-bold whitespace-nowrap text-sand underline hover:text-tucano"
+      >
         Falar com o suporte
         <Icon name="chevron-right" size={16} />
       </Link>

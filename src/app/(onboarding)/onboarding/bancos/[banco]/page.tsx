@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { ConsentEndDate } from "@/features/onboarding/components/consent-end-date";
 import { banks } from "@/features/onboarding/data";
 import {
   MalvoConsentDetails,
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 
 const period = [
   { label: "Vale por", value: "12 meses" },
-  { label: "Até", value: "23/09/2027" },
+  { label: "Até", value: <ConsentEndDate /> },
   { label: "Finalidade", value: "Organizar gastos e investimentos" },
   { label: "Via", value: "Open Finance Brasil" },
 ];
@@ -28,8 +29,8 @@ export default async function AutorizarBancoPage({
   const next = `/onboarding/bancos/${bank.id}/conectando`;
   const header = (
     <MalvoConsentHeader
-      banco={bank}
-      title={`Conectar ${bank.nome}`}
+      bank={bank}
+      title={`Conectar ${bank.name}`}
       subtitle="Pelo Open Finance Brasil"
       intro="Antes de abrir o app do banco, veja o que o Guará vai poder ler e por quanto tempo."
     />
@@ -37,7 +38,7 @@ export default async function AutorizarBancoPage({
   const continueButton = (className?: string) => (
     <ButtonLink href={next} variant="primary" size="xl" className={className}>
       <Icon name="external-link" size={18} />
-      <span>Continuar para o {bank.nome}</span>
+      <span>Continuar para o {bank.name}</span>
     </ButtonLink>
   );
   return (
@@ -54,10 +55,10 @@ export default async function AutorizarBancoPage({
     >
       {header}
       <div className="contents lg:hidden">
-        <MalvoConsentDetails banco={bank.nome} period={period} />
+        <MalvoConsentDetails bankName={bank.name} period={period} />
       </div>
       <div className="hidden lg:block">
-        <MalvoConsentDetails banco={bank.nome} period={period} cards />
+        <MalvoConsentDetails bankName={bank.name} period={period} cards />
       </div>
       <div className="hidden items-center gap-2.5 md:flex">
         <ButtonLink href="/onboarding/bancos" variant="secondary" size="xl">
