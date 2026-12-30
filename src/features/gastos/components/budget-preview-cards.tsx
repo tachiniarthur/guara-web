@@ -1,5 +1,5 @@
 import { ErrorBlock } from "@/components/states/state-block";
-import { StatTile } from "@/components/ui/form";
+import { FormStat } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 
 import type { BudgetPreviewData } from "../budget-form";
@@ -135,14 +135,14 @@ function HistoryCard({ variant, preview }: { variant: ChartVariant; preview: Bud
         className={isMobile ? "text-12" : "text-13"}
       />
       <dl className={cn("m-0 grid", isMobile ? "grid-cols-2 gap-2" : "grid-cols-3 gap-3")}>
-        <StatTile {...history.average} {...tile} className={tileClass} />
-        <StatTile
+        <FormStat {...history.average} {...tile} className={tileClass} />
+        <FormStat
           {...history.largest}
           {...tile}
           tone="urucum"
           className={cn(tileClass, isMobile && "order-last col-span-full")}
         />
-        <StatTile {...history.overLimit} {...tile} className={tileClass} />
+        <FormStat {...history.overLimit} {...tile} className={tileClass} />
       </dl>
       <span className="text-12 text-caption">{history.footnote}</span>
     </section>

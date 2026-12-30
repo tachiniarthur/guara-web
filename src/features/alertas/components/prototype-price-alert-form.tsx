@@ -12,7 +12,7 @@ import {
   FieldLabel,
   Legend,
   MobileActionBar,
-  StatTile,
+  FormStat,
   TextInput,
 } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
@@ -77,7 +77,7 @@ function MarketCard({ variant }: { variant: "desktop" | "tablet" | "mobile" }) {
       />
       <dl className={cn("m-0 grid gap-3", variant === "tablet" ? "grid-cols-4" : "grid-cols-2")}>
         {stats.map((stat) => (
-          <StatTile
+          <FormStat
             key={stat.label}
             label={stat.label}
             value={stat.value}

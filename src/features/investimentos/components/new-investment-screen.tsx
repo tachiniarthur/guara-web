@@ -6,7 +6,7 @@ import { MobileHeader } from "@/components/layout/mobile-header";
 import { Page } from "@/components/layout/page";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Legend, MobileActionBar, StatTile } from "@/components/ui/form";
+import { Legend, MobileActionBar, FormStat } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
 
@@ -102,10 +102,10 @@ function PositionPreview({ preview }: { preview: InvestmentPreview }) {
     <section className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-card p-5">
       <span className="text-13 font-bold text-mist">Prévia da posição</span>
       <dl className="m-0 grid grid-cols-2 gap-3">
-        <StatTile label="Custo" value={preview.cost} />
-        <StatTile label="Valor agora" value={preview.value} />
+        <FormStat label="Custo" value={preview.cost} />
+        <FormStat label="Valor agora" value={preview.value} />
         {preview.quoteInReais && (
-          <StatTile label="Cotação em reais" value={preview.quoteInReais} className="col-span-2" />
+          <FormStat label="Cotação em reais" value={preview.quoteInReais} className="col-span-2" />
         )}
       </dl>
     </section>

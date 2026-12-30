@@ -15,7 +15,7 @@ import {
   FieldLabel,
   Legend,
   MobileActionBar,
-  StatTile,
+  FormStat,
   TextInput,
 } from "@/components/ui/form";
 import { GuaraTip } from "@/components/ui/guara-tip";
@@ -240,14 +240,14 @@ function CurrentPriceCard({
         {symbol ?? "Ativo"} agora
       </h2>
       <dl className="m-0 grid grid-cols-2 gap-3">
-        <StatTile label="Preço agora" value={formatMoney(quote?.priceCents, currency)} />
-        <StatTile
+        <FormStat label="Preço agora" value={formatMoney(quote?.priceCents, currency)} />
+        <FormStat
           label="Falta para o alerta"
           value={distance?.signed ?? EMPTY_VALUE}
           tone="urucum"
         />
         {currency === "USD" && (
-          <StatTile label="Em reais agora" value={formatMoney(quote?.priceBrlCents, "BRL")} />
+          <FormStat label="Em reais agora" value={formatMoney(quote?.priceBrlCents, "BRL")} />
         )}
       </dl>
       <GuaraTip>

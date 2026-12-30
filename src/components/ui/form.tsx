@@ -195,7 +195,7 @@ export function MobileActionBar({
 }
 
 /** Pequeno card de métrica (rótulo + número em Fraunces). */
-export function StatTile({
+export function FormStat({
   label,
   value,
   tone = "sand",
