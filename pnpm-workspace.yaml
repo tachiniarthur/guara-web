@@ -8,3 +8,10 @@ minimumReleaseAgeExclude:
   - framer-motion@13.5.1
   - motion-dom@13.5.1
   - motion@13.5.1
+
+# O gerador do contrato (só desenvolvimento) fixa versões vulneráveis destas três. Remova quando
+# uma versão nova do @hey-api/openapi-ts já trouxer as corrigidas.
+overrides:
+  "@hey-api/json-schema-ref-parser>js-yaml": 4.3.3
+  "@hey-api/shared>cross-spawn": 7.1.2
+  "@hey-api/shared>semver": 7.8.6
