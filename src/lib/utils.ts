@@ -12,6 +12,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       text: [
         "9",
+        "10",
         "11",
         "12",
         "13",
