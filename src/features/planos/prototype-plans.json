@@ -1,0 +1,496 @@
+{
+  "annualDiscountLabel": "10% de desconto",
+  "plans": [
+    {
+      "id": "basic",
+      "name": "Básico",
+      "pitch": "Para começar a organizar seus gastos.",
+      "isCurrent": false,
+      "isFeatured": false,
+      "banksLabel": "1 banco",
+      "questionsLabel": "20 perguntas por mês ao Guará",
+      "highlights": [
+        "Conta do banco pelo Open Finance, só leitura",
+        "Lançamentos à mão ou pela IA, além do banco",
+        "Até 2 tetos de gasto e 2 alertas de preço",
+        "Até 2 metas",
+        "Histórico de 3 meses",
+        "Relatório do mês atual, sem exportação",
+        "1 simulação por mês",
+        "Suporte por e-mail"
+      ],
+      "features": [
+        {
+          "label": "1 banco conectado pelo Open Finance",
+          "isIncluded": true
+        },
+        {
+          "label": "Lançar gastos e investimentos à mão ou pela IA",
+          "isIncluded": true
+        },
+        {
+          "label": "20 perguntas por mês à IA",
+          "isIncluded": true
+        },
+        {
+          "label": "Até 2 tetos e 2 alertas de preço",
+          "isIncluded": true
+        },
+        {
+          "label": "Histórico de 3 meses",
+          "isIncluded": true
+        },
+        {
+          "label": "Relatório do mês atual",
+          "isIncluded": true
+        },
+        {
+          "label": "1 simulação por mês",
+          "isIncluded": true
+        },
+        {
+          "label": "Exportar relatórios",
+          "isIncluded": false
+        },
+        {
+          "label": "Até 2 metas",
+          "isIncluded": true
+        },
+        {
+          "label": "Simulações salvas",
+          "isIncluded": false
+        },
+        {
+          "label": "Análise detalhada de cada investimento",
+          "isIncluded": false
+        },
+        {
+          "label": "Suporte por WhatsApp",
+          "isIncluded": false
+        }
+      ],
+      "downgradeNotice": {
+        "short": "Só 1 banco fica conectado.",
+        "long": "Para mudar, você escolhe qual banco fica conectado. Os outros param de atualizar."
+      },
+      "prices": {
+        "monthly": {
+          "perMonth": {
+            "cents": 1790,
+            "formatted": "R$ 17,90"
+          },
+          "chargeLabel": "cobrado todo mês",
+          "savingsLabel": null,
+          "spokenLabel": "R$ 17,90 por mês"
+        },
+        "annual": {
+          "perMonth": {
+            "cents": 1611,
+            "formatted": "R$ 16,11"
+          },
+          "chargeLabel": "cobrado R$ 193,32 por ano",
+          "savingsLabel": "Economize R$ 21,48",
+          "spokenLabel": "R$ 16,11 por mês no anual, cobrado R$ 193,32 por ano"
+        }
+      }
+    },
+    {
+      "id": "plus",
+      "name": "Plus",
+      "pitch": "Para ter clareza do seu dinheiro e planejar metas.",
+      "isCurrent": true,
+      "isFeatured": true,
+      "banksLabel": "4 bancos",
+      "questionsLabel": "40 perguntas por mês ao Guará",
+      "highlights": [
+        "Tudo do Básico",
+        "Até 6 tetos de gasto e 6 alertas de preço",
+        "Histórico de 12 meses",
+        "Relatórios com exportação em PDF, Excel e CSV",
+        "Simulador sem limite, até 4 metas e simulações salvas",
+        "Análise detalhada de cada investimento: cotação, desempenho e proventos"
+      ],
+      "features": [
+        {
+          "label": "4 bancos conectados pelo Open Finance",
+          "isIncluded": true
+        },
+        {
+          "label": "Lançar gastos e investimentos à mão ou pela IA",
+          "isIncluded": true
+        },
+        {
+          "label": "40 perguntas por mês à IA",
+          "isIncluded": true
+        },
+        {
+          "label": "Até 6 tetos e 6 alertas de preço",
+          "isIncluded": true
+        },
+        {
+          "label": "Histórico de 12 meses",
+          "isIncluded": true
+        },
+        {
+          "label": "Relatórios completos",
+          "isIncluded": true
+        },
+        {
+          "label": "Simulador sem limite",
+          "isIncluded": true
+        },
+        {
+          "label": "Exportar em PDF, Excel e CSV",
+          "isIncluded": true
+        },
+        {
+          "label": "Até 4 metas",
+          "isIncluded": true
+        },
+        {
+          "label": "Simulações salvas",
+          "isIncluded": true
+        },
+        {
+          "label": "Análise detalhada de cada investimento",
+          "isIncluded": true
+        },
+        {
+          "label": "Suporte por WhatsApp",
+          "isIncluded": false
+        }
+      ],
+      "downgradeNotice": null,
+      "prices": {
+        "monthly": {
+          "perMonth": {
+            "cents": 4390,
+            "formatted": "R$ 43,90"
+          },
+          "chargeLabel": "cobrado todo mês",
+          "savingsLabel": null,
+          "spokenLabel": "R$ 43,90 por mês"
+        },
+        "annual": {
+          "perMonth": {
+            "cents": 3951,
+            "formatted": "R$ 39,51"
+          },
+          "chargeLabel": "cobrado R$ 474,12 por ano",
+          "savingsLabel": "Economize R$ 52,68",
+          "spokenLabel": "R$ 39,51 por mês no anual, cobrado R$ 474,12 por ano"
+        }
+      }
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "pitch": "Para acompanhar tudo, sem limites.",
+      "isCurrent": false,
+      "isFeatured": false,
+      "banksLabel": "6 bancos",
+      "questionsLabel": "70 perguntas por mês ao Guará",
+      "highlights": [
+        "Tudo do Plus",
+        "Tetos de gasto e alertas de preço sem limite",
+        "Até 8 metas",
+        "Histórico completo",
+        "Suporte por e-mail e WhatsApp"
+      ],
+      "features": [
+        {
+          "label": "6 bancos conectados pelo Open Finance",
+          "isIncluded": true
+        },
+        {
+          "label": "Lançar gastos e investimentos à mão ou pela IA",
+          "isIncluded": true
+        },
+        {
+          "label": "70 perguntas por mês à IA",
+          "isIncluded": true
+        },
+        {
+          "label": "Tetos e alertas sem limite",
+          "isIncluded": true
+        },
+        {
+          "label": "Histórico completo",
+          "isIncluded": true
+        },
+        {
+          "label": "Relatórios completos",
+          "isIncluded": true
+        },
+        {
+          "label": "Simulador sem limite",
+          "isIncluded": true
+        },
+        {
+          "label": "Exportar em PDF, Excel e CSV",
+          "isIncluded": true
+        },
+        {
+          "label": "Até 8 metas",
+          "isIncluded": true
+        },
+        {
+          "label": "Simulações salvas",
+          "isIncluded": true
+        },
+        {
+          "label": "Análise detalhada de cada investimento",
+          "isIncluded": true
+        },
+        {
+          "label": "Suporte por e-mail e WhatsApp",
+          "isIncluded": true
+        }
+      ],
+      "downgradeNotice": null,
+      "prices": {
+        "monthly": {
+          "perMonth": {
+            "cents": 7690,
+            "formatted": "R$ 76,90"
+          },
+          "chargeLabel": "cobrado todo mês",
+          "savingsLabel": null,
+          "spokenLabel": "R$ 76,90 por mês"
+        },
+        "annual": {
+          "perMonth": {
+            "cents": 6921,
+            "formatted": "R$ 69,21"
+          },
+          "chargeLabel": "cobrado R$ 830,52 por ano",
+          "savingsLabel": "Economize R$ 92,28",
+          "spokenLabel": "R$ 69,21 por mês no anual, cobrado R$ 830,52 por ano"
+        }
+      }
+    }
+  ],
+  "comparison": [
+    {
+      "feature": "Bancos pelo Open Finance",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "1"
+        },
+        {
+          "planId": "plus",
+          "label": "4"
+        },
+        {
+          "planId": "pro",
+          "label": "6"
+        }
+      ]
+    },
+    {
+      "feature": "Lançar à mão ou pela IA",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "Sim"
+        },
+        {
+          "planId": "plus",
+          "label": "Sim"
+        },
+        {
+          "planId": "pro",
+          "label": "Sim"
+        }
+      ]
+    },
+    {
+      "feature": "Perguntas ao Guará",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "20/mês"
+        },
+        {
+          "planId": "plus",
+          "label": "40/mês"
+        },
+        {
+          "planId": "pro",
+          "label": "70/mês"
+        }
+      ]
+    },
+    {
+      "feature": "Tetos de gasto",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "Até 2"
+        },
+        {
+          "planId": "plus",
+          "label": "Até 6"
+        },
+        {
+          "planId": "pro",
+          "label": "Sem limite"
+        }
+      ]
+    },
+    {
+      "feature": "Alertas de preço",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "Até 2"
+        },
+        {
+          "planId": "plus",
+          "label": "Até 6"
+        },
+        {
+          "planId": "pro",
+          "label": "Sem limite"
+        }
+      ]
+    },
+    {
+      "feature": "Histórico",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "3 meses"
+        },
+        {
+          "planId": "plus",
+          "label": "12 meses"
+        },
+        {
+          "planId": "pro",
+          "label": "Completo"
+        }
+      ]
+    },
+    {
+      "feature": "Relatórios",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "Só o mês atual"
+        },
+        {
+          "planId": "plus",
+          "label": "Completos"
+        },
+        {
+          "planId": "pro",
+          "label": "Completos"
+        }
+      ]
+    },
+    {
+      "feature": "Exportar relatórios",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "—"
+        },
+        {
+          "planId": "plus",
+          "label": "PDF, Excel e CSV"
+        },
+        {
+          "planId": "pro",
+          "label": "PDF, Excel e CSV"
+        }
+      ]
+    },
+    {
+      "feature": "Simulador",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "1 por mês"
+        },
+        {
+          "planId": "plus",
+          "label": "Sem limite"
+        },
+        {
+          "planId": "pro",
+          "label": "Sem limite"
+        }
+      ]
+    },
+    {
+      "feature": "Metas",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "Até 2"
+        },
+        {
+          "planId": "plus",
+          "label": "Até 4"
+        },
+        {
+          "planId": "pro",
+          "label": "Até 8"
+        }
+      ]
+    },
+    {
+      "feature": "Simulações salvas",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "—"
+        },
+        {
+          "planId": "plus",
+          "label": "Sim"
+        },
+        {
+          "planId": "pro",
+          "label": "Sim"
+        }
+      ]
+    },
+    {
+      "feature": "Análise de cada investimento",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "—"
+        },
+        {
+          "planId": "plus",
+          "label": "Sim"
+        },
+        {
+          "planId": "pro",
+          "label": "Sim"
+        }
+      ]
+    },
+    {
+      "feature": "Suporte",
+      "values": [
+        {
+          "planId": "basic",
+          "label": "E-mail"
+        },
+        {
+          "planId": "plus",
+          "label": "E-mail"
+        },
+        {
+          "planId": "pro",
+          "label": "E-mail e WhatsApp"
+        }
+      ]
+    }
+  ]
+}
