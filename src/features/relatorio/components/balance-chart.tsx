@@ -2,6 +2,7 @@ import { ChartInspector, InspectorLayer, type InspectPoint } from "@/components/
 import { ChartSvg, chartColors } from "@/components/charts/primitives";
 
 import { axisMoney, niceScale } from "../chart-scale";
+import { placeEventLabels, type EventLabel } from "../event-labels";
 import type { ReportBalance } from "../report-screen";
 import {
   CHART_LEFT,
@@ -17,10 +18,6 @@ type BalanceEvent = ReportBalance["events"][number];
 /** Fundo da área sob o saldo (arara bem escura). */
 const AREA_FILL = "#172838";
 const EVENT_COLOR = { income: chartColors.arara, expense: chartColors.urucum };
-/** Alturas alternadas dos rótulos dos eventos, para os vizinhos não se encostarem. */
-const EVENT_LABEL_ROWS = [26, 46];
-/** Perto das bordas o rótulo cresce para dentro, para não sair do gráfico. */
-const EDGE_DISTANCE = 70;
 
 const toReais = ({ balance }: BalancePoint) => (balance.cents ?? 0) / 100;
 
@@ -49,6 +46,11 @@ export function BalanceChart({
       x(lastIndex + index),
       y(value),
     ]),
+  );
+
+  const eventLabels = placeEventLabels(
+    events.map((event) => ({ x: x(event.pointIndex), text: event.label })),
+    { left: CHART_LEFT, right, fontSize: font },
   );
 
   return (
@@ -91,8 +93,7 @@ export function BalanceChart({
             event={event}
             x={x(event.pointIndex)}
             y={y(values[event.pointIndex] ?? 0)}
-            labelY={EVENT_LABEL_ROWS[index % EVENT_LABEL_ROWS.length]!}
-            right={right}
+            label={eventLabels[index] ?? null}
             font={font}
           />
         ))}
@@ -165,29 +166,30 @@ function EventMark({
   event,
   x,
   y,
-  labelY,
-  right,
+  label,
   font,
 }: {
   event: BalanceEvent;
   x: number;
   y: number;
-  labelY: number;
-  right: number;
+  /** `null` quando o nome cobriria outro. */
+  label: EventLabel | null;
   font: number;
 }) {
   const color = EVENT_COLOR[event.kind];
   return (
     <g className="build-after">
-      <line
-        x1={x.toFixed(1)}
-        x2={x.toFixed(1)}
-        y1={(labelY + 6).toFixed(1)}
-        y2={(y - 7).toFixed(1)}
-        stroke={color}
-        strokeWidth="1"
-        opacity=".7"
-      />
+      {label && (
+        <line
+          x1={x.toFixed(1)}
+          x2={x.toFixed(1)}
+          y1={(label.y + 6).toFixed(1)}
+          y2={(y - 7).toFixed(1)}
+          stroke={color}
+          strokeWidth="1"
+          opacity=".7"
+        />
+      )}
       <circle
         cx={x.toFixed(1)}
         cy={y.toFixed(1)}
@@ -196,21 +198,18 @@ function EventMark({
         stroke={color}
         strokeWidth="2.4"
       />
-      <text
-        x={x.toFixed(1)}
-        y={labelY.toFixed(1)}
-        textAnchor={getLabelAnchor(x, right)}
-        fontSize={font}
-        fontWeight="700"
-        fill={event.kind === "expense" ? chartColors.urucum : chartColors.sand}
-      >
-        {event.label}
-      </text>
+      {label && (
+        <text
+          x={x.toFixed(1)}
+          y={label.y.toFixed(1)}
+          textAnchor={label.anchor}
+          fontSize={font}
+          fontWeight="700"
+          fill={event.kind === "expense" ? chartColors.urucum : chartColors.sand}
+        >
+          {event.label}
+        </text>
+      )}
     </g>
   );
-}
-
-function getLabelAnchor(x: number, right: number): "start" | "middle" | "end" {
-  if (x < CHART_LEFT + EDGE_DISTANCE) return "start";
-  return x > right - EDGE_DISTANCE ? "end" : "middle";
 }

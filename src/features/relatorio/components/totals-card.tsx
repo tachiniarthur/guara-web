@@ -43,8 +43,8 @@ function getReplacement(state: ScreenState | null) {
   if (state !== "vazio") return null;
   return (
     <>
-      <NoDataBlock className="@tab:hidden @desk:flex" />
-      <NoDataBlock compact className="hidden @tab:flex @desk:hidden" />
+      <NoDataBlock className="@tab:hidden" />
+      <NoDataBlock compact className="hidden @tab:flex" />
     </>
   );
 }
