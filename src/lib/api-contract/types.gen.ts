@@ -745,6 +745,10 @@ export type HomeScreenDtoOutput = {
        */
       pointCount: number;
       /**
+       * Ponto do primeiro valor acumulado: dia 1 ou o primeiro mês com histórico
+       */
+      firstPoint: number;
+      /**
        * Último ponto com dado: hoje ou o mês atual
        */
       currentPoint: number;
@@ -769,6 +773,10 @@ export type HomeScreenDtoOutput = {
        * Pontos do período inteiro: dias do mês ou 12 meses
        */
       pointCount: number;
+      /**
+       * Ponto do primeiro valor acumulado: dia 1 ou o primeiro mês com histórico
+       */
+      firstPoint: number;
       /**
        * Último ponto com dado: hoje ou o mês atual
        */
@@ -4901,6 +4909,10 @@ export type RetirementSimulatorDtoOutput = {
     targetCents: number;
     targetDate: string;
     currentAmountCents: number;
+    /**
+     * Por que o alvo difere do valor visto na simulação
+     */
+    note: string | null;
   };
 };
 
@@ -5109,6 +5121,10 @@ export type GoalSimulatorDtoOutput = {
     targetCents: number;
     targetDate: string;
     currentAmountCents: number;
+    /**
+     * Por que o alvo difere do valor visto na simulação
+     */
+    note: string | null;
   };
 };
 

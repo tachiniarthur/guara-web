@@ -86,8 +86,8 @@ export function getCashFlowLayout(data: HomeCashFlow, variant: CashFlowVariant, 
     valueTicks: axis.ticks.map((tick) => ({ ...tick, y: scale.y(tick.cents) })),
     pointTicks: toPointTicks(data, scale),
     tickLabelY: TICK_LABEL_Y + extraHeight,
-    incomePath: stepPath(data.accumulatedIncomeCents, scale),
-    spentPath: stepPath(data.accumulatedSpentCents, scale),
+    incomePath: stepPath(data.accumulatedIncomeCents, data.firstPoint, scale),
+    spentPath: stepPath(data.accumulatedSpentCents, data.firstPoint, scale),
     incomeForecastPath: `M${current.x.toFixed(1)},${current.incomeY.toFixed(1)} H${plot.right}`,
     spentForecastPath: `M${current.x.toFixed(1)},${current.spentY.toFixed(1)} L${plot.right},${finalSpentY.toFixed(1)}`,
     leftoverArea: toLeftoverArea(data, scale),
@@ -132,8 +132,8 @@ function placePill(
 function toLeftoverArea(data: HomeCashFlow, { x, y }: Scale): string {
   const edgeOf = (values: number[]) =>
     values.flatMap((value, i) => [
-      [x(i + 1), y(value)],
-      [x(Math.min(i + 2, data.currentPoint)), y(value)],
+      [x(data.firstPoint + i), y(value)],
+      [x(Math.min(data.firstPoint + i + 1, data.currentPoint)), y(value)],
     ]);
   return [...edgeOf(data.accumulatedIncomeCents), ...edgeOf(data.accumulatedSpentCents).reverse()]
     .map((corner) => corner.map((coordinate) => coordinate.toFixed(1)).join(","))
@@ -144,9 +144,10 @@ function toLeftoverArea(data: HomeCashFlow, { x, y }: Scale): string {
 function toInspectPoints(data: HomeCashFlow, { x, y }: Scale): InspectPoint[] {
   return data.accumulatedIncomeCents.map((income, i) => {
     const spent = data.accumulatedSpentCents[i] ?? 0;
+    const point = data.firstPoint + i;
     return {
-      x: x(i + 1),
-      title: toPointTitle(data, i + 1),
+      x: x(point),
+      title: toPointTitle(data, point),
       rows: [
         { label: "Entradas", value: formatCurrency(income), color: INCOME_COLOR, y: y(income) },
         { label: "Saídas", value: formatCurrency(spent), color: SPENT_COLOR, y: y(spent) },
@@ -200,13 +201,13 @@ export function endLabels(
   return { spent: mid - need / 2, income: mid + need / 2 };
 }
 
-/** Linha em degraus: cada dia é um patamar até o próximo lançamento. */
-function stepPath(values: number[], { x, y }: Scale): string {
+/** Linha em degraus, de `firstPoint` em diante: cada dia é um patamar até o próximo lançamento. */
+function stepPath(values: number[], firstPoint: number, { x, y }: Scale): string {
   return values
     .map((value, i) =>
       i === 0
-        ? `M${x(1).toFixed(1)},${y(value).toFixed(1)}`
-        : `H${x(i + 1).toFixed(1)} V${y(value).toFixed(1)}`,
+        ? `M${x(firstPoint).toFixed(1)},${y(value).toFixed(1)}`
+        : `H${x(firstPoint + i).toFixed(1)} V${y(value).toFixed(1)}`,
     )
     .join(" ");
 }

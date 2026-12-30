@@ -30,7 +30,8 @@ import { GoalBasicFields, GoalProgressFields } from "./goal-fields";
 export function NewGoalScreen() {
   const router = useRouter();
   const createGoal = useCreateGoal();
-  const [fields, setFields] = useState(getInitialFields);
+  const [draft] = useState(() => useGoalDraft.getState().draft);
+  const [fields, setFields] = useState(draft ? toDraftFields(draft) : EMPTY_GOAL_FIELDS);
   const [invalidText, setInvalidText] = useState<string | null>(null);
   const updateFields = (changes: Partial<GoalFields>) => setFields({ ...fields, ...changes });
 
@@ -63,6 +64,7 @@ export function NewGoalScreen() {
         <div className="contents @desk:flex @desk:min-w-0 @desk:flex-col @desk:gap-4">
           <FormSection title="A meta" className="@desk:gap-3.5">
             <GoalBasicFields fields={fields} onChange={updateFields} idPrefix="meta" />
+            {draft?.note && <Note icon="info">{draft.note}</Note>}
           </FormSection>
           <FormSection title="Acompanhamento" className="@desk:gap-3.5">
             <GoalProgressFields fields={fields} onChange={updateFields} idPrefix="meta" />
@@ -83,12 +85,6 @@ export function NewGoalScreen() {
       />
     </Page>
   );
-}
-
-/** Vazio ou, vindo do Simulador, com os números da simulação. */
-function getInitialFields(): GoalFields {
-  const { draft } = useGoalDraft.getState();
-  return draft ? toDraftFields(draft) : EMPTY_GOAL_FIELDS;
 }
 
 /** Conta simples, sem rendimento (a meta criada traz a estimativa completa). */

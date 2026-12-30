@@ -500,6 +500,7 @@ export const zHomeScreenDtoOutput = z.object({
       .object({
         period: z.enum(["month", "year"]),
         pointCount: z.int(),
+        firstPoint: z.int(),
         currentPoint: z.int(),
         accumulatedIncomeCents: z.array(z.int()),
         accumulatedSpentCents: z.array(z.int()),
@@ -512,6 +513,7 @@ export const zHomeScreenDtoOutput = z.object({
       .object({
         period: z.enum(["month", "year"]),
         pointCount: z.int(),
+        firstPoint: z.int(),
         currentPoint: z.int(),
         accumulatedIncomeCents: z.array(z.int()),
         accumulatedSpentCents: z.array(z.int()),
@@ -3164,6 +3166,7 @@ export const zRetirementSimulatorDtoOutput = z.object({
     targetCents: z.int(),
     targetDate: z.iso.date(),
     currentAmountCents: z.int(),
+    note: z.string().nullable(),
   }),
 });
 
@@ -3361,6 +3364,7 @@ export const zGoalSimulatorDtoOutput = z.object({
     targetCents: z.int(),
     targetDate: z.iso.date(),
     currentAmountCents: z.int(),
+    note: z.string().nullable(),
   }),
 });
 

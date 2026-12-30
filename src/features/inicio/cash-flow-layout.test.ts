@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { axisTicks, endLabels, valueAxis } from "./cash-flow-layout";
+import { axisTicks, endLabels, getCashFlowLayout, valueAxis } from "./cash-flow-layout";
 
 describe("marcas do eixo de entradas e saídas", () => {
   it("mês: dias 1, 10 e 20, hoje e o último dia", () => {
@@ -38,5 +38,31 @@ describe("rótulos do gráfico não se sobrepõem", () => {
     // Saídas acima: a nota da previsão fica entre os dois.
     const swapped = endLabels(64, 60, true);
     expect(swapped.income - swapped.spent).toBeGreaterThanOrEqual(33);
+  });
+});
+
+describe("gráfico do ano com histórico que começa no meio", () => {
+  it("a linha começa no primeiro mês com dado, não em janeiro", () => {
+    const layout = getCashFlowLayout(
+      {
+        period: "year",
+        pointCount: 12,
+        firstPoint: 10,
+        currentPoint: 11,
+        accumulatedIncomeCents: [800_000, 1_520_000],
+        accumulatedSpentCents: [400_000, 700_000],
+        projectedSpentCents: null,
+        balanceLabel: "Sobrou R$ 8.200",
+        description: "",
+      },
+      "wide",
+      { width: 660, height: 170 },
+    );
+    // 52 de margem + 9 e 10 passos de (510 − 52) / 11.
+    expect(layout.points.map(({ x, title }) => [Math.round(x), title])).toEqual([
+      [427, "Até outubro"],
+      [468, "Novembro, até hoje"],
+    ]);
+    expect(layout.incomePath).toMatch(/^M426\.7,/);
   });
 });

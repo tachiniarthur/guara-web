@@ -6,6 +6,8 @@ export type GoalDraft = {
   targetCents: number;
   targetDate: string;
   currentAmountCents: number;
+  /** Explica o alvo quando ele difere do valor visto na simulação. */
+  note: string | null;
 };
 
 type GoalDraftState = { draft: GoalDraft | null; setDraft: (draft: GoalDraft | null) => void };
