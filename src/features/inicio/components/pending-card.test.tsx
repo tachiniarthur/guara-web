@@ -1,15 +1,16 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 
-import type { PendingItem } from "../types";
+import type { HomePendingItem } from "../home-screen";
 import { PendingCard } from "./pending-card";
 
-const items: PendingItem[] = Array.from({ length: 7 }, (_, i) => ({
+const items: HomePendingItem[] = Array.from({ length: 7 }, (_, i) => ({
   id: `p${i + 1}`,
-  titulo: `Pendência ${i + 1}`,
-  detalhe: "detalhe",
-  origem: "Lobo Guará · Gastos",
-  acao: "Ver",
-  href: "/gastos",
+  title: `Pendência ${i + 1}`,
+  detail: "detalhe",
+  kind: "budget",
+  isUrgent: false,
+  source: "Lobo Guará · Gastos",
+  reasons: [],
 }));
 
 const titles = () =>

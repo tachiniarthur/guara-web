@@ -19,11 +19,11 @@ describe("rótulos dos gráficos não se sobrepõem", () => {
   });
 
   it("entradas e saídas: valores parecidos afastam os rótulos (com espaço para a previsão)", () => {
-    expect(endLabels(50, 120, true)).toEqual({ entradas: 50, saidas: 120 });
+    expect(endLabels(50, 120, true)).toEqual({ income: 50, spent: 120 });
     const close = endLabels(60, 64, true);
-    expect(close.saidas - close.entradas).toBeGreaterThanOrEqual(17);
+    expect(close.spent - close.income).toBeGreaterThanOrEqual(17);
     // Saídas acima: a nota da previsão fica entre os dois.
     const swapped = endLabels(64, 60, true);
-    expect(swapped.entradas - swapped.saidas).toBeGreaterThanOrEqual(33);
+    expect(swapped.income - swapped.spent).toBeGreaterThanOrEqual(33);
   });
 });

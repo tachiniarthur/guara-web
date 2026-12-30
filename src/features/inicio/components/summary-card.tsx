@@ -10,17 +10,18 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CardBody, WhenNoData } from "@/components/states/screen-state-context";
 import { NoDataBlock, StateBlock } from "@/components/states/state-block";
 import { ButtonLink } from "@/components/ui/button";
+import { NO_AMOUNT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import type { CashFlowData } from "../types";
+import type { HomeCashFlow, HomeSummary } from "../home-screen";
 import { CashFlowChart, CashFlowLegend } from "./cash-flow-chart";
 
-function RowMarker({ id }: { id: SummaryData["linhas"][number]["id"] }) {
-  if (id === "entradas")
+function RowMarker({ id }: { id: HomeSummary["rows"][number]["id"] }) {
+  if (id === "income")
     return (
       <Icon name="arrow-down-left" size={22} strokeWidth={2.2} className="ml-[3px] text-arara" />
     );
-  if (id === "saidas")
+  if (id === "spent")
     return (
       <Icon name="arrow-up-right" size={22} strokeWidth={2.2} className="ml-[3px] text-[#E0935A]" />
     );
@@ -42,49 +43,36 @@ const noBank = (
   </StateBlock>
 );
 
+/** Enquanto a API responde: a mesma forma do card, sem números. */
+const LOADING_SUMMARY: HomeSummary = {
+  balance: NO_AMOUNT,
+  balanceLabel: "Saldo",
+  rows: [
+    { id: "income", label: "Entradas", amount: NO_AMOUNT, changeLabel: "" },
+    { id: "spent", label: "Saídas", amount: NO_AMOUNT, changeLabel: "" },
+    { id: "left", label: "Sobrou no mês", amount: NO_AMOUNT, changeLabel: "" },
+  ],
+};
+
 /**
  * Saldo consolidado, entradas/saídas/sobra e o gráfico do mês ou do ano (Mês/Ano), com curvas de
  * nível ao fundo.
  * Sem dados (erro, vazio), fica só o título do gráfico e o aviso.
  */
-export type SummaryData = {
-  saldo: string;
-  saldoRotulo: string;
-  linhas: readonly {
-    id: "entradas" | "saidas" | "sobrou";
-    rotulo: string;
-    valor: string;
-    variacao: string;
-  }[];
-};
-
-/** Enquanto a API responde: a mesma forma do card, sem números. */
-const LOADING_SUMMARY: SummaryData = {
-  saldo: "—",
-  saldoRotulo: "Saldo",
-  linhas: [
-    { id: "entradas", rotulo: "Entradas", valor: "—", variacao: "" },
-    { id: "saidas", rotulo: "Saídas", valor: "—", variacao: "" },
-    { id: "sobrou", rotulo: "Sobrou no mês", valor: "—", variacao: "" },
-  ],
-};
 
 export function SummaryCard({
   className,
   summary = LOADING_SUMMARY,
-  cashFlow = null,
-  cashFlowYear = null,
+  cashFlow,
 }: {
   className?: string;
   /** Sem `summary` (carregando), o card fica com a forma e sem números. */
-  summary?: SummaryData;
-  /** `null` (ou ainda sem resposta): sem lançamentos no período, o aviso no lugar do gráfico. */
-  cashFlow?: CashFlowData | null;
-  /** Acumulado do ano, mês a mês (aba "Ano"). */
-  cashFlowYear?: CashFlowData | null;
+  summary?: HomeSummary;
+  /** Mês dia a dia e ano mês a mês; `null` sem lançamentos no período (aviso no lugar do gráfico). */
+  cashFlow?: Record<HomeCashFlow["period"], HomeCashFlow | null>;
 }) {
-  const [periodo, setPeriodo] = useState<"mes" | "ano">("mes");
-  const chart = periodo === "ano" ? cashFlowYear : cashFlow;
+  const [period, setPeriod] = useState<HomeCashFlow["period"]>("month");
+  const chart = cashFlow?.[period] ?? null;
   return (
     // O card é o container: lado a lado só quando ELE é largo (o bloco pode estar em metade da
     // largura num desktop); estreito, o gráfico vai para baixo do saldo.
@@ -112,26 +100,26 @@ export function SummaryCard({
             </div>
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-1">
-                <span className="text-14 text-mist">{summary.saldoRotulo}</span>
+                <span className="text-14 text-mist">{summary.balanceLabel}</span>
                 <span className="font-display text-38 leading-none font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums">
-                  {summary.saldo}
+                  {summary.balance.formatted}
                 </span>
               </div>
               <PrivacyToggle />
             </div>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {summary.linhas.map((linha) => (
+              {summary.rows.map((row) => (
                 <li
-                  key={linha.id}
+                  key={row.id}
                   className="grid min-h-10 grid-cols-[1.75rem_1fr_auto] items-center gap-2.5"
                 >
-                  <RowMarker id={linha.id} />
+                  <RowMarker id={row.id} />
                   <span className="flex flex-col leading-[1.25]">
-                    <span className="text-15 font-semibold">{linha.rotulo}</span>
+                    <span className="text-15 font-semibold">{row.label}</span>
                   </span>
                   <span className="flex flex-col items-end leading-[1.25]">
-                    <strong className="text-17 tabular-nums">{linha.valor}</strong>
-                    <span className="text-12 font-bold text-folha">{linha.variacao}</span>
+                    <strong className="text-17 tabular-nums">{row.amount.formatted}</strong>
+                    <span className="text-12 font-bold text-folha">{row.changeLabel}</span>
                   </span>
                 </li>
               ))}
@@ -144,11 +132,11 @@ export function SummaryCard({
                 <SegmentedControl
                   label="Período do gráfico"
                   size="sm"
-                  value={periodo}
-                  onValueChange={setPeriodo}
+                  value={period}
+                  onValueChange={setPeriod}
                   options={[
-                    { value: "mes", label: "Mês" },
-                    { value: "ano", label: "Ano" },
+                    { value: "month", label: "Mês" },
+                    { value: "year", label: "Ano" },
                   ]}
                 />
               }
@@ -160,11 +148,11 @@ export function SummaryCard({
                 className="grow"
                 narrow={
                   <div className="flex grow flex-col gap-3">
-                    <CashFlowChart key={periodo} variant="compact" data={chart} />
+                    <CashFlowChart key={period} variant="compact" data={chart} />
                     <CashFlowLegend data={chart} />
                   </div>
                 }
-                wide={<CashFlowChart key={periodo} variant="wide" data={chart} />}
+                wide={<CashFlowChart key={period} variant="wide" data={chart} />}
               />
             )}
           </div>

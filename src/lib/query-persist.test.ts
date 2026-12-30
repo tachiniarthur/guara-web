@@ -48,6 +48,23 @@ describe("cópia do cache no navegador", () => {
     expect(other.getQueryData(["api", "/v1/goals"])).toBeUndefined();
   });
 
+  it("resposta por tela de outro dia não volta: os textos dela são do dia em que foi montada", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-05T23:50:00-03:00") });
+    login("u1");
+    const client = new QueryClient();
+    const stop = persistQueries(client);
+    client.setQueryData(["api", "/v1/screens/home"], { greeting: "Boa noite." });
+    client.setQueryData(["api", "/v1/me"], { displayName: "Marina" });
+    vi.advanceTimersByTime(1_100);
+    stop();
+
+    vi.setSystemTime(new Date("2026-11-06T08:00:00-03:00"));
+    const nextDay = new QueryClient();
+    expect(restorePersistedQueries(nextDay)).toBe(true);
+    expect(nextDay.getQueryData(["api", "/v1/screens/home"])).toBeUndefined();
+    expect(nextDay.getQueryData(["api", "/v1/me"])).toEqual({ displayName: "Marina" });
+  });
+
   it("não grava o cache de uma conta em nome de outra que entrou depois", () => {
     vi.useFakeTimers();
     login("u1");

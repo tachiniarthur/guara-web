@@ -14,14 +14,14 @@ import { IconButtonLink } from "@/components/ui/icon-button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TextLink } from "@/components/ui/text-link";
-import { CategoryBudgetList } from "@/features/gastos/components/category-budget-list";
-import { TransactionList } from "@/features/gastos/components/transaction-list";
+import { CategoryBudgetList } from "@/features/inicio/components/category-budget-list";
 import { NewUserHome } from "@/features/inicio/components/new-user-home";
-import { OverviewCards } from "@/features/inicio/components/overview-cards";
+import { HomeOverviewCard } from "@/features/inicio/components/overview-cards";
 import { PendingCard } from "@/features/inicio/components/pending-card";
+import { RecentTransactions } from "@/features/inicio/components/recent-transactions";
 import { SummaryCard } from "@/features/inicio/components/summary-card";
 import { useSession } from "@/features/acesso/session";
-import { useHomeView } from "@/features/inicio/live";
+import { useHomeScreen } from "@/features/inicio/home-screen";
 import { useUser, withFirstName } from "@/features/usuario/live";
 import { formatDate } from "@/lib/format";
 import { capitalize, greeting, monthLabels } from "@/lib/live-format";
@@ -37,22 +37,20 @@ import { useScreenLayout } from "@/features/layout/use-screen-layout";
  */
 export function InicioScreen() {
   const { live } = useSession();
-  const home = useHomeView({ enabled: live });
+  const home = useHomeScreen({ enabled: live });
   const layout = useScreenLayout("home", HOME_BLOCKS);
   const user = useUser();
-  if (home.data?.semBanco) return <NewUserHome />;
+  if (home.data && !home.data.hasAccounts) return <NewUserHome />;
   // Carregando até a API responder; erro se alguma rota falhar (ou se a API não está configurada).
   const state = home.error || !live ? "erro" : home.data ? null : "carregando";
   const loading = state === "carregando";
-  const view = home.data;
-  const notificacoes = view ? view.notificacoes : user.notificacoesNovas;
+  const screen = home.data;
+  const unreadNotifications = screen?.unreadNotifications ?? user.notificacoesNovas;
   // Enquanto a API responde: o mês e a data de hoje, sem contar pendências.
   const now = new Date();
-  const pendencias = view ? view.pendencias : null;
-  const mes = view?.mes ?? monthLabels(now);
-  const hoje = view
-    ? view.data
-    : capitalize(formatDate(now, "EEEE, d 'de' MMMM").replace("-feira", ""));
+  const month = screen?.month ?? monthLabels(now);
+  const today =
+    screen?.dateLabel ?? capitalize(formatDate(now, "EEEE, d 'de' MMMM").replace("-feira", ""));
   /** Seção sem nenhum bloco à vista some fora da edição (na edição, mostra onde ficaria). */
   const sectionShown = (group: string) =>
     layout.editing ||
@@ -65,18 +63,19 @@ export function InicioScreen() {
         return (
           <SummaryCard
             className="@desk:min-h-[18.75rem]"
-            summary={view?.summary}
-            cashFlow={view?.cashFlow}
-            cashFlowYear={view?.cashFlowYear}
+            summary={screen?.summary}
+            cashFlow={screen?.cashFlow}
           />
         );
       case "pendencias":
-        return <PendingCard className="@desk:min-h-[18.75rem]" pendingItems={view?.pending} />;
+        return (
+          <PendingCard className="@desk:min-h-[18.75rem]" pendingItems={screen?.pendingItems} />
+        );
       case "investimentos":
       case "cobrancas":
       case "metas":
       case "alertas":
-        return <OverviewCards data={view?.overview} only={id} />;
+        return <HomeOverviewCard id={id} overview={screen?.overview} />;
       case "categorias":
         return (
           <Card className="gap-3.5">
@@ -89,7 +88,7 @@ export function InicioScreen() {
               }
             />
             <CardBody className="grow">
-              <CategoryBudgetList items={view?.categoryBudgets ?? []} />
+              <CategoryBudgetList items={screen?.categoryBudgets ?? []} />
             </CardBody>
           </Card>
         );
@@ -105,7 +104,7 @@ export function InicioScreen() {
               }
             />
             <CardBody className="grow">
-              <TransactionList items={view?.recent ?? []} />
+              <RecentTransactions items={screen?.recentTransactions ?? []} />
             </CardBody>
           </Card>
         );
@@ -126,7 +125,7 @@ export function InicioScreen() {
                 <IconButtonLink
                   href="/notificacoes"
                   icon="bell"
-                  label={`Notificações, ${notificacoes} novas`}
+                  label={`Notificações, ${unreadNotifications} novas`}
                   variant="ghost"
                 />
               </>
@@ -140,33 +139,17 @@ export function InicioScreen() {
         <header className="flex flex-wrap items-end justify-between gap-4 @desk:flex-nowrap @desk:gap-6">
           <PageTitle
             title={
-              view
-                ? view.titulo
-                : // Enquanto a API responde, já com o nome de quem entrou.
-                  `${withFirstName(greeting(now), user.nome)}.`
+              // Enquanto a API responde, já com o nome de quem entrou.
+              screen?.greeting ?? `${withFirstName(greeting(now), user.nome)}.`
             }
-            subtitle={
-              pendencias === null ? (
-                <>{hoje}</>
-              ) : pendencias === 0 ? (
-                <>{hoje} · nada precisa da sua atenção.</>
-              ) : (
-                <>
-                  {hoje} ·{" "}
-                  <strong className="text-sand">
-                    {pendencias === 1 ? "1 item" : `${pendencias} itens`}
-                  </strong>{" "}
-                  {pendencias === 1 ? "precisa" : "precisam"} da sua atenção.
-                </>
-              )
-            }
+            subtitle={<TodaySubtitle today={today} pendingCount={screen?.pendingItems.length} />}
           />
 
           <div className="flex w-full items-center justify-between gap-2.5 @tab:w-auto @tab:justify-start @tab:gap-3">
             <span className="flex h-12 items-center gap-2 rounded-full border border-line-strong bg-card px-3.5 text-15 font-semibold whitespace-nowrap @tab:px-4.5">
               <Icon name="calendar" size={18} className="hidden @tab:block" />
-              <span className="@tab:hidden">{mes.short}</span>
-              <span className="hidden @tab:inline">{mes.long}</span>
+              <span className="@tab:hidden">{month.short}</span>
+              <span className="hidden @tab:inline">{month.long}</span>
             </span>
             <ShowValuesButton variant="pill" className="hidden @tab:flex" />
             <EditLayoutButton layout={layout} className="hidden h-12 @desk:inline-flex" />
@@ -174,7 +157,7 @@ export function InicioScreen() {
             <IconButtonLink
               href="/notificacoes"
               icon="bell"
-              label={`Notificações, ${notificacoes} novas`}
+              label={`Notificações, ${unreadNotifications} novas`}
               size="lg"
               className="hidden @tab:inline-flex"
             />
@@ -187,10 +170,12 @@ export function InicioScreen() {
           <section aria-labelledby="sec-resumo" className="flex min-h-0 flex-col gap-3.5">
             <SectionHeader
               id="sec-resumo"
-              title={`Resumo de ${mes.name}`}
+              title={`Resumo de ${month.name}`}
               subtitle="Como está o seu mês"
               aside={
-                view?.atualizado && <span className="text-13 text-caption">{view.atualizado}</span>
+                screen?.updatedLabel && (
+                  <span className="text-13 text-caption">{screen.updatedLabel}</span>
+                )
               }
             />
             <Skeleton active={loading}>
@@ -228,7 +213,7 @@ export function InicioScreen() {
           <section aria-labelledby="sec-detalhes" className="flex min-h-0 flex-col gap-3.5">
             <SectionHeader
               id="sec-detalhes"
-              title={`Detalhes de ${mes.name}`}
+              title={`Detalhes de ${month.name}`}
               subtitle="Para onde foi o dinheiro"
               aside={<TextLink href="/relatorio">Relatório completo</TextLink>}
             />
@@ -245,5 +230,20 @@ export function InicioScreen() {
         )}
       </Page>
     </ScreenStateProvider>
+  );
+}
+
+/** A data de hoje e quantas pendências há; enquanto a API responde (sem contagem), só a data. */
+function TodaySubtitle({ today, pendingCount }: { today: string; pendingCount?: number }) {
+  if (pendingCount === undefined) return today;
+  if (pendingCount === 0) return `${today} · nada precisa da sua atenção.`;
+  return (
+    <>
+      {today} ·{" "}
+      <strong className="text-sand">
+        {pendingCount === 1 ? "1 item" : `${pendingCount} itens`}
+      </strong>{" "}
+      {pendingCount === 1 ? "precisa" : "precisam"} da sua atenção.
+    </>
   );
 }

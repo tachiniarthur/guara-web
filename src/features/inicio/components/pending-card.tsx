@@ -13,12 +13,19 @@ import { Icon } from "@/components/ui/icon";
 import { panelLinkClass } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 
-import type { PendingItem } from "../types";
+import type { HomePendingItem } from "../home-screen";
+
+/** Botão de cada tipo de pendência. */
+const PENDING_ACTIONS: Record<HomePendingItem["kind"], { label: string; href: string }> = {
+  anomaly: { label: "Revisar", href: "/alertas" },
+  budget: { label: "Ver", href: "/gastos" },
+  subscription: { label: "Ver", href: "/assinaturas" },
+};
 
 /** Quantas pendências o card mostra antes do "Ver mais" (as mais importantes vêm primeiro). */
 export const PENDING_VISIBLE = 5;
 
-function PendingList({ items }: { items: PendingItem[] }) {
+function PendingList({ items }: { items: HomePendingItem[] }) {
   return (
     <ul className="m-0 flex list-none flex-col gap-2 p-0">
       {items.map((item) => (
@@ -26,27 +33,27 @@ function PendingList({ items }: { items: PendingItem[] }) {
           key={item.id}
           className={cn(
             "flex items-center gap-3 rounded-tile px-2.5 py-2",
-            item.urgente ? "bg-urucum-bg" : "bg-shade",
+            item.isUrgent ? "bg-urucum-bg" : "bg-shade",
           )}
         >
           <GuaraAvatar size={44} />
           <span className="flex min-w-0 grow flex-col leading-[1.3]">
-            <strong className="text-15 @tab:truncate">{item.titulo}</strong>
-            <span className="text-13 text-mist @tab:truncate">{item.detalhe}</span>
+            <strong className="text-15 @tab:truncate">{item.title}</strong>
+            <span className="text-13 text-mist @tab:truncate">{item.detail}</span>
             <span
-              className={cn("text-12 font-bold", item.urgente ? "text-urucum" : "text-caption")}
+              className={cn("text-12 font-bold", item.isUrgent ? "text-urucum" : "text-caption")}
             >
-              {item.origem}
+              {item.source}
             </span>
           </span>
           <Link
-            href={item.href}
+            href={PENDING_ACTIONS[item.kind].href}
             className={cn(
-              buttonVariants({ variant: item.urgente ? "primary" : "outline", size: "md" }),
+              buttonVariants({ variant: item.isUrgent ? "primary" : "outline", size: "md" }),
               "px-3.5 @tab:px-5",
             )}
           >
-            <span>{item.acao}</span>
+            <span>{PENDING_ACTIONS[item.kind].label}</span>
           </Link>
         </li>
       ))}
@@ -63,7 +70,7 @@ export function PendingCard({
   pendingItems = [],
 }: {
   className?: string;
-  pendingItems?: PendingItem[];
+  pendingItems?: HomePendingItem[];
 }) {
   const [expanded, setExpanded] = useState(false);
   const rest = pendingItems.slice(PENDING_VISIBLE);

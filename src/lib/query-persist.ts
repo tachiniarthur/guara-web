@@ -1,4 +1,6 @@
-import { dehydrate, hydrate, type QueryClient } from "@tanstack/react-query";
+import { dehydrate, hydrate, type DehydratedState, type QueryClient } from "@tanstack/react-query";
+
+import { formatDate } from "@/lib/format";
 
 /**
  * Cópia do cache das consultas no navegador: ao abrir o site de novo, as telas aparecem na hora
@@ -15,7 +17,7 @@ const MAX_AGE = 3 * 24 * 60 * 60_000;
 const SAVE_DELAY = 1_000;
 const PERSISTED_SCOPES = new Set(["api", "plano", "perfil", "usuario"]);
 
-type Saved = { userId: string; savedAt: number; state: ReturnType<typeof dehydrate> };
+type Saved = { userId: string; savedAt: number; state: DehydratedState };
 
 /**
  * De quem são os dados no cache em memória. A cópia só é gravada em nome dessa pessoa: se outra
@@ -45,6 +47,16 @@ export function storedUserId(): string | null {
   return null;
 }
 
+/**
+ * As respostas por tela trazem textos do dia em que foram montadas ("Bom dia", "Hoje", "Ontem"):
+ * de um dia para o outro, melhor carregar do que mostrar errado.
+ */
+function isStillAccurate({ queryKey, state }: DehydratedState["queries"][number]): boolean {
+  if (!String(queryKey[1]).startsWith("/v1/screens/")) return true;
+  const dayOf = (instant: number) => formatDate(instant, "yyyy-MM-dd");
+  return dayOf(state.dataUpdatedAt) === dayOf(Date.now());
+}
+
 /** Devolve ao cache o que foi salvo para esta conta. `true` se havia algo. */
 export function restorePersistedQueries(client: QueryClient): boolean {
   try {
@@ -54,12 +66,13 @@ export function restorePersistedQueries(client: QueryClient): boolean {
       if (saved) removeStoredCopy();
       return false;
     }
-    hydrate(client, saved.state);
+    const queries = saved.state.queries.filter(isStillAccurate);
+    hydrate(client, { ...saved.state, queries });
     owner = saved.userId;
     // A cópia aparece na hora, mas pode estar velha (salvou e fechou antes de gravar): toda tela
     // que usar uma consulta restaurada busca de novo por trás.
     void client.invalidateQueries({ refetchType: "none" });
-    return saved.state.queries.length > 0;
+    return queries.length > 0;
   } catch {
     return false;
   }

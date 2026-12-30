@@ -7,7 +7,7 @@ import { useSession } from "@/features/acesso/session";
 import { ALERTAS_PATHS } from "@/features/alertas/live";
 import { ASSINATURAS_PATHS } from "@/features/assinaturas/live";
 import { gastosPaths } from "@/features/gastos/live";
-import { homePaths } from "@/features/inicio/live";
+import { HOME_SCREEN_PATH } from "@/features/inicio/home-screen";
 import { INVESTIMENTOS_PATHS } from "@/features/investimentos/live";
 import { METAS_PATHS } from "@/features/metas/live";
 import { reportPaths } from "@/features/relatorio/live";
@@ -22,7 +22,7 @@ const MAX_WAIT = 10_000;
 /** Endereços de todas as abas do menu, na ordem do menu e sem repetir. */
 export function menuPaths(now: Date): ApiPath[] {
   const all: ApiPath[] = [
-    ...Object.values(homePaths(now)),
+    HOME_SCREEN_PATH,
     ...Object.values(gastosPaths(now)),
     ...Object.values(ASSINATURAS_PATHS),
     ...Object.values(INVESTIMENTOS_PATHS),

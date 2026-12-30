@@ -70,11 +70,21 @@ export function invalidateApi(client: QueryClient, ...prefixes: ApiPath[]) {
   return client.invalidateQueries({
     predicate: (query) => {
       const [scope, path] = query.queryKey;
-      if (scope !== "api" || typeof path !== "string") return false;
-      return prefixes.length === 0 || prefixes.some((prefix) => path.startsWith(prefix));
+      return scope === "api" && typeof path === "string" && isAffected(path, prefixes);
     },
   });
 }
+
+/**
+ * As respostas por tela juntam dados de vários módulos: qualquer mudança pode aparecer nelas, então
+ * ficam velhas sempre.
+ */
+const SCREENS_PREFIX: ApiPath = "/v1/screens/";
+
+const isAffected = (path: string, prefixes: ApiPath[]) =>
+  prefixes.length === 0 ||
+  path.startsWith(SCREENS_PREFIX) ||
+  prefixes.some((prefix) => path.startsWith(prefix));
 
 /**
  * Como `invalidateApi`, mas sem buscar agora: as telas abertas não pedem de novo (ex.: a página
@@ -85,8 +95,7 @@ export function markApiStale(client: QueryClient, ...prefixes: ApiPath[]) {
     refetchType: "none",
     predicate: (query) => {
       const [scope, path] = query.queryKey;
-      if (scope !== "api" || typeof path !== "string") return false;
-      return prefixes.length === 0 || prefixes.some((prefix) => path.startsWith(prefix));
+      return scope === "api" && typeof path === "string" && isAffected(path, prefixes);
     },
   });
 }
