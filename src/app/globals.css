@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 /* O app é somente tema escuro: a classe .dark fica fixa no <html>. */
 @custom-variant dark (&:is(.dark *));
 /* Janela alta (o menu lateral cresce sem cortar o card do usuário em notebooks baixos). */
