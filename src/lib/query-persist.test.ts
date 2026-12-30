@@ -30,22 +30,51 @@ describe("cópia do cache no navegador", () => {
     login("u1");
     const client = new QueryClient();
     const stop = persistQueries(client);
-    client.setQueryData(["api", "/v1/goals"], { data: [] });
+    client.setQueryData(["api", "/v1/screens/goals"], { data: [] });
     client.setQueryData(["outra", "coisa"], 1);
     vi.advanceTimersByTime(1_100);
     stop();
 
     const same = new QueryClient();
     expect(restorePersistedQueries(same)).toBe(true);
-    expect(same.getQueryData(["api", "/v1/goals"])).toEqual({ data: [] });
+    expect(same.getQueryData(["api", "/v1/screens/goals"])).toEqual({ data: [] });
     expect(same.getQueryData(["outra", "coisa"])).toBeUndefined();
     // Aparece na hora, mas busca de novo quando a tela usar.
-    expect(same.getQueryState(["api", "/v1/goals"])?.isInvalidated).toBe(true);
+    expect(same.getQueryState(["api", "/v1/screens/goals"])?.isInvalidated).toBe(true);
 
     login("u2");
     const other = new QueryClient();
     expect(restorePersistedQueries(other)).toBe(false);
-    expect(other.getQueryData(["api", "/v1/goals"])).toBeUndefined();
+    expect(other.getQueryData(["api", "/v1/screens/goals"])).toBeUndefined();
+  });
+
+  it("perfil, lançamentos e detalhes nunca vão para o navegador", () => {
+    vi.useFakeTimers();
+    login("u1");
+    const client = new QueryClient();
+    const stop = persistQueries(client);
+    client.setQueryData(["api", "/v1/screens/home"], { greeting: "Bom dia." });
+    client.setQueryData(["api", "/v1/me"], { phone: "+5511900000000" });
+    client.setQueryData(["api", "/v1/screens/profile"], { phone: "+5511900000000" });
+    client.setQueryData(["api", "/v1/screens/transactions/days"], { days: ["Farmácia"] });
+    vi.advanceTimersByTime(1_100);
+    stop();
+    const saved = localStorage.getItem("guara:consultas:v1");
+    expect(saved).toContain("Bom dia.");
+    expect(saved).not.toMatch(/\+5511|Farmácia/);
+  });
+
+  it("a cópia vale por um dia", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-05T08:00:00-03:00") });
+    login("u1");
+    const client = new QueryClient();
+    const stop = persistQueries(client);
+    client.setQueryData(["api", "/v1/me/plan"], { plan: "pro" });
+    vi.advanceTimersByTime(1_100);
+    stop();
+    vi.setSystemTime(new Date("2026-11-06T09:00:00-03:00"));
+    expect(restorePersistedQueries(new QueryClient())).toBe(false);
+    expect(localStorage.getItem("guara:consultas:v1")).toBeNull();
   });
 
   it("resposta por tela de outro dia não volta: os textos dela são do dia em que foi montada", () => {
@@ -54,7 +83,7 @@ describe("cópia do cache no navegador", () => {
     const client = new QueryClient();
     const stop = persistQueries(client);
     client.setQueryData(["api", "/v1/screens/home"], { greeting: "Boa noite." });
-    client.setQueryData(["api", "/v1/me"], { displayName: "Marina" });
+    client.setQueryData(["api", "/v1/me/plan"], { plan: "pro" });
     vi.advanceTimersByTime(1_100);
     stop();
 
@@ -62,7 +91,7 @@ describe("cópia do cache no navegador", () => {
     const nextDay = new QueryClient();
     expect(restorePersistedQueries(nextDay)).toBe(true);
     expect(nextDay.getQueryData(["api", "/v1/screens/home"])).toBeUndefined();
-    expect(nextDay.getQueryData(["api", "/v1/me"])).toEqual({ displayName: "Marina" });
+    expect(nextDay.getQueryData(["api", "/v1/me/plan"])).toEqual({ plan: "pro" });
   });
 
   it("não grava o cache de uma conta em nome de outra que entrou depois", () => {
@@ -70,27 +99,27 @@ describe("cópia do cache no navegador", () => {
     login("u1");
     const client = new QueryClient();
     const stop = persistQueries(client);
-    client.setQueryData(["api", "/v1/me"], { displayName: "Marina" });
+    client.setQueryData(["api", "/v1/me/plan"], { plan: "pro" });
     vi.advanceTimersByTime(1_100);
     expect(cacheOwner()).toBe("u1");
 
     // Outra aba troca a sessão do navegador sem sair; o cache em memória ainda é da u1.
     login("u2");
-    client.setQueryData(["api", "/v1/goals"], { data: ["da u1"] });
+    client.setQueryData(["api", "/v1/screens/goals"], { data: ["da u1"] });
     vi.advanceTimersByTime(1_100);
     // A memória da u1 foi apagada e nada dela ficou gravado.
-    expect(client.getQueryData(["api", "/v1/goals"])).toBeUndefined();
+    expect(client.getQueryData(["api", "/v1/screens/goals"])).toBeUndefined();
     expect(localStorage.getItem("guara:consultas:v1")).toBeNull();
     expect(cacheOwner()).toBe("u2");
 
     // Mais mudanças depois disso (agora da u2) continuam sem nada da u1.
-    client.setQueryData(["api", "/v1/me"], { displayName: "Outra" });
+    client.setQueryData(["api", "/v1/me/plan"], { plan: "basic" });
     vi.advanceTimersByTime(1_100);
     stop();
     const restored = new QueryClient();
     expect(restorePersistedQueries(restored)).toBe(true);
-    expect(restored.getQueryData(["api", "/v1/me"])).toEqual({ displayName: "Outra" });
-    expect(restored.getQueryData(["api", "/v1/goals"])).toBeUndefined();
+    expect(restored.getQueryData(["api", "/v1/me/plan"])).toEqual({ plan: "basic" });
+    expect(restored.getQueryData(["api", "/v1/screens/goals"])).toBeUndefined();
   });
 
   it("some ao sair da conta", () => {
@@ -98,7 +127,7 @@ describe("cópia do cache no navegador", () => {
     login("u1");
     const client = new QueryClient();
     const stop = persistQueries(client);
-    client.setQueryData(["api", "/v1/me"], { displayName: "Marina" });
+    client.setQueryData(["api", "/v1/me/plan"], { plan: "pro" });
     vi.advanceTimersByTime(1_100);
     stop();
     clearPersistedQueries();

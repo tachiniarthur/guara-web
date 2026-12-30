@@ -1,5 +1,6 @@
 import { dehydrate, hydrate, type DehydratedState, type QueryClient } from "@tanstack/react-query";
 
+import type { ApiPath } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 
 /**
@@ -8,13 +9,27 @@ import { formatDate } from "@/lib/format";
  * resposta e dorme quando fica parada).
  *
  * - Só desta conta: a cópia guarda o id do usuário e é ignorada se outra pessoa entrar.
- * - Some ao sair da conta (`clearPersistedQueries`) e vale por no máximo 3 dias.
- * - Só respostas da API que deram certo.
+ * - Some ao sair da conta ou quando a sessão acaba (`clearPersistedQueries`) e vale por um dia.
+ * - Só a abertura das abas (`PERSISTED_PATHS`): o resto (perfil com telefone e CPF, lista de
+ *   lançamentos, detalhes, conversas) fica só na memória, porque o navegador guarda isso em claro.
  */
 
 const STORAGE_KEY = "guara:consultas:v1";
-const MAX_AGE = 3 * 24 * 60 * 60_000;
+const MAX_AGE = 24 * 60 * 60_000;
 const SAVE_DELAY = 1_000;
+
+/** Os endereços que podem ir para a cópia. Entra aqui só o que a primeira tela de uma aba usa. */
+const PERSISTED_PATHS: ReadonlySet<unknown> = new Set<ApiPath>([
+  "/v1/me/plan",
+  "/v1/screens/shell",
+  "/v1/screens/home",
+  "/v1/screens/spending",
+  "/v1/screens/investments",
+  "/v1/screens/goals",
+  "/v1/screens/subscriptions",
+  "/v1/screens/alerts",
+  "/v1/screens/report?period=month",
+]);
 
 type Saved = { userId: string; savedAt: number; state: DehydratedState };
 
@@ -97,6 +112,7 @@ export function persistQueries(client: QueryClient): () => void {
         shouldDehydrateQuery: (query) =>
           query.state.status === "success" &&
           query.queryKey[0] === "api" &&
+          PERSISTED_PATHS.has(query.queryKey[1]) &&
           query.state.data !== undefined,
       });
       const saved: Saved = { userId, savedAt: Date.now(), state };

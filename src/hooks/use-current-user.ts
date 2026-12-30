@@ -34,14 +34,19 @@ const SHELL_STALE_TIME = 60_000;
 
 /** Nome, bancos e notificações vêm da API; o e-mail, da sessão. No protótipo, os de exemplo. */
 export function useCurrentUser(): CurrentUser {
-  const { live } = useSession();
+  const { live, status } = useSession();
+  // Termos e Privacidade também abrem sem login.
+  const hasAccount = live && (status === "signedIn" || status === "onboarding");
   const { data: shell } = useQuery(
-    apiQuery("/v1/screens/shell", zShellDtoOutput, { enabled: live, staleTime: SHELL_STALE_TIME }),
+    apiQuery("/v1/screens/shell", zShellDtoOutput, {
+      enabled: hasAccount,
+      staleTime: SHELL_STALE_TIME,
+    }),
   );
   const { data: email } = useQuery({
     queryKey: ["session", "email"],
     queryFn: async () => (await getSupabase().auth.getSession()).data.session?.user.email ?? null,
-    enabled: live,
+    enabled: hasAccount,
     staleTime: Infinity,
   });
   if (!live) return PROTOTYPE_USER;

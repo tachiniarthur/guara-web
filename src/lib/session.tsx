@@ -106,6 +106,8 @@ export function SessionProvider({
     const read = latestRead.current;
     const next = await resolveStatus((plan) => queryClient.setQueryData(MY_PLAN_KEY, plan));
     if (read !== latestRead.current || (isOpen && next === "unavailable")) return;
+    // Sessão vencida: o que ficou no navegador é de uma conta que não está mais aberta.
+    if (next === "signedOut") forgetAccount();
     setStatus(next);
   };
 
