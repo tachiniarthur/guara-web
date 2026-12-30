@@ -56,7 +56,7 @@ export function authErrorCode(error: unknown): AuthErrorCode {
 
 const MESSAGES: Record<AuthErrorCode, string> = {
   invalid_credentials: "E-mail, CPF ou senha incorretos. Confira e tente de novo.",
-  invalid_code: "Código incorreto. Confira os números e tente de novo.",
+  invalid_code: "Código incorreto ou vencido. Confira os números ou peça outro.",
   account_not_found: "Não achamos uma conta com esse e-mail.",
   already_registered: "Esse e-mail já tem uma conta no Guará.",
   weak_password: "Essa senha é fraca. Escolha outra.",

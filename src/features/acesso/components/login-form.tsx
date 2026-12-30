@@ -50,6 +50,7 @@ export function LoginForm() {
   const { live, refresh } = useSession();
   const hint = useSignInHint();
   const startFlow = useAuthFlow((state) => state.start);
+  const setPasswordPending = useAuthFlow((state) => state.setPasswordPending);
   const savedEmail = useAuthFlow((state) => state.email);
   const prototypeFailure = usePrototypeState(PROTOTYPE_STATES);
   const prototypeEmail =
@@ -79,6 +80,8 @@ export function LoginForm() {
       return router.push("/");
     }
     setIsSigningIn(true);
+    // Um "Esqueci minha senha" abandonado nesta aba não pode segurar a entrada com a senha.
+    setPasswordPending(false);
     try {
       await signInWithPassword(identifier, password);
       await refresh();

@@ -15,7 +15,7 @@ import { fetchMyPlan, MY_PLAN_KEY, type MyPlan } from "./account-api";
 import { ApiError, wakeApi } from "./api";
 import { isLive } from "./env";
 import { cacheOwner, clearPersistedQueries, setCacheOwner, storedUserId } from "./query-persist";
-import { getSupabase } from "./supabase";
+import { endAllSessions, endLocalSession, getSupabase } from "./supabase";
 
 /**
  * `onboarding`: tem conta, mas ainda não tem plano (todo plano é pago). `unavailable`: tem
@@ -32,7 +32,7 @@ type SessionValue = {
    * para "Preparando sua conta…" enquanto lê (o "Tentar de novo").
    */
   refresh: (options?: { showLoading?: boolean }) => Promise<void>;
-  /** `everywhere` encerra também as sessões dos outros aparelhos. */
+  /** `everywhere` encerra também as sessões dos outros aparelhos (se não der, lança e não sai). */
   signOut: (options?: { everywhere?: boolean }) => Promise<void>;
 };
 
@@ -64,29 +64,37 @@ async function fetchPlanPatiently(): Promise<MyPlan> {
  * Área da sessão salva: sem sessão, entrada; sem plano, onboarding; com plano, o app. Se a API
  * não responder, nunca abre o app no escuro (uma conta nova cairia direto nele, sem plano).
  */
-async function resolveStatus(
-  onPlan: (plan: MyPlan) => void,
-): Promise<Exclude<SessionStatus, "loading">> {
-  const { data } = await getSupabase().auth.getSession();
-  if (!data.session) return "signedOut";
+async function resolveStatus(): Promise<{
+  status: Exclude<SessionStatus, "loading">;
+  plan?: MyPlan;
+}> {
+  const { data, error } = await getSupabase().auth.getSession();
+  if (!data.session) {
+    // Token vencido e o Supabase fora do ar: a sessão continua guardada, só não deu para renovar.
+    const isStillStored = error !== null && storedUserId() !== null;
+    return { status: isStillStored ? "unavailable" : "signedOut" };
+  }
   try {
     const plan = await fetchPlanPatiently();
-    onPlan(plan);
-    return plan.plan ? "signedIn" : "onboarding";
-  } catch (error) {
-    if (!isUnauthorized(error)) return "unavailable";
-    await getSupabase().auth.signOut();
-    return "signedOut";
+    return { status: plan.plan ? "signedIn" : "onboarding", plan };
+  } catch (failure) {
+    if (!isUnauthorized(failure)) return { status: "unavailable" };
+    // Só a deste navegador: os outros aparelhos da pessoa continuam com a sessão deles.
+    await endLocalSession();
+    return { status: "signedOut" };
   }
 }
 
 export function SessionProvider({
   children,
   onForgetAccount,
+  onSignedOut,
 }: {
   children: ReactNode;
   /** Zera o que as telas guardam da conta fora do cache das consultas. */
   onForgetAccount?: () => void;
+  /** A pessoa saiu (diferente de abrir o site sem sessão, que pode ser um cadastro no meio). */
+  onSignedOut?: () => void;
 }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<SessionStatus>(isLive ? "loading" : "signedIn");
@@ -104,8 +112,9 @@ export function SessionProvider({
   const readStatus = async ({ isOpen = false }: { isOpen?: boolean } = {}) => {
     latestRead.current += 1;
     const read = latestRead.current;
-    const next = await resolveStatus((plan) => queryClient.setQueryData(MY_PLAN_KEY, plan));
+    const { status: next, plan } = await resolveStatus();
     if (read !== latestRead.current || (isOpen && next === "unavailable")) return;
+    if (plan) queryClient.setQueryData(MY_PLAN_KEY, plan);
     // Sessão vencida: o que ficou no navegador é de uma conta que não está mais aberta.
     if (next === "signedOut") forgetAccount();
     setStatus(next);
@@ -114,6 +123,7 @@ export function SessionProvider({
   const closeSession = () => {
     latestRead.current += 1;
     forgetAccount();
+    onSignedOut?.();
     setStatus("signedOut");
   };
 
@@ -138,6 +148,8 @@ export function SessionProvider({
     // Sem dono conhecido, qualquer dado na memória é tratado como de outra conta.
     const hasData = queryClient.getQueryCache().getAll().length > 0;
     if (previous !== userId && (previous !== null || hasData)) forgetAccount();
+    // A tela aberta ainda mostra a conta anterior: some até o plano da nova chegar.
+    if (previous !== null && previous !== userId) setStatus("loading");
     setCacheOwner(userId);
     void readStatus();
   });
@@ -168,7 +180,7 @@ export function SessionProvider({
       await readStatus();
     },
     signOut: async ({ everywhere = false } = {}) => {
-      if (isLive) await getSupabase().auth.signOut({ scope: everywhere ? "global" : "local" });
+      if (isLive) await (everywhere ? endAllSessions() : endLocalSession());
       closeSession();
     },
   };

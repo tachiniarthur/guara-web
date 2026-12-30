@@ -64,7 +64,7 @@ export function CodeForm({ purpose }: { purpose: CodePurpose }) {
       {code.status === "invalid" && (
         <p role="alert" className="m-0 flex gap-2 text-14 leading-normal text-urucum">
           <Icon name="alert-triangle" size={18} />
-          <span>Código incorreto. Confira os números e tente de novo.</span>
+          <span>Código incorreto ou vencido. Confira os números ou peça outro.</span>
         </p>
       )}
       {code.status === "expired" ? (

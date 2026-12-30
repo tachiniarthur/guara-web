@@ -9,6 +9,8 @@ import { isLive } from "@/lib/env";
 import { persistQueries, restorePersistedQueries } from "@/lib/query-persist";
 import { SessionProvider } from "@/lib/session";
 
+import { useAuthFlow } from "@/stores/auth-flow";
+
 import { resetAccountStores } from "./reset-account-stores";
 
 let browserQueryClient: QueryClient | undefined;
@@ -35,7 +37,12 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       {/* Antes do app: termina as contagens antes do `ValuesMask` guardar os valores. */}
       <CountUpNumbers />
-      <SessionProvider onForgetAccount={resetAccountStores}>{children}</SessionProvider>
+      <SessionProvider
+        onForgetAccount={resetAccountStores}
+        onSignedOut={() => useAuthFlow.getState().clear()}
+      >
+        {children}
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

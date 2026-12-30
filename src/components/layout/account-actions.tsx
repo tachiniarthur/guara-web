@@ -39,12 +39,16 @@ function SignOutConfirm({ onClose, everywhere = false }: SignOutProps) {
   const router = useRouter();
   const { signOut } = useSession();
   const [leaving, setLeaving] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
   async function leave() {
     setLeaving(true);
+    setHasFailed(false);
     try {
       await signOut({ everywhere });
       router.replace("/boas-vindas");
+    } catch {
+      setHasFailed(true);
     } finally {
       setLeaving(false);
     }
@@ -77,6 +81,12 @@ function SignOutConfirm({ onClose, everywhere = false }: SignOutProps) {
           ? "Todos os aparelhos saem da conta, inclusive este. Seus dados continuam guardados; é só entrar de novo."
           : "Você volta para a tela de entrada. Seus dados continuam guardados; é só entrar de novo quando quiser."}
       </p>
+      {hasFailed && (
+        <p role="alert" className="m-0 text-14 leading-normal text-urucum">
+          Não conseguimos sair dos outros aparelhos. Eles continuam com acesso à conta. Tente de
+          novo em instantes.
+        </p>
+      )}
     </ConfirmDialog>
   );
 }
