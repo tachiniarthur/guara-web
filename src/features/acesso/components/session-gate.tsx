@@ -4,45 +4,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-
+import { useSession } from "@/lib/session";
 import { useAuthFlow } from "@/stores/auth-flow";
 
-import { useSession, type SessionStatus } from "../session";
-
-type Area = "app" | "entrada" | "onboarding";
-
-/** Para onde mandar quem está na área errada; `null` se pode ficar. */
-export function redirectFor(
-  area: Area,
-  status: SessionStatus,
-  {
-    passwordPending = false,
-    signUpPending = false,
-  }: { passwordPending?: boolean; signUpPending?: boolean } = {},
-): string | null {
-  if (status === "loading" || status === "unavailable") return null;
-  if (area === "app") {
-    if (status === "signedOut") return "/boas-vindas";
-    if (status === "onboarding") return "/onboarding/cpf";
-    return null;
-  }
-  if (area === "entrada") {
-    // Depois do código do "Esqueci minha senha" a conta está aberta, mas a senha nova vem antes.
-    // Depois do código do cadastro, espera o nome, o CPF e o celular chegarem à conta: sem isso o
-    // onboarding abria antes e pedia o CPF de novo.
-    if (passwordPending || signUpPending) return null;
-    if (status === "signedIn") return "/";
-    if (status === "onboarding") return "/onboarding/cpf";
-    return null;
-  }
-  return status === "signedOut" ? "/boas-vindas" : null;
-}
+import { redirectFor, type SessionArea } from "../session-redirect";
 
 /**
  * Porteiro de cada área (app, entrada e onboarding), com login de verdade. No protótipo (sem API
  * e Supabase) não faz nada: todas as telas abrem com os dados de exemplo.
  */
-export function SessionGate({ area, children }: { area: Area; children: ReactNode }) {
+export function SessionGate({ area, children }: { area: SessionArea; children: ReactNode }) {
   const { status, live, refresh } = useSession();
   const router = useRouter();
   const passwordPending = useAuthFlow((state) => state.passwordPending);

@@ -4,9 +4,9 @@ import { MobileHeader } from "@/components/layout/mobile-header";
 import { ButtonLink } from "@/components/ui/button";
 import { MobileActionBar } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { OnboardingShell } from "@/features/onboarding/components/onboarding-shell";
+import { OnboardingShell } from "@/components/layout/onboarding-shell";
 
-import type { LegalDoc } from "../data";
+import type { LegalDoc } from "../legal-docs";
 
 const otherLink =
   "inline-flex min-h-6 items-center gap-1 text-14 font-bold whitespace-nowrap text-sand underline hover:text-tucano";

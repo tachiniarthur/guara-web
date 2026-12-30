@@ -1,4 +1,4 @@
-import { redirectFor } from "./session-gate";
+import { redirectFor } from "./session-redirect";
 
 describe("porteiro da sessão", () => {
   it("app: sem login vai para a entrada; sem plano, para o início do onboarding (CPF)", () => {
@@ -9,20 +9,20 @@ describe("porteiro da sessão", () => {
   });
 
   it("entrada: quem já entrou vai para o app ou para o plano", () => {
-    expect(redirectFor("entrada", "signedIn")).toBe("/");
-    expect(redirectFor("entrada", "onboarding")).toBe("/onboarding/cpf");
-    expect(redirectFor("entrada", "signedOut")).toBeNull();
+    expect(redirectFor("entry", "signedIn")).toBe("/");
+    expect(redirectFor("entry", "onboarding")).toBe("/onboarding/cpf");
+    expect(redirectFor("entry", "signedOut")).toBeNull();
   });
 
   it('entrada: depois do código do "Esqueci minha senha", fica para criar a senha nova', () => {
-    expect(redirectFor("entrada", "signedIn", { passwordPending: true })).toBeNull();
-    expect(redirectFor("entrada", "onboarding", { passwordPending: true })).toBeNull();
-    expect(redirectFor("entrada", "signedIn", { passwordPending: false })).toBe("/");
+    expect(redirectFor("entry", "signedIn", { passwordPending: true })).toBeNull();
+    expect(redirectFor("entry", "onboarding", { passwordPending: true })).toBeNull();
+    expect(redirectFor("entry", "signedIn", { passwordPending: false })).toBe("/");
   });
 
   it("entrada: depois do código do cadastro, espera o nome, o CPF e o celular chegarem à conta", () => {
-    expect(redirectFor("entrada", "onboarding", { signUpPending: true })).toBeNull();
-    expect(redirectFor("entrada", "onboarding", { signUpPending: false })).toBe("/onboarding/cpf");
+    expect(redirectFor("entry", "onboarding", { signUpPending: true })).toBeNull();
+    expect(redirectFor("entry", "onboarding", { signUpPending: false })).toBe("/onboarding/cpf");
   });
 
   it("onboarding: só para quem tem conta (com ou sem plano)", () => {

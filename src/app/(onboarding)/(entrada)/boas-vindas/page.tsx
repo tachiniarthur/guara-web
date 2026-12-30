@@ -1,12 +1,8 @@
 import Link from "next/link";
 
 import { Icon } from "@/components/ui/icon";
-import { WelcomeOptions } from "@/features/acesso/components/signup-form";
-import {
-  MataBanner,
-  OnboardingIntro,
-  OnboardingShell,
-} from "@/features/onboarding/components/onboarding-shell";
+import { WelcomeOptions } from "@/features/acesso/components/welcome-options";
+import { MataBanner, OnboardingIntro, OnboardingShell } from "@/components/layout/onboarding-shell";
 
 export default function BoasVindasPage() {
   return (

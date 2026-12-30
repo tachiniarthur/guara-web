@@ -1,18 +1,21 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import type * as OriginalAuth from "../auth";
-import type * as OriginalSession from "../session";
+import type * as OriginalSession from "@/lib/session";
 import { useAuthFlow } from "@/stores/auth-flow";
 
-import { SessionProvider } from "../session";
-import { SignUpForm, WelcomeOptions } from "./signup-form";
+import type * as OriginalAuth from "../auth";
+import { AuthFlowError } from "../auth-errors";
+import { SignUpForm } from "./signup-form";
+import { WelcomeOptions } from "./welcome-options";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 let live = false;
-vi.mock("../session", async (importOriginal) => ({
+vi.mock("@/lib/session", async (importOriginal) => ({
   ...(await importOriginal<typeof OriginalSession>()),
   useSession: () => ({ live, status: "signedOut", refresh: vi.fn(), signOut: vi.fn() }),
 }));
@@ -65,13 +68,7 @@ const submit = () => fireEvent.click(screen.getByRole("button", { name: "Criar c
 
 describe("Criar conta", () => {
   it("boas-vindas: Criar conta e Entrar em destaque, e Google e Apple, sem pedir dados ali", () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <SessionProvider>
-          <WelcomeOptions />
-        </SessionProvider>
-      </QueryClientProvider>,
-    );
+    render(<WelcomeOptions />);
     expect(screen.getByRole("link", { name: "Criar conta" })).toHaveAttribute(
       "href",
       "/boas-vindas/criar",
@@ -154,7 +151,11 @@ describe("Criar conta", () => {
       fillDetails();
       submit();
       await waitFor(() => expect(push).toHaveBeenCalledWith("/boas-vindas/codigo"));
-      expect(signUpWithPassword).toHaveBeenCalledWith("arthur@exemplo.com", "Senha@2026", "Arthur");
+      expect(signUpWithPassword).toHaveBeenCalledWith({
+        email: "arthur@exemplo.com",
+        password: "Senha@2026",
+        name: "Arthur",
+      });
       expect(useAuthFlow.getState()).toMatchObject({
         email: "arthur@exemplo.com",
         name: "Arthur",
@@ -178,10 +179,23 @@ describe("Criar conta", () => {
       expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
       expect(useAuthFlow.getState().signInHint).toEqual({
         identifier: "arthur@exemplo.com",
-        social: false,
+        isSocial: false,
         notice: "Esse e-mail já tem uma conta no Guará. Entre com a senha.",
       });
       expect(sessionStorage.getItem("guara-auth-flow")).not.toContain("52998224725");
+    });
+
+    it("leva para o Entrar quando a conferência falhou e o Supabase diz que o e-mail já tem conta", async () => {
+      checkEmail.mockResolvedValue(null);
+      signUpWithPassword.mockRejectedValue(new AuthFlowError("already_registered"));
+      render(<SignUpForm />);
+      identify();
+      await screen.findByLabelText("Nome");
+      fillDetails();
+      submit();
+      await waitFor(() => expect(push).toHaveBeenCalledWith("/entrar/email"));
+      expect(push).not.toHaveBeenCalledWith("/boas-vindas/codigo");
+      expect(useAuthFlow.getState().signInHint?.identifier).toBe("arthur@exemplo.com");
     });
 
     it("leva para o Entrar com o CPF preenchido quando só o CPF tem conta", async () => {
@@ -224,7 +238,7 @@ describe("Criar conta", () => {
       identify();
       // Conta só do Google: abre na escolha do "Entrar", onde está o botão dele.
       await waitFor(() => expect(push).toHaveBeenCalledWith("/entrar"));
-      expect(useAuthFlow.getState().signInHint?.social).toBe(true);
+      expect(useAuthFlow.getState().signInHint?.isSocial).toBe(true);
       expect(useAuthFlow.getState().signInHint?.notice).toMatch(
         /criada com o Google. Continue com o Google ou clique em "Esqueci minha senha"/,
       );

@@ -1,7 +1,7 @@
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { DetailHeader, Page } from "@/components/layout/page";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { PasswordForm } from "@/features/perfil/components/password-form";
+import { ChangePasswordForm } from "@/features/acesso/components/change-password-form";
 
 export default function SenhaDeAcessoPage() {
   return (
@@ -18,7 +18,7 @@ export default function SenhaDeAcessoPage() {
       />
       <DetailHeader title="Senha de acesso" />
       <section className="flex w-full max-w-[40rem] flex-col gap-5 @tab:rounded-card @tab:border @tab:border-line @tab:bg-card @tab:p-6">
-        <PasswordForm />
+        <ChangePasswordForm />
       </section>
     </Page>
   );

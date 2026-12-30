@@ -1,16 +1,20 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import type * as OriginalAuth from "../auth";
 import { useAuthFlow } from "@/stores/auth-flow";
 
-import { PasswordAuthError } from "../auth";
-import { LoginForm, SignInOptions } from "./login-form";
+import type * as OriginalAuth from "../auth";
+import { AuthFlowError } from "../auth-errors";
+import { LoginForm } from "./login-form";
+import { SignInOptions } from "./sign-in-options";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const refresh = vi.fn();
-vi.mock("../session", () => ({
+vi.mock("@/lib/session", () => ({
   useSession: () => ({ live: true, status: "signedOut", refresh, signOut: vi.fn() }),
 }));
 
@@ -64,7 +68,7 @@ describe("Entrar", () => {
   });
 
   it("diz a mesma coisa para qualquer credencial errada", async () => {
-    signInWithPassword.mockRejectedValue(new PasswordAuthError("credenciais"));
+    signInWithPassword.mockRejectedValue(new AuthFlowError("invalid_credentials"));
     render(<LoginForm />);
     fill("arthur@exemplo.com", "errada123");
     expect(
@@ -87,7 +91,7 @@ describe("Entrar", () => {
     useAuthFlow.getState().setSignInHint({
       identifier: "529.982.247-25",
       notice: "Esse CPF já tem uma conta no Guará.",
-      social: false,
+      isSocial: false,
     });
     render(<LoginForm />);
     expect(screen.getByLabelText("E-mail ou CPF")).toHaveValue("529.982.247-25");
@@ -131,7 +135,7 @@ describe("Entrar · escolha", () => {
     useAuthFlow.getState().setSignInHint({
       identifier: "ana@exemplo.com",
       notice: "Esse e-mail já tem uma conta no Guará, criada com o Google.",
-      social: true,
+      isSocial: true,
     });
     render(<SignInOptions />);
     expect(

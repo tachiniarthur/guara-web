@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { WarningBlock } from "@/components/ui/warning-block";
+import { useSession } from "@/lib/session";
 
-import { signInWithProvider } from "../auth";
-import { useSession } from "../session";
-import { WarningBlock } from "./auth-parts";
+import { SOCIAL_PROVIDER_NAMES, signInWithProvider, type SocialProvider } from "../auth";
 
 /** Logo oficial do Google (o "G" em quatro cores). */
 function GoogleLogo() {
@@ -52,7 +52,7 @@ const PROVIDERS = [
  */
 export function SocialButtons({ prototypeHref = "/" }: { prototypeHref?: string }) {
   const { live } = useSession();
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<SocialProvider | null>(null);
 
   if (!live) {
     return PROVIDERS.map((provider) => (
@@ -66,7 +66,7 @@ export function SocialButtons({ prototypeHref = "/" }: { prototypeHref?: string 
     <>
       {failed && (
         <WarningBlock icon="alert-triangle">
-          Não deu para entrar com {failed}. Tente de novo ou use o e-mail.
+          Não deu para entrar com {SOCIAL_PROVIDER_NAMES[failed]}. Tente de novo ou use o e-mail.
         </WarningBlock>
       )}
       {PROVIDERS.map((provider) => (
@@ -78,9 +78,7 @@ export function SocialButtons({ prototypeHref = "/" }: { prototypeHref?: string 
           block
           onClick={() => {
             setFailed(null);
-            signInWithProvider(provider.id).catch(() =>
-              setFailed(provider.id === "google" ? "o Google" : "a Apple"),
-            );
+            signInWithProvider(provider.id).catch(() => setFailed(provider.id));
           }}
         >
           {provider.logo}

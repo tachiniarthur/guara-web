@@ -1,31 +1,32 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import type * as OriginalAuth from "../auth";
 import { useAuthFlow } from "@/stores/auth-flow";
 
-import { EmailAuthError } from "../auth";
-import { ForgotPasswordForm, NewPasswordForm } from "./password-forms";
+import type * as OriginalAuth from "../auth";
+import { AuthFlowError } from "../auth-errors";
+import { ForgotPasswordForm } from "./forgot-password-form";
+import { NewPasswordForm } from "./new-password-form";
 
 const push = vi.fn();
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 
 const refresh = vi.fn();
-vi.mock("../session", () => ({
+vi.mock("@/lib/session", () => ({
   useSession: () => ({ live: true, status: "signedOut", refresh, signOut: vi.fn() }),
 }));
 
-const requestEmailCode = vi.fn();
+const requestRecoveryCode = vi.fn();
 const updatePassword = vi.fn();
 vi.mock("../auth", async (importOriginal) => ({
   ...(await importOriginal<typeof OriginalAuth>()),
-  requestEmailCode: (...args: unknown[]) => requestEmailCode(...args),
+  requestRecoveryCode: (...args: unknown[]) => requestRecoveryCode(...args),
   updatePassword: (...args: unknown[]) => updatePassword(...args),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  requestEmailCode.mockResolvedValue(undefined);
+  requestRecoveryCode.mockResolvedValue(undefined);
   updatePassword.mockResolvedValue(undefined);
   useAuthFlow.getState().clear();
 });
@@ -36,12 +37,12 @@ describe("Esqueci minha senha", () => {
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "Arthur@Exemplo.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Receber código" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/entrar/codigo"));
-    expect(requestEmailCode).toHaveBeenCalledWith("arthur@exemplo.com", false);
+    expect(requestRecoveryCode).toHaveBeenCalledWith("arthur@exemplo.com");
     expect(useAuthFlow.getState().email).toBe("arthur@exemplo.com");
   });
 
   it("avisa quando não há conta com o e-mail", async () => {
-    requestEmailCode.mockRejectedValue(new EmailAuthError("sem-conta"));
+    requestRecoveryCode.mockRejectedValue(new AuthFlowError("account_not_found"));
     render(<ForgotPasswordForm />);
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "artur@exemplo.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Receber código" }));
@@ -102,6 +103,8 @@ describe("Senha nova", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
     expect(updatePassword).toHaveBeenCalledWith("Senha@2026");
     expect(useAuthFlow.getState().passwordPending).toBe(false);
-    expect(refresh).toHaveBeenCalled();
+    // Reler a sessão vem antes: sem a senha pendente, esta tela voltaria para a entrada.
+    expect(refresh.mock.invocationCallOrder[0]).toBeLessThan(replace.mock.invocationCallOrder[0]!);
+    expect(replace).not.toHaveBeenCalledWith("/entrar");
   });
 });
