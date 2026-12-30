@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
@@ -49,8 +49,11 @@ function AnswerBlock({ block, variant }: { block: ChatBlock; variant: ThreadVari
   );
 }
 
-/** Uma mensagem gravada: a pergunta da pessoa ou a resposta do Guará. */
-export function MessageView({
+/**
+ * Uma mensagem gravada: a pergunta da pessoa ou a resposta do Guará. Memorizada: a conversa
+ * redesenha a cada pedaço da resposta que chega, e as anteriores não mudam.
+ */
+export const MessageView = memo(function MessageView({
   message,
   variant,
 }: {
@@ -65,4 +68,4 @@ export function MessageView({
       ))}
     </Answer>
   );
-}
+});

@@ -1,5 +1,6 @@
 import type { Cents } from "@/types";
 
+import { centsToDecimal } from "../money-input";
 import { EMPTY_VALUE, isNil } from "./empty";
 
 const brl = new Intl.NumberFormat("pt-BR", {
@@ -22,16 +23,9 @@ export function formatCurrency(cents: Cents | null | undefined): string {
     throw new RangeError(`formatCurrency espera centavos inteiros, recebeu: ${cents}`);
   }
 
-  const value = BigInt(cents);
-  const negative = value < 0n;
-  const abs = negative ? -value : value;
-  const reais = abs / 100n;
-  const centavos = (abs % 100n).toString().padStart(2, "0");
-  const decimal = `${negative ? "-" : ""}${reais}.${centavos}`;
-
   // A tipagem do lib aceita apenas number | bigint, mas o Intl.NumberFormat v3 aceita
   // strings decimais exatas (suportado no Node 20+ e no Hermes).
-  return brl.format(decimal as unknown as number);
+  return brl.format(centsToDecimal(cents) as unknown as number);
 }
 
 /** "R$ 1.249" (sem centavos), para os cards resumidos e as escalas dos gráficos. */
@@ -71,10 +65,5 @@ export function formatMoney(cents: Cents | null | undefined, currency: string): 
   if (!Number.isSafeInteger(cents)) {
     throw new RangeError(`formatMoney espera centavos inteiros, recebeu: ${cents}`);
   }
-  const value = BigInt(cents);
-  const negative = value < 0n;
-  const abs = negative ? -value : value;
-  return formatUsd(
-    `${negative ? "-" : ""}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`,
-  );
+  return formatUsd(centsToDecimal(cents));
 }

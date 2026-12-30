@@ -63,6 +63,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
   let orbit: GlobeOrbit | undefined;
   let selectedId: string | null = null;
   let rawDots: Int16Array | null = null;
+  /** Montados no primeiro desenho: os globos escondidos (outros tamanhos de tela) não calculam. */
   let dots: GlobeDots | null = null;
 
   const rotation = { ...INITIAL_ROTATION };
@@ -85,6 +86,7 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
 
   function render() {
     if (!ctx || !size) return;
+    if (rawDots && !dots) dots = buildGlobeDots(rawDots, places);
     const now = performance.now();
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const labels = drawGlobe(ctx, {
@@ -287,12 +289,12 @@ export function createGlobeController(options: GlobeOptions): GlobeController | 
   return {
     setLand(raw) {
       rawDots = raw;
-      dots = buildGlobeDots(raw, places);
+      dots = null;
       render();
     },
     setContent(content) {
       ({ places, orbit } = content);
-      if (rawDots) dots = buildGlobeDots(rawDots, places);
+      dots = null;
       labelSizes = new WeakMap();
       render();
     },

@@ -47,13 +47,6 @@ export function monthsBetween(from: string, to: string): number {
   return (ty - fy) * 12 + (tm - fm);
 }
 
-/** Último dia do mês `yyyy-MM` ("2026-02-28"). */
-export function lastDayOf(month: string): string {
-  const [year, m] = month.split("-").map(Number) as [number, number];
-  const day = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  return `${month}-${String(day).padStart(2, "0")}`;
-}
-
 /** Rótulos de um mês `yyyy-MM`, como `monthLabels`. */
 export function labelsOfMonth(month: string): MonthLabels {
   return monthLabels(new Date(`${month}-15T12:00:00-03:00`));

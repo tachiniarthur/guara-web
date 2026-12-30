@@ -30,7 +30,8 @@ import {
 } from "@/features/gastos/spending-screen";
 import { useSpendingMonth } from "@/features/gastos/use-spending-month";
 import { EditableGrid } from "@/features/layout/components/editable-grid";
-import { EditLayoutButton, LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
+import { EditLayoutButton } from "@/features/layout/components/edit-layout-button";
+import { LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
 import { useScreenLayout } from "@/features/layout/use-screen-layout";
 import { NewUserSpending } from "@/features/gastos/components/new-user-spending";
 import { NextMonthsBlock } from "@/features/projecao/components/next-months-block";

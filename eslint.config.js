@@ -28,6 +28,14 @@ export default defineConfig([
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: 'ImportDeclaration[source.value="zod"] > ImportSpecifier',
+          message:
+            '`import { z }` leva as traduções do zod (~60 KB) para as telas: use `import * as z from "zod"`.',
+        },
+      ],
     },
   },
   {

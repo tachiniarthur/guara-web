@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { axisFit, axisIndexes, gridTicks, linePath } from "./performance-chart-layout";
+import { axisPicks } from "@/components/charts/line-series";
+
+import { axisFit, gridTicks, linePath } from "./performance-chart-layout";
 
 describe("eixos do gráfico de rentabilidade", () => {
   it("até 7 rótulos, sempre com o último ponto", () => {
-    expect(axisIndexes(12)).toEqual([1, 3, 5, 7, 9, 11]);
-    expect(axisIndexes(3)).toEqual([0, 1, 2]);
+    expect(axisPicks(12, 7)).toEqual([1, 3, 5, 7, 9, 11]);
+    expect(axisPicks(3, 7)).toEqual([0, 1, 2]);
   });
 
   it("quantos rótulos cabem sem encostar (entre 2 e 7)", () => {

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog, DialogText } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Note } from "@/components/ui/note";
+import { RemovalDialog } from "@/components/ui/removal-dialog";
 import { todayInSaoPaulo } from "@/lib/format";
 
 import { getGoalErrorText } from "../goal-errors";
@@ -60,35 +61,16 @@ export function RemoveGoalDialog({ goal, onClose }: GoalDialogProps) {
   const router = useRouter();
   const removeGoal = useRemoveGoal(goal.id);
   return (
-    <ConfirmDialog
+    <RemovalDialog
       title={`Excluir ${goal.name}`}
+      confirmLabel="Excluir"
+      pendingLabel="Excluindo…"
+      isPending={removeGoal.isPending}
+      errorText={removeGoal.error && getGoalErrorText(removeGoal.error)}
+      onConfirm={() => removeGoal.mutate(undefined, { onSuccess: () => router.replace("/metas") })}
       onClose={onClose}
-      centered
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            <span>Cancelar</span>
-          </Button>
-          <Button
-            variant="danger"
-            disabled={removeGoal.isPending}
-            onClick={() =>
-              removeGoal.mutate(undefined, { onSuccess: () => router.replace("/metas") })
-            }
-          >
-            <span>{removeGoal.isPending ? "Excluindo…" : "Excluir"}</span>
-          </Button>
-        </>
-      }
     >
-      <DialogText>
-        A meta sai da lista. As posições vinculadas continuam na carteira. Não dá para desfazer.
-      </DialogText>
-      {removeGoal.error && (
-        <Note icon="alert-triangle" tone="warning">
-          {getGoalErrorText(removeGoal.error)}
-        </Note>
-      )}
-    </ConfirmDialog>
+      A meta sai da lista. As posições vinculadas continuam na carteira. Não dá para desfazer.
+    </RemovalDialog>
   );
 }

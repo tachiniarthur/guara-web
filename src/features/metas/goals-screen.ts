@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest, savedItemSchema } from "@/lib/api";
 import type { GoalScreenDtoOutput, GoalsScreenDtoOutput } from "@/lib/api-contract/types.gen";
 import {
   zGoalPositionOptionsDtoOutput,
@@ -22,8 +22,6 @@ export const GOALS_SCREEN_PATH = "/v1/screens/goals";
 
 /** O que aparece as metas também fora das rotas por tela. */
 const AFFECTED_PATHS: ApiPath[] = ["/v1/goals", "/v1/dashboard"];
-
-const createdGoalSchema = z.object({ id: z.string() });
 
 /** As metas, o resumo e o uso do plano. */
 export function useGoalsScreen({ enabled }: { enabled: boolean }) {
@@ -69,7 +67,7 @@ export function useCreateGoal() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: GoalInput) =>
-      apiRequest("/v1/goals", createdGoalSchema, { method: "POST", body }),
+      apiRequest("/v1/goals", savedItemSchema, { method: "POST", body }),
     onSuccess: () => invalidateApi(client, ...AFFECTED_PATHS),
   });
 }
@@ -78,7 +76,7 @@ export function useUpdateGoal(id: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: Partial<GoalInput>) =>
-      apiRequest(`/v1/goals/${id}`, createdGoalSchema, { method: "PATCH", body }),
+      apiRequest(`/v1/goals/${id}`, savedItemSchema, { method: "PATCH", body }),
     onSuccess: () => invalidateApi(client, ...AFFECTED_PATHS),
   });
 }

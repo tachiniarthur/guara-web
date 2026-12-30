@@ -4,7 +4,7 @@ import * as z from "zod";
 
 import { useSession } from "@/lib/session";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { apiRequest, isNotFoundError } from "@/lib/api";
+import { apiRequest, isNotFoundError, savedItemSchema } from "@/lib/api";
 import type {
   BelongingPreviewDtoOutput,
   BelongingScreenDtoOutput,
@@ -25,8 +25,6 @@ const BELONGINGS_PATH: ApiPath = "/v1/belongings";
 
 /** Onde os bens aparecem também fora das rotas por tela. */
 const AFFECTED_PATHS: ApiPath[] = [BELONGINGS_PATH, "/v1/investments", "/v1/dashboard"];
-
-const savedBelongingSchema = z.object({ id: z.string() });
 
 /** Um imóvel ou veículo. A tela mostra 404 para id inválido, bem excluído ou de outra conta. */
 export function useBelonging(id: string) {
@@ -60,7 +58,7 @@ export function useCreateBelonging(kind: BelongingKind) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: BelongingInput) =>
-      apiRequest(BELONGINGS_PATH, savedBelongingSchema, {
+      apiRequest(BELONGINGS_PATH, savedItemSchema, {
         method: "POST",
         body: { kind, ...input },
       }),
@@ -72,7 +70,7 @@ export function useUpdateBelonging(id: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (changes: Partial<BelongingInput>) =>
-      apiRequest(`${BELONGINGS_PATH}/${id}`, savedBelongingSchema, {
+      apiRequest(`${BELONGINGS_PATH}/${id}`, savedItemSchema, {
         method: "PATCH",
         body: changes,
       }),

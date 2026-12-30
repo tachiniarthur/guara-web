@@ -1,3 +1,5 @@
+import { matchesSearch, normalizeForSearch } from "./text-search";
+
 /**
  * Marca de cada banco (cor e sigla), a mesma em todo lugar em que um banco aparece: escolha e
  * conexão, Meu perfil, filtros, lançamentos e investimentos. Iguais às do app
@@ -38,19 +40,18 @@ export const bankBrands: Record<string, BankBrand> = {
   c6: { id: "c6", name: "C6 Bank", mark: "C6", background: "#242424", color: "#FFFFFF" },
 };
 
-const normalize = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-
 /**
  * A marca pelo id ("itau") ou pelo nome, mesmo com o tipo de conta junto ("Itaú débito",
  * "Nubank crédito"). Banco sem marca cadastrada: a inicial em cinza.
  */
 export function bankBrand(idOrName: string): BankBrand {
-  const key = normalize(idOrName);
+  const key = normalizeForSearch(idOrName);
   const found =
     bankBrands[key] ??
     Object.values(bankBrands).find(
-      (brand) => key === normalize(brand.name) || key.startsWith(`${normalize(brand.name)} `),
+      (brand) =>
+        key === normalizeForSearch(brand.name) ||
+        key.startsWith(`${normalizeForSearch(brand.name)} `),
     );
   return (
     found ?? {
@@ -65,5 +66,5 @@ export function bankBrand(idOrName: string): BankBrand {
 
 /** O nome do banco contém o que foi buscado, sem diferenciar acentos nem maiúsculas. */
 export function matchesBank(bank: BankBrand, search: string): boolean {
-  return normalize(bank.name).includes(normalize(search));
+  return matchesSearch(bank.name, search);
 }

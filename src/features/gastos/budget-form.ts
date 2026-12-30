@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import * as z from "zod";
 
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { apiRequest, getErrorMessage } from "@/lib/api";
+import { apiRequest, getErrorMessage, savedItemSchema } from "@/lib/api";
 import type { BudgetPreviewScreenDtoOutput } from "@/lib/api-contract/types.gen";
 import {
   zBudgetOptionsScreenDtoOutput,
@@ -20,8 +19,6 @@ export type EditedBudget = { id: string; categoryId: string; limitCents: number 
 const PREVIEW_PATH = "/v1/screens/budgets/preview";
 /** As prévias de valores digitados não precisam durar. */
 const PREVIEW_CACHE_TIME = 60_000;
-const savedBudgetSchema = z.object({ id: z.string() });
-
 /** As categorias de gasto que ainda não têm teto. */
 export function useBudgetOptions({ enabled }: { enabled: boolean }) {
   return useQuery(
@@ -56,11 +53,11 @@ function useSaveBudget(edited: EditedBudget) {
   return useMutation({
     mutationFn: ({ categoryId, limitCents }: { categoryId: string; limitCents: number }) =>
       edited
-        ? apiRequest(`/v1/budgets/${edited.id}`, savedBudgetSchema, {
+        ? apiRequest(`/v1/budgets/${edited.id}`, savedItemSchema, {
             method: "PATCH",
             body: { limitCents },
           })
-        : apiRequest("/v1/budgets", savedBudgetSchema, {
+        : apiRequest("/v1/budgets", savedItemSchema, {
             method: "POST",
             body: { categoryId, limitCents },
           }),

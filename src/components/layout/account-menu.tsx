@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useEscape } from "@/hooks/use-escape";
 import { accountMenu } from "@/lib/navigation";
 
 import { AccountMenuItems, SignOutDialog } from "./account-actions";
@@ -18,12 +19,7 @@ export function AccountMenuButton() {
   const [confirming, setConfirming] = useState(false);
   const menuId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(() => setOpen(false), open);
 
   return (
     <>

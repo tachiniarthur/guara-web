@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import * as z from "zod";
 
 import { useAssetQuote, useCatalogAsset } from "@/hooks/use-market-assets";
-import { apiRequest, getErrorMessage } from "@/lib/api";
+import { apiRequest, getErrorMessage, savedItemSchema } from "@/lib/api";
 import { invalidateApi } from "@/lib/api-query";
 import { toAssetReference } from "@/lib/market";
 
@@ -18,8 +17,6 @@ import {
   type InvestmentType,
 } from "./investment-input";
 import { PORTFOLIO_PATHS } from "./positions-screen";
-
-const createdPositionSchema = z.object({ id: z.string() });
 
 /** O cadastro manual: os campos de cada tipo, a prévia e o envio. */
 export function useNewInvestment({ onCreated }: { onCreated: () => void }) {
@@ -77,7 +74,7 @@ function useCreatePosition() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: InvestmentInput) =>
-      apiRequest("/v1/investments/positions", createdPositionSchema, {
+      apiRequest("/v1/investments/positions", savedItemSchema, {
         method: "POST",
         body: input,
       }),

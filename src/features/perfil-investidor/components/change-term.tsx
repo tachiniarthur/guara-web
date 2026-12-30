@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useEscape } from "@/hooks/use-escape";
 
 import type { ProfileOption } from "../investor-profile";
 
@@ -25,12 +26,10 @@ export function ChangeTerm({ suggested, chosen, isRiskier, onCancel, onConfirm }
   const panel = useRef<HTMLDivElement>(null);
   const title = `Trocar para o perfil ${chosen.label}?`;
 
+  useEscape(onCancel);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onCancel();
-    document.addEventListener("keydown", onKey);
     panel.current?.querySelector<HTMLElement>("input, button")?.focus();
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50">

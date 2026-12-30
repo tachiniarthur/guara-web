@@ -29,7 +29,8 @@ import { capitalize } from "@/lib/text";
 import { formatDate } from "@/lib/format";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EditableGrid } from "@/features/layout/components/editable-grid";
-import { EditLayoutButton, LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
+import { EditLayoutButton } from "@/features/layout/components/edit-layout-button";
+import { LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
 import { useScreenLayout } from "@/features/layout/use-screen-layout";
 
 import { HOME_BLOCKS } from "./home-blocks";

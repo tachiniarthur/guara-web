@@ -2,9 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog, DialogText } from "@/components/ui/confirm-dialog";
-import { Note } from "@/components/ui/note";
+import { RemovalDialog } from "@/components/ui/removal-dialog";
 import { getErrorMessage } from "@/lib/api";
 
 import { useRemovePosition, type AssetPosition } from "../asset-screen";
@@ -21,29 +19,18 @@ export function RemovePositionDialog({
   const confirm = () =>
     remove.mutate(undefined, { onSuccess: () => router.replace("/investimentos") });
   return (
-    <ConfirmDialog
+    <RemovalDialog
       title={`Remover ${position.name}`}
-      onClose={onClose}
-      centered
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            <span>Cancelar</span>
-          </Button>
-          <Button variant="danger" disabled={remove.isPending} onClick={confirm}>
-            <span>{remove.isPending ? "Removendo…" : "Remover"}</span>
-          </Button>
-        </>
+      confirmLabel="Remover"
+      pendingLabel="Removendo…"
+      isPending={remove.isPending}
+      errorText={
+        remove.error && getErrorMessage(remove.error, "Não deu para remover. Tente de novo.")
       }
+      onConfirm={confirm}
+      onClose={onClose}
     >
-      <DialogText>
-        A posição e as movimentações dela saem da carteira. Não dá para desfazer.
-      </DialogText>
-      {remove.error && (
-        <Note icon="alert-triangle" tone="warning">
-          {getErrorMessage(remove.error, "Não deu para remover. Tente de novo.")}
-        </Note>
-      )}
-    </ConfirmDialog>
+      A posição e as movimentações dela saem da carteira. Não dá para desfazer.
+    </RemovalDialog>
   );
 }

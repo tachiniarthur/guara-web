@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useEscape } from "@/hooks/use-escape";
 import { cn } from "@/lib/utils";
 
 import { Presence } from "./presence";
@@ -35,11 +36,7 @@ export function ConfirmDialog({
 }: DialogProps) {
   const panel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   // Só ao abrir: `onClose` muda a cada render, e o foco não pode sair do campo em uso.
   useEffect(() => {

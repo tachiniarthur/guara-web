@@ -8,7 +8,8 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyStateLayout } from "@/components/ui/empty-state";
 import { GuaraTip } from "@/components/ui/guara-tip";
-import { GuidePanel, type GuideItem } from "@/components/ui/guide-panel";
+import { GuidePanel } from "@/components/ui/guide-panel";
+import type { IconRow } from "@/components/ui/icon-row-list";
 import { Icon } from "@/components/ui/icon";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { useSession } from "@/lib/session";
@@ -106,18 +107,18 @@ function NewAlertLink({ label }: { label: string }) {
   );
 }
 
-const howItWorks: GuideItem[] = [
+const howItWorks: IconRow[] = [
   {
     icon: "arrow-down",
-    titulo: "Compra",
-    texto: "Avisa quando o preço cair até o valor escolhido",
+    title: "Compra",
+    text: "Avisa quando o preço cair até o valor escolhido",
   },
-  { icon: "arrow-up", titulo: "Venda", texto: "Avisa quando o preço subir até o valor escolhido" },
-  { icon: "retry", titulo: "A cada cotação", texto: "Conferimos sempre que a cotação atualiza" },
+  { icon: "arrow-up", title: "Venda", text: "Avisa quando o preço subir até o valor escolhido" },
+  { icon: "retry", title: "A cada cotação", text: "Conferimos sempre que a cotação atualiza" },
   {
     icon: "pause",
-    titulo: "Um aviso só",
-    texto: "Depois de avisar, o alerta pausa até você decidir",
+    title: "Um aviso só",
+    text: "Depois de avisar, o alerta pausa até você decidir",
   },
 ];
 

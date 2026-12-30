@@ -8,7 +8,8 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyStateLayout } from "@/components/ui/empty-state";
 import { GuaraTip } from "@/components/ui/guara-tip";
-import { GuidePanel, type GuideItem } from "@/components/ui/guide-panel";
+import { GuidePanel } from "@/components/ui/guide-panel";
+import type { IconRow } from "@/components/ui/icon-row-list";
 import { Icon } from "@/components/ui/icon";
 import { useSession } from "@/lib/session";
 
@@ -117,26 +118,26 @@ function NewBudgetLink({
   );
 }
 
-const howItWorks: GuideItem[] = [
+const howItWorks: IconRow[] = [
   {
     icon: "repeat-alt",
-    titulo: "Recomeça todo dia 1º",
-    texto: "O consumo zera no começo de cada mês",
+    title: "Recomeça todo dia 1º",
+    text: "O consumo zera no começo de cada mês",
   },
   {
     icon: "alert-triangle",
-    titulo: "Avisos no caminho",
-    texto: "Opcional: por exemplo R$ 500 e R$ 700 num teto de R$ 1.000",
+    title: "Avisos no caminho",
+    text: "Opcional: por exemplo R$ 500 e R$ 700 num teto de R$ 1.000",
   },
   {
     icon: "check",
-    titulo: "Um aviso de cada, por mês",
-    texto: "Pelo celular, por e-mail ou pelos dois",
+    title: "Um aviso de cada, por mês",
+    text: "Pelo celular, por e-mail ou pelos dois",
   },
   {
     icon: "bank",
-    titulo: "Todos os bancos juntos",
-    texto: "Conta crédito e débito de todas as contas conectadas",
+    title: "Todos os bancos juntos",
+    text: "Conta crédito e débito de todas as contas conectadas",
   },
 ];
 

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { CountBadge } from "@/components/ui/count-badge";
 import { Icon } from "@/components/ui/icon";
-import { MataArt } from "@/components/ui/mata-art";
+import { ForestBackdrop } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { isActive, mainNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -67,11 +67,7 @@ export function Sidebar({ className }: { className?: string }) {
         label={`${user.firstName}, ${user.banksLabel}. Abrir o menu da conta`}
         triggerClassName="relative isolate flex w-full pressable items-center gap-3 overflow-hidden rounded-bubble border border-line-strong bg-mata p-3 text-left leading-[1.3] text-sand"
       >
-        <MataArt className="absolute inset-0 -z-20 size-full" align="right" />
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,17,14,0.85)_0%,rgba(11,17,14,0.55)_50%,rgba(11,17,14,0.1)_100%)]"
-        />
+        <ForestBackdrop overlay="deep" />
         <UserInitials initials={user.initials} />
         <span className="flex min-w-0 grow flex-col">
           <strong className="text-15">{user.firstName}</strong>

@@ -14,18 +14,22 @@ function render(ui: ReactElement) {
 }
 
 const editBar = () => screen.getByRole("region", { name: "Editar layout" });
-const startEditing = () =>
+/** O editor é baixado ao abrir: espera a barra e as alças dos blocos. */
+async function startEditing() {
   fireEvent.click(screen.getAllByRole("button", { name: "Editar layout" })[0]!);
+  await screen.findByRole("region", { name: "Editar layout" });
+  await screen.findByRole("button", { name: "Ocultar Metas" });
+}
 
 beforeEach(() => window.localStorage.clear());
 
 describe("Editar layout (Início)", () => {
-  it("ocultar some com o bloco; reexibir traz idêntico; nada muda fora da edição", () => {
+  it("ocultar some com o bloco; reexibir traz idêntico; nada muda fora da edição", async () => {
     render(<HomeScreen />);
     expect(screen.getByText("Metas")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ocultar Metas" })).not.toBeInTheDocument();
 
-    startEditing();
+    await startEditing();
     fireEvent.click(screen.getByRole("button", { name: "Ocultar Metas" }));
     // Fica na lista de ocultos da barra, pronto para voltar.
     const restore = within(editBar()).getByRole("button", { name: "Mostrar Metas" });
@@ -33,9 +37,9 @@ describe("Editar layout (Início)", () => {
     expect(within(editBar()).queryByRole("button", { name: "Mostrar Metas" })).toBeNull();
   });
 
-  it("concluir salva no navegador e o layout volta ao recarregar", () => {
+  it("concluir salva no navegador e o layout volta ao recarregar", async () => {
     const { unmount } = render(<HomeScreen />);
-    startEditing();
+    await startEditing();
     fireEvent.click(screen.getByRole("button", { name: "Ocultar Metas" }));
     fireEvent.click(screen.getByRole("button", { name: "Concluir" }));
     const saved = JSON.parse(window.localStorage.getItem("guara:layout:home")!);
@@ -50,9 +54,9 @@ describe("Editar layout (Início)", () => {
     expect(screen.getByText("Investimentos")).toBeInTheDocument();
   });
 
-  it("largura pelos botões − e +, entre as larguras pré-definidas que o bloco aceita", () => {
+  it("largura pelos botões − e +, entre as larguras pré-definidas que o bloco aceita", async () => {
     render(<HomeScreen />);
-    startEditing();
+    await startEditing();
     const grow = () => screen.getByRole("button", { name: "Aumentar a largura de Metas" });
     const width = () => screen.getByRole("button", { name: /^Largura de Metas:/ });
     expect(width()).toHaveAccessibleName(
@@ -70,15 +74,15 @@ describe("Editar layout (Início)", () => {
     expect(width()).toHaveAccessibleName(/1\/3 da largura/);
   });
 
-  it("só a largura muda: não há controles de altura", () => {
+  it("só a largura muda: não há controles de altura", async () => {
     render(<HomeScreen />);
-    startEditing();
+    await startEditing();
     expect(screen.queryByRole("button", { name: /altura/i })).not.toBeInTheDocument();
   });
 
-  it("restaurar padrão desfaz tudo (e fica desligado quando já é o padrão)", () => {
+  it("restaurar padrão desfaz tudo (e fica desligado quando já é o padrão)", async () => {
     render(<HomeScreen />);
-    startEditing();
+    await startEditing();
     const restoreDefault = within(editBar()).getByRole("button", { name: "Restaurar padrão" });
     expect(restoreDefault).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Ocultar Metas" }));
@@ -104,7 +108,7 @@ describe("Editar layout (Início)", () => {
     expect(screen.getByText("Investimentos")).toBeInTheDocument();
   });
 
-  it("formato antigo: tamanho salvo vira largura; altura escolhida antes é ignorada", () => {
+  it("formato antigo: tamanho salvo vira largura; altura escolhida antes é ignorada", async () => {
     window.localStorage.setItem(
       "guara:layout:home",
       JSON.stringify({
@@ -116,7 +120,7 @@ describe("Editar layout (Início)", () => {
       }),
     );
     render(<HomeScreen />);
-    startEditing();
+    await startEditing();
     expect(screen.getByRole("button", { name: /^Largura de Metas:/ })).toHaveAccessibleName(
       /1\/3 da largura/,
     );

@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from "react";
 
+/** Os pontos de quebra `lg` e `xl` do CSS (`globals.css`), para quando esconder não basta. */
+export const DESKTOP_QUERY = "(min-width: 75rem)";
+export const WIDE_DESKTOP_QUERY = "(min-width: 100rem)";
+
 /** Se a consulta de mídia vale agora; `false` no servidor. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(

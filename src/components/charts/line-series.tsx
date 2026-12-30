@@ -2,7 +2,7 @@
 
 import { ChartBox } from "./chart-box";
 import { ChartInspector, InspectorLayer } from "./inspector";
-import { ChartSvg, chartColors, halo, textWidth } from "./primitives";
+import { ChartSvg, GridLines, chartColors, halo, textWidth } from "./primitives";
 
 /**
  * Linha de uma série no tempo (preço de fechamento, saldo projetado), com grade em passos
@@ -98,27 +98,13 @@ export function LineSeries({
         return (
           <ChartInspector className="size-full" points={inspect} label={label}>
             <ChartSvg width={width} height={h} fill label={label}>
-              {scale.ticks.map((t, i) => (
-                <g key={t}>
-                  <line
-                    x1={left}
-                    x2={right}
-                    y1={y(t).toFixed(1)}
-                    y2={y(t).toFixed(1)}
-                    stroke={chartColors.grid}
-                    strokeDasharray="3 5"
-                  />
-                  <text
-                    x={left - 8}
-                    y={(y(t) + 4).toFixed(1)}
-                    textAnchor="end"
-                    fontSize="12"
-                    fill={chartColors.label}
-                  >
-                    {tickLabels[i]}
-                  </text>
-                </g>
-              ))}
+              <GridLines
+                ticks={scale.ticks.map((value, i) => ({ value, label: tickLabels[i] ?? "" }))}
+                x0={left}
+                x1={right}
+                y={y}
+                labelX={left - 8}
+              />
               {target && (
                 <>
                   <line

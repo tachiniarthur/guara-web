@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import * as z from "zod";
 
 import { useAssetQuote } from "@/hooks/use-market-assets";
-import { apiRequest, getErrorMessage } from "@/lib/api";
+import { apiRequest, getErrorMessage, savedItemSchema } from "@/lib/api";
 import { invalidateApi } from "@/lib/api-query";
 import { toAssetReference } from "@/lib/market";
 
@@ -15,8 +14,6 @@ import {
   type PriceAlertFields,
   type PriceAlertInput,
 } from "./price-alert-input";
-
-const savedAlertSchema = z.object({ id: z.string() });
 
 /**
  * O formulário de alerta de preço: campos, cotação do ativo e envio. Com `alert`, muda o alvo de um
@@ -64,11 +61,11 @@ function useSavePriceAlert(id: string | null) {
   return useMutation({
     mutationFn: ({ direction, targetPriceCents, ...asset }: PriceAlertInput) =>
       id === null
-        ? apiRequest("/v1/price-alerts", savedAlertSchema, {
+        ? apiRequest("/v1/price-alerts", savedItemSchema, {
             method: "POST",
             body: { ...asset, direction, targetPriceCents },
           })
-        : apiRequest(`/v1/price-alerts/${id}`, savedAlertSchema, {
+        : apiRequest(`/v1/price-alerts/${id}`, savedItemSchema, {
             method: "PATCH",
             body: { direction, targetPriceCents },
           }),

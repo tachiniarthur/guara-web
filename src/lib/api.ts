@@ -92,6 +92,9 @@ export function getErrorMessage(
   return error instanceof ApiError ? error.message : fallback;
 }
 
+/** Do que foi criado ou corrigido, as telas só usam o id: o resto elas buscam de novo. */
+export const savedItemSchema = z.object({ id: z.string() });
+
 const ErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

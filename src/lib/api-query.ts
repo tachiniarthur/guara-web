@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import * as z from "zod";
 
 import { ApiError, apiRequest, type ApiPath } from "./api";
@@ -88,10 +88,7 @@ export function prefetchApi(client: QueryClient, path: ApiPath): Promise<void> {
  */
 export function invalidateApi(client: QueryClient, ...prefixes: ApiPath[]): Promise<void> {
   return client.invalidateQueries({
-    predicate: (query) => {
-      const [scope, path] = query.queryKey;
-      return scope === "api" && typeof path === "string" && isAffected(path, prefixes);
-    },
+    predicate: ({ queryKey }) => isAffected(queryKey, prefixes),
   });
 }
 
@@ -101,10 +98,12 @@ export function invalidateApi(client: QueryClient, ...prefixes: ApiPath[]): Prom
  */
 const SCREENS_PREFIX: ApiPath = "/v1/screens/";
 
-const isAffected = (path: string, prefixes: ApiPath[]) =>
-  prefixes.length === 0 ||
-  path.startsWith(SCREENS_PREFIX) ||
-  prefixes.some((prefix) => path.startsWith(prefix));
+function isAffected([scope, path]: QueryKey, prefixes: ApiPath[]): boolean {
+  if (scope !== "api" || typeof path !== "string") return false;
+  return (
+    prefixes.length === 0 || [SCREENS_PREFIX, ...prefixes].some((prefix) => path.startsWith(prefix))
+  );
+}
 
 /**
  * Como `invalidateApi`, mas sem buscar agora: as telas abertas não pedem de novo (ex.: a página
@@ -113,9 +112,6 @@ const isAffected = (path: string, prefixes: ApiPath[]) =>
 export function markApiStale(client: QueryClient, ...prefixes: ApiPath[]): Promise<void> {
   return client.invalidateQueries({
     refetchType: "none",
-    predicate: (query) => {
-      const [scope, path] = query.queryKey;
-      return scope === "api" && typeof path === "string" && isAffected(path, prefixes);
-    },
+    predicate: ({ queryKey }) => isAffected(queryKey, prefixes),
   });
 }

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import * as z from "zod";
 
 import { useSession } from "@/lib/session";
-import { apiRequest, isNotFoundError } from "@/lib/api";
+import { apiRequest, isNotFoundError, savedItemSchema } from "@/lib/api";
 import type {
   PositionDetailsDtoOutput,
   PositionHistoryDtoOutput,
@@ -99,7 +99,6 @@ export function useAssetDetails(id: string) {
   return { details: data, hasFailed: !live || isLoadingError };
 }
 
-const savedPositionSchema = z.object({ id: z.string() });
 const positionPath = (id: string): ApiPath => `/v1/investments/positions/${id}`;
 
 /** Correção da posição (não gera aporte nem resgate). */
@@ -107,7 +106,7 @@ export function useUpdatePosition(id: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (changes: PositionChanges) =>
-      apiRequest(positionPath(id), savedPositionSchema, { method: "PATCH", body: changes }),
+      apiRequest(positionPath(id), savedItemSchema, { method: "PATCH", body: changes }),
     onSuccess: () => invalidateApi(client, ...PORTFOLIO_PATHS),
   });
 }

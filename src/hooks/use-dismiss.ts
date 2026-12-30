@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 
+import { useEscape } from "./use-escape";
+
 type DismissReason = "escape" | "outside";
 
 /** Fecha um menu ou painel aberto com Esc ou com um toque fora de todas as partes dele. */
@@ -13,9 +15,7 @@ export function useDismiss({
   refs: RefObject<HTMLElement | null>[];
   onDismiss: (reason: DismissReason) => void;
 }): void {
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape") onDismiss("escape");
-  });
+  useEscape(() => onDismiss("escape"), isOpen);
   const onPointerDown = useEffectEvent((event: PointerEvent) => {
     const target = event.target;
     const isInside =
@@ -25,11 +25,7 @@ export function useDismiss({
 
   useEffect(() => {
     if (!isOpen) return;
-    document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [isOpen]);
 }

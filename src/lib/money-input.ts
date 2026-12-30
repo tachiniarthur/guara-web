@@ -40,10 +40,11 @@ export function parseMoneyInput(text: string): number | null {
   return cents > 0 ? cents : null;
 }
 
-/** Centavos → decimal com ponto e 2 casas ("300.00"), como a API recebe valores em US$. */
+/** Centavos inteiros → decimal exato com ponto e 2 casas ("300.00", "-0.05"), sem float. */
 export function centsToDecimal(cents: number): string {
   const value = BigInt(cents);
-  return `${value / 100n}.${(value % 100n).toString().padStart(2, "0")}`;
+  const abs = value < 0n ? -value : value;
+  return `${value < 0n ? "-" : ""}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`;
 }
 
 /** Centavos → o texto de um campo de valor ("300,00"). Sem valor: campo vazio. */

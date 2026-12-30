@@ -1,13 +1,11 @@
-import { futureMonthOrNull, lastDayOf, monthsBetween, pastMonthOrNull, shiftMonth } from "./months";
+import { futureMonthOrNull, monthsBetween, pastMonthOrNull, shiftMonth } from "./months";
 
 describe("meses (yyyy-MM)", () => {
-  it("desloca, conta e acha o último dia, virando o ano", () => {
+  it("desloca e conta, virando o ano", () => {
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
     expect(shiftMonth("2026-11", -11)).toBe("2025-12");
     expect(shiftMonth("2025-12", 1)).toBe("2026-01");
     expect(monthsBetween("2025-12", "2026-11")).toBe(11);
-    expect(lastDayOf("2028-02")).toBe("2028-02-29");
-    expect(lastDayOf("2026-02")).toBe("2026-02-28");
   });
 
   it("mês da previsão: só de 1 a 12 meses depois do atual", () => {

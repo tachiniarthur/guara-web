@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest, savedItemSchema } from "@/lib/api";
 import type {
   DuplicatesScreenDtoOutput,
   PositionsScreenDtoOutput,
@@ -21,8 +21,6 @@ export const POSITIONS_SCREEN_PATH: ApiPath = `${INVESTMENTS_SCREEN_PATH}/positi
 /** Onde a carteira aparece também fora das rotas por tela. */
 export const PORTFOLIO_PATHS: ApiPath[] = ["/v1/investments", "/v1/goals", "/v1/dashboard"];
 
-const updatedPositionSchema = z.object({ id: z.string() });
-
 /** A carteira inteira, por classe. */
 export function usePositionsScreen({ enabled }: { enabled: boolean }) {
   return useQuery(apiQuery(POSITIONS_SCREEN_PATH, zPositionsScreenDtoOutput, { enabled }));
@@ -33,7 +31,7 @@ export function useUpdateRisk(id: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (risk: PositionItem["risk"]) =>
-      apiRequest(`/v1/investments/positions/${id}`, updatedPositionSchema, {
+      apiRequest(`/v1/investments/positions/${id}`, savedItemSchema, {
         method: "PATCH",
         body: { risk },
       }),

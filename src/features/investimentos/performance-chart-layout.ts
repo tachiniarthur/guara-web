@@ -1,3 +1,4 @@
+import { axisPicks } from "@/components/charts/line-series";
 import { textWidth } from "@/components/charts/primitives";
 
 import type { PerformanceView } from "./investments-screen";
@@ -52,7 +53,7 @@ export function layoutPerformanceChart(
     portfolioPath: linePath(portfolio, xOf, yOf),
     cdiPath: linePath(cdi, xOf, yOf),
     lineLabels: placeLineLabels(lastValue(portfolio), lastValue(cdi), yOf, size),
-    axis: axisIndexes(points.length, axisFit(labels, size.monthFontSize, size.right - LEFT)).map(
+    axis: axisPicks(points.length, axisFit(labels, size.monthFontSize, size.right - LEFT)).map(
       (index) => {
         const label = labels[index] ?? "";
         const x = xOf(index);
@@ -79,14 +80,6 @@ export function linePath(
       return [`${startsSegment ? "M" : "L"}${xOf(index).toFixed(1)},${yOf(value).toFixed(1)}`];
     })
     .join(" ");
-}
-
-/** Até 7 rótulos no eixo, em passo fixo e sempre com o último mês (12 meses: um sim, um não). */
-export function axisIndexes(count: number, max = MAX_AXIS_LABELS): number[] {
-  const step = Math.max(1, Math.ceil(count / max));
-  const indexes: number[] = [];
-  for (let index = count - 1; index >= 0; index -= step) indexes.unshift(index);
-  return indexes;
 }
 
 /**

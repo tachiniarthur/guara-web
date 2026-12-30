@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { PANEL_EXIT_MS, Presence, useStaysUnder } from "@/components/ui/presence";
+import { useEscape } from "@/hooks/use-escape";
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { useChatPanel } from "@/stores/chat-panel";
 
@@ -20,11 +22,10 @@ export function ChatOverlay({ className }: { className?: string }) {
   const view = useChatPanel((state) => state.view);
   const close = useChatPanel((state) => state.close);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [close]);
+  useEscape(close);
+
+  // Uma só montada: cada uma acompanha a resposta que está chegando.
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   const history = view === "history";
   // A conversa entra por cima do histórico, que só sai da tela depois que ela chegou.
@@ -82,12 +83,7 @@ export function ChatOverlay({ className }: { className?: string }) {
               aria-hidden="true"
               className="mt-2.5 mb-0.5 h-1 w-10 shrink-0 self-center rounded-[2px] bg-line-strong md:hidden"
             />
-            <div className="flex min-h-0 grow flex-col lg:hidden">
-              <ChatSheetBody />
-            </div>
-            <div className="hidden min-h-0 grow flex-col lg:flex">
-              <ChatPanelBody mode="overlay" />
-            </div>
+            {isDesktop ? <ChatPanelBody mode="overlay" /> : <ChatSheetBody />}
           </section>
         )}
       </Presence>

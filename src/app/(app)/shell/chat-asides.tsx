@@ -6,6 +6,7 @@ import { PANEL_EXIT_MS, Presence, useStaysUnder } from "@/components/ui/presence
 import { CHAT_WIDTH, HISTORY_WIDTH } from "@/features/conversas/chat-sizes";
 import { ChatPanel } from "@/features/conversas/components/chat-panel";
 import { HistoryPanel } from "@/features/conversas/components/history-panel";
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,6 +31,8 @@ export function HistoryAside({ className }: { className?: string }) {
  * para a direita enquanto o lugar volta à largura do histórico.
  */
 export function DockedChat({ isOpen, className }: { isOpen: boolean; className?: string }) {
+  // Abaixo de 1600 px este painel fica escondido e a conversa abre por cima.
+  const isWide = useMediaQuery(WIDE_DESKTOP_QUERY);
   const isHistoryShown = useStaysUnder(isOpen);
   // Depois de uma conversa, o histórico volta parado (sem a cascata da lista).
   const [cameFromChat, setCameFromChat] = useState(isOpen);
@@ -53,7 +56,7 @@ export function DockedChat({ isOpen, className }: { isOpen: boolean; className?:
       <Presence show={isOpen} exitMs={PANEL_EXIT_MS}>
         {isOpen && (
           <div data-motion="panel" className={cn("absolute inset-y-0 right-0 z-10", CHAT_WIDTH)}>
-            <ChatPanel />
+            {isWide && <ChatPanel />}
           </div>
         )}
       </Presence>

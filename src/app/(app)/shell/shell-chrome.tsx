@@ -5,6 +5,7 @@ import { ChatFab } from "@/components/layout/chat-fab";
 import { PANEL_EXIT_MS, Presence } from "@/components/ui/presence";
 import { ChatOverlay } from "@/features/conversas/components/chat-overlay";
 import { HistoryHandle } from "@/features/conversas/components/history-handle";
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks/use-media-query";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,9 @@ export function ShellChrome({ chat }: { chat: ChatLayout }) {
   const { config, isOpen, hasAside, isAsideHidden, hasTabletHandle } = chat;
   // A conversa fixa do Relatório no tablet é um exemplo do protótipo; com login, o chat comum.
   const { live } = useSession();
+  // Com a conversa no painel fixo, a de cima nem é montada (e vice-versa).
+  const isWide = useMediaQuery(WIDE_DESKTOP_QUERY);
+  const isOverlayOpen = isOpen && !(hasAside && isWide);
 
   return (
     <>
@@ -39,8 +43,8 @@ export function ShellChrome({ chat }: { chat: ChatLayout }) {
         {hasAside && <DockedChat isOpen={isOpen} className="hidden xl:block" />}
       </Presence>
       {/* O chat por cima entra deslizando da direita e, ao fechar, sai pelo mesmo caminho. */}
-      <Presence show={isOpen} exitMs={PANEL_EXIT_MS}>
-        {isOpen && <ChatOverlay className={hasAside ? "xl:hidden" : undefined} />}
+      <Presence show={isOverlayOpen} exitMs={PANEL_EXIT_MS}>
+        {isOverlayOpen && <ChatOverlay className={hasAside ? "xl:hidden" : undefined} />}
       </Presence>
       {/* O chat abre pelo atalho da borda direita (o mesmo do Início) em todas as telas. */}
       <Presence show={isAsideHidden} exitMs={PANEL_EXIT_MS}>
