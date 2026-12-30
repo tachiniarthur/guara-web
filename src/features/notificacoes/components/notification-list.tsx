@@ -1,122 +1,99 @@
 import type { ReactNode } from "react";
 
-import { ErrorBlock, StateSwap, TileErrorBlock } from "@/components/states/state-block";
-import { ButtonLink } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { cn } from "@/lib/utils";
+import { ErrorBlock, FilterEmptyBlock, StateBlock } from "@/components/states/state-block";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 
-import type { AppNotification, NotificationTone } from "../data";
+import { TOPICS } from "../topics";
+import type { Notifications } from "../use-notifications";
+import { NotificationCard } from "./notification-card";
 
-const tones: Record<NotificationTone, string> = {
-  urucum: "bg-urucum-bg text-urucum",
-  tucano: "bg-tucano-bg text-tucano",
-  arara: "bg-arara-bg text-arara",
-  neutral: "bg-shade text-mist",
-};
+/** Altura do cartão que ocupa o lugar da lista vazia ou que falhou. */
+const REPLACEMENT_CLASS = "min-h-62 justify-center";
 
-/**
- * Avisos em cartões: ícone no tom do aviso, texto, ação e o ponto de não lida. No erro, cada
- * cartão mostra o aviso de falha no lugar do conteúdo, com a mesma altura.
- */
-export function NotificationList({
-  items,
-  failed,
-}: {
-  items: AppNotification[];
-  failed?: boolean;
-}) {
-  return (
-    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-      {items.map((item) => (
-        <li
-          key={item.id}
-          className={cn(
-            "flex items-center gap-3.5 rounded-bubble border border-line px-4 py-3.5",
-            item.nova ? "bg-card" : "bg-transparent",
-          )}
-        >
-          <StateSwap
-            replacement={
-              failed && (
-                <>
-                  <TileErrorBlock className="@tab:hidden" />
-                  <ErrorBlock compact className="hidden @tab:flex" />
-                </>
-              )
-            }
-            className="grow flex-row items-center gap-3.5 self-stretch"
-            overlayClassName="items-center"
-          >
-            <NotificationContent item={item} />
-          </StateSwap>
-        </li>
-      ))}
-    </ul>
+/** Os avisos novos, os anteriores e "Ver mais"; vazio, filtro sem nada e erro no mesmo lugar. */
+export function NotificationList({ notifications }: { notifications: Notifications }) {
+  const { items, topic, setTopic, summary, markRead } = notifications;
+  if (notifications.hasFailed) {
+    return (
+      <Panel className={REPLACEMENT_CLASS}>
+        <ErrorBlock />
+      </Panel>
+    );
+  }
+  if (!items) return <Panel aria-busy="true" className={REPLACEMENT_CLASS} />;
+  if (items.length === 0) {
+    return (
+      <Panel className={REPLACEMENT_CLASS}>
+        {topic === "all" ? (
+          <NothingYet />
+        ) : (
+          <NothingInTopic topic={topic} onClear={() => setTopic("all")} />
+        )}
+      </Panel>
+    );
+  }
+
+  const fresh = items.filter((item) => item.isUnread);
+  const older = items.filter((item) => !item.isUnread);
+  // No filtro, a API só conta as novas de todos os assuntos: mostrar o total confundiria.
+  const freshTitle = topic === "all" && summary ? `Novas · ${summary.unreadCount}` : "Novas";
+  const toCard = (item: (typeof items)[number]) => (
+    <NotificationCard key={item.id} item={item} onOpen={() => markRead(item.id)} />
   );
-}
-
-function NotificationContent({ item }: { item: AppNotification }) {
   return (
     <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-xl",
-          tones[item.tom],
-        )}
-      >
-        <Icon name={item.icone} />
-      </span>
-      <span className="flex min-w-0 grow flex-col gap-0.5 leading-[1.4]">
-        <strong className="text-15">{item.titulo}</strong>
-        <span className="text-13 text-mist">{item.texto}</span>
-        <span className="text-12 text-caption">{item.meta}</span>
-      </span>
-      {item.acao && (
-        <ButtonLink href={item.acao.href} variant="secondary" size="sm">
-          <span>{item.acao.label}</span>
-        </ButtonLink>
-      )}
-      {item.nova && (
-        <span aria-label="Não lida" className="size-2.5 shrink-0 rounded-full bg-tucano" />
+      {fresh.length > 0 && <Group title={freshTitle}>{fresh.map(toCard)}</Group>}
+      {older.length > 0 && <Group title="Anteriores">{older.map(toCard)}</Group>}
+      {notifications.hasMore && (
+        <Button
+          variant="secondary"
+          size="md"
+          className="self-center"
+          disabled={notifications.isLoadingMore}
+          onClick={notifications.loadMore}
+        >
+          <span>{notifications.isLoadingMore ? "Carregando…" : "Ver mais"}</span>
+        </Button>
       )}
     </>
   );
 }
 
-/** Cartão único no lugar da lista: "Tudo em dia" (vazio) ou "Nada com esse filtro". */
-export function NotificationCard({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col rounded-bubble border border-line bg-card px-4 py-3.5",
-        className,
-      )}
-    >
-      {children}
-    </div>
+    <section className="flex flex-col gap-3">
+      <h2 className="m-0 text-12 font-extrabold tracking-[.1em] text-caption uppercase">{title}</h2>
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{children}</ul>
+    </section>
   );
 }
 
-export function NotificationGroupTitle({
-  children,
-  className,
-}: {
-  children: string;
-  className?: string;
-}) {
+function NothingYet() {
   return (
-    <h2
-      data-skeleton-skip=""
-      className={cn("m-0 text-12 font-extrabold tracking-[.1em] text-caption uppercase", className)}
+    <StateBlock
+      icon="check"
+      title="Tudo em dia"
+      action={
+        <ButtonLink href="/configuracoes" size="md">
+          <span>Escolher como receber</span>
+        </ButtonLink>
+      }
     >
-      {children}
-    </h2>
+      Você não tem notificações. Avisos de tetos, preços e compras fora do padrão aparecem aqui.
+    </StateBlock>
+  );
+}
+
+function NothingInTopic({
+  topic,
+  onClear,
+}: {
+  topic: Notifications["topic"];
+  onClear: () => void;
+}) {
+  const label = TOPICS.find(({ value }) => value === topic)?.label;
+  return (
+    <FilterEmptyBlock onClear={onClear}>{`Nenhuma notificação de ${label}.`}</FilterEmptyBlock>
   );
 }
