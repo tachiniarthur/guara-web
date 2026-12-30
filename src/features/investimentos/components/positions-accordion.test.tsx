@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import { EMPTY_INVESTIMENTOS, InvestimentosDataProvider } from "../context";
@@ -72,14 +73,16 @@ describe("Posições em accordion por classe", () => {
 
   it("com erro, a faixa não vira botão (o Tentar de novo não fica dentro de outro botão)", () => {
     const { container } = render(
-      <ClassBanner
-        classe="Renda fixa"
-        total="R$ 22.222,10"
-        percentual="46%"
-        failed
-        expanded
-        onToggle={() => {}}
-      />,
+      <QueryClientProvider client={new QueryClient()}>
+        <ClassBanner
+          classe="Renda fixa"
+          total="R$ 22.222,10"
+          percentual="46%"
+          failed
+          expanded
+          onToggle={() => {}}
+        />
+      </QueryClientProvider>,
     );
     expect(screen.queryByRole("button", { name: /Renda fixa/ })).not.toBeInTheDocument();
     expect(container.querySelector("button button")).toBeNull();
