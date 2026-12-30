@@ -38,9 +38,13 @@ export function ConfirmDialog({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    panel.current?.querySelector<HTMLElement>("a, button")?.focus();
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  // Só ao abrir: `onClose` muda a cada render, e o foco não pode sair do campo em uso.
+  useEffect(() => {
+    panel.current?.querySelector<HTMLElement>("a, button")?.focus();
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50">
