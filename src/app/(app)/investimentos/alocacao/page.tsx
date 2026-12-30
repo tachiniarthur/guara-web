@@ -26,7 +26,7 @@ import {
   useAllocation,
   type PortfolioAllocation,
 } from "@/features/alocacao/live";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { MataCard } from "@/components/ui/mata-card";
 import { useHoldings } from "@/features/investimentos/posicoes";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/icon";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { cn } from "@/lib/utils";
 
 /** Botão redondo de conversa do mobile, nas telas sem barra inferior. */

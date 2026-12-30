@@ -11,7 +11,7 @@ import { AddChip, FilterChips } from "@/components/ui/filter-chips";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink, iconButtonVariants } from "@/components/ui/icon-button";
 import { useSession } from "@/features/acesso/session";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { ExportDialogs } from "@/features/relatorio/components/export-dialogs";
 import { ExportMenu } from "@/features/relatorio/components/export-menu";
 import {

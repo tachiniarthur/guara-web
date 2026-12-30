@@ -18,7 +18,7 @@ import {
   OffTargetSummary,
 } from "@/features/alocacao/components/class-allocation";
 import { donutSizes } from "@/features/alocacao/components/donut";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { cn } from "@/lib/utils";
 
 import { useInvestimentosData, usePerformancePeriod } from "../context";

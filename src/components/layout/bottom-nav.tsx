@@ -7,7 +7,7 @@ import { CountBadge } from "@/components/ui/count-badge";
 import { Icon } from "@/components/ui/icon";
 import { useSession } from "@/features/acesso/session";
 import { useUser } from "@/features/usuario/live";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { bottomNav, isActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 

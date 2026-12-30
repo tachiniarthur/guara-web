@@ -8,7 +8,7 @@ import { Field, FieldHint, FieldLabel, TextInput } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ToggleChips } from "@/components/ui/toggle-chips";
-import { OpenChat } from "@/features/conversas/components/open-chat";
+import { OpenChat } from "@/components/chat/open-chat";
 import { cn } from "@/lib/utils";
 
 import type { DetailSection, PremiseField, Simulation, Tip, Tone } from "../data";
