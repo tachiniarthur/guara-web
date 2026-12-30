@@ -539,6 +539,155 @@ export type InvestorProfileDtoOutput = {
   createdAt: string;
 };
 
+export type ChatUsageDtoOutput = {
+  /**
+   * Dia de São Paulo
+   */
+  day: string;
+  usedTokens: number;
+  limitTokens: number;
+  remainingTokens: number;
+};
+
+export type ChatSearchDtoOutput = {
+  data: Array<{
+    conversationId: string;
+    conversationTitle: string;
+    messageId: string;
+    role: "user" | "assistant";
+    /**
+     * Trecho com os termos entre « e »
+     */
+    snippet: string;
+    createdAt: string;
+    /**
+     * "14:32", "ontem", "terça" ou "3 out"
+     */
+    createdLabel: string;
+  }>;
+};
+
+export type ConversationListDtoOutput = {
+  data: Array<{
+    id: string;
+    title: string;
+    /**
+     * Período da última mensagem, para agrupar o histórico
+     */
+    group: {
+      /**
+       * "today", "yesterday", "week" ou o mês ("2026-10")
+       */
+      key: string;
+      /**
+       * "Hoje", "Esta semana", "Outubro", "Outubro de 2025"
+       */
+      label: string;
+    };
+    /**
+     * "14:32", "ontem", "terça" ou "3 out"
+     */
+    lastMessageLabel: string;
+    /**
+     * Quando começou: "Hoje, 14:32"
+     */
+    startedLabel: string;
+    lastMessageAt: string;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  nextCursor: string | null;
+};
+
+export type CreateConversationDto = {
+  /**
+   * Padrão: o começo da primeira mensagem
+   */
+  title?: string;
+};
+
+export type ConversationDtoOutput = {
+  id: string;
+  title: string;
+  /**
+   * Período da última mensagem, para agrupar o histórico
+   */
+  group: {
+    /**
+     * "today", "yesterday", "week" ou o mês ("2026-10")
+     */
+    key: string;
+    /**
+     * "Hoje", "Esta semana", "Outubro", "Outubro de 2025"
+     */
+    label: string;
+  };
+  /**
+   * "14:32", "ontem", "terça" ou "3 out"
+   */
+  lastMessageLabel: string;
+  /**
+   * Quando começou: "Hoje, 14:32"
+   */
+  startedLabel: string;
+  lastMessageAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UpdateConversationDto = {
+  title: string;
+};
+
+/**
+ * Da mais nova para a mais antiga
+ */
+export type ChatMessageListDtoOutput = {
+  data: Array<{
+    id: string;
+    conversationId: string;
+    role: "user" | "assistant";
+    blocks: Array<
+      | {
+          type: "text";
+          text: string;
+        }
+      | {
+          type: "tool_call";
+          /**
+           * Consulta feita pelo Guará (ex.: list_goals)
+           */
+          name: string;
+          /**
+           * O que ele consultou, em português ("suas metas")
+           */
+          label: string;
+        }
+      | {
+          type: "notice";
+          /**
+           * Aviso do Guará (limite, interrupção, erro), não do modelo
+           */
+          text: string;
+        }
+    >;
+    /**
+     * Texto puro (do usuário ou do modelo)
+     */
+    text: string;
+    /**
+     * complete; interrupted: a conexão caiu no meio (texto parcial); truncated: passou do tamanho máximo; limit_reached: limite de consultas por mensagem ou teto diário; refused: o modelo recusou; error: falha ao responder
+     */
+    status: "complete" | "interrupted" | "truncated" | "limit_reached" | "refused" | "error";
+    createdAt: string;
+  }>;
+  nextCursor: string | null;
+};
+
+export type SendChatMessageDto = {
+  content: string;
+};
+
 export type HomeScreenDtoOutput = {
   generatedAt: string;
   /**
@@ -5316,6 +5465,166 @@ export type InvestorProfileControllerPreviewResponses = {
 
 export type InvestorProfileControllerPreviewResponse =
   InvestorProfileControllerPreviewResponses[keyof InvestorProfileControllerPreviewResponses];
+
+export type ChatControllerUsageData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/chat/usage";
+};
+
+export type ChatControllerUsageResponses = {
+  default: ChatUsageDtoOutput;
+};
+
+export type ChatControllerUsageResponse =
+  ChatControllerUsageResponses[keyof ChatControllerUsageResponses];
+
+export type ChatControllerSearchData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Busca em português (aceita "frase" e -termo)
+     */
+    q: string;
+    limit?: number;
+  };
+  url: "/v1/chat/search";
+};
+
+export type ChatControllerSearchResponses = {
+  default: ChatSearchDtoOutput;
+};
+
+export type ChatControllerSearchResponse =
+  ChatControllerSearchResponses[keyof ChatControllerSearchResponses];
+
+export type ChatControllerListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+    /**
+     * Itens por página
+     */
+    limit?: number;
+  };
+  url: "/v1/chat/conversations";
+};
+
+export type ChatControllerListResponses = {
+  default: ConversationListDtoOutput;
+};
+
+export type ChatControllerListResponse =
+  ChatControllerListResponses[keyof ChatControllerListResponses];
+
+export type ChatControllerCreateData = {
+  body: CreateConversationDto;
+  path?: never;
+  query?: never;
+  url: "/v1/chat/conversations";
+};
+
+export type ChatControllerCreateResponses = {
+  201: ConversationDtoOutput;
+};
+
+export type ChatControllerCreateResponse =
+  ChatControllerCreateResponses[keyof ChatControllerCreateResponses];
+
+export type ChatControllerRemoveData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/chat/conversations/{id}";
+};
+
+export type ChatControllerRemoveResponses = {
+  204: void;
+};
+
+export type ChatControllerRemoveResponse =
+  ChatControllerRemoveResponses[keyof ChatControllerRemoveResponses];
+
+export type ChatControllerGetData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/chat/conversations/{id}";
+};
+
+export type ChatControllerGetResponses = {
+  default: ConversationDtoOutput;
+};
+
+export type ChatControllerGetResponse =
+  ChatControllerGetResponses[keyof ChatControllerGetResponses];
+
+export type ChatControllerRenameData = {
+  body: UpdateConversationDto;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/chat/conversations/{id}";
+};
+
+export type ChatControllerRenameResponses = {
+  default: ConversationDtoOutput;
+};
+
+export type ChatControllerRenameResponse =
+  ChatControllerRenameResponses[keyof ChatControllerRenameResponses];
+
+export type ChatControllerMessagesData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: {
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+    /**
+     * Itens por página
+     */
+    limit?: number;
+  };
+  url: "/v1/chat/conversations/{id}/messages";
+};
+
+export type ChatControllerMessagesResponses = {
+  default: ChatMessageListDtoOutput;
+};
+
+export type ChatControllerMessagesResponse =
+  ChatControllerMessagesResponses[keyof ChatControllerMessagesResponses];
+
+export type ChatControllerSendData = {
+  body: SendChatMessageDto;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/chat/conversations/{id}/messages";
+};
+
+export type ChatControllerSendResponses = {
+  /**
+   * text/event-stream (veja a descrição)
+   */
+  200: unknown;
+};
 
 export type HomeScreenControllerGetData = {
   body?: never;

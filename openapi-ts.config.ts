@@ -16,6 +16,7 @@ const TAGS = [
   "onboarding",
   "investor-profile",
   "notifications",
+  "chat",
 ];
 
 /**

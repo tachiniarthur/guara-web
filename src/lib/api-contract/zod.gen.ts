@@ -365,6 +365,106 @@ export const zInvestorProfileDtoOutput = z.object({
   createdAt: z.iso.datetime(),
 });
 
+export const zChatUsageDtoOutput = z.object({
+  day: z.iso.date(),
+  usedTokens: z.int(),
+  limitTokens: z.int(),
+  remainingTokens: z.int(),
+});
+
+export const zChatSearchDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      conversationId: z.uuid(),
+      conversationTitle: z.string(),
+      messageId: z.uuid(),
+      role: z.enum(["user", "assistant"]),
+      snippet: z.string(),
+      createdAt: z.iso.datetime(),
+      createdLabel: z.string(),
+    }),
+  ),
+});
+
+export const zConversationListDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      title: z.string(),
+      group: z.object({
+        key: z.string(),
+        label: z.string(),
+      }),
+      lastMessageLabel: z.string(),
+      startedLabel: z.string(),
+      lastMessageAt: z.iso.datetime(),
+      createdAt: z.iso.datetime(),
+      updatedAt: z.iso.datetime(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
+export const zCreateConversationDto = z.object({
+  title: z.string().min(1).max(80).optional(),
+});
+
+export const zConversationDtoOutput = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  group: z.object({
+    key: z.string(),
+    label: z.string(),
+  }),
+  lastMessageLabel: z.string(),
+  startedLabel: z.string(),
+  lastMessageAt: z.iso.datetime(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const zUpdateConversationDto = z.object({
+  title: z.string().min(1).max(80),
+});
+
+/**
+ * Da mais nova para a mais antiga
+ */
+export const zChatMessageListDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      conversationId: z.uuid(),
+      role: z.enum(["user", "assistant"]),
+      blocks: z.array(
+        z.union([
+          z.object({
+            type: z.enum(["text"]),
+            text: z.string(),
+          }),
+          z.object({
+            type: z.enum(["tool_call"]),
+            name: z.string(),
+            label: z.string(),
+          }),
+          z.object({
+            type: z.enum(["notice"]),
+            text: z.string(),
+          }),
+        ]),
+      ),
+      text: z.string(),
+      status: z.enum(["complete", "interrupted", "truncated", "limit_reached", "refused", "error"]),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
+export const zSendChatMessageDto = z.object({
+  content: z.string().min(1).max(4000),
+});
+
 export const zHomeScreenDtoOutput = z.object({
   generatedAt: z.iso.datetime(),
   hasAccounts: z.boolean(),
@@ -3431,6 +3531,63 @@ export const zInvestorProfileControllerSubmitResponse = zInvestorProfileDtoOutpu
 export const zInvestorProfileControllerPreviewBody = zPreviewInvestorProfileDto;
 
 export const zInvestorProfileControllerPreviewResponse = zInvestorProfilePreviewDtoOutput;
+
+export const zChatControllerUsageResponse = zChatUsageDtoOutput;
+
+export const zChatControllerSearchQuery = z.object({
+  q: z.string().min(2).max(200),
+  limit: z.int().gte(1).lte(50).optional().default(20),
+});
+
+export const zChatControllerSearchResponse = zChatSearchDtoOutput;
+
+export const zChatControllerListQuery = z.object({
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.int().gte(1).lte(100).optional().default(20),
+});
+
+export const zChatControllerListResponse = zConversationListDtoOutput;
+
+export const zChatControllerCreateBody = zCreateConversationDto;
+
+export const zChatControllerCreateResponse = zConversationDtoOutput;
+
+export const zChatControllerRemovePath = z.object({
+  id: z.uuid(),
+});
+
+export const zChatControllerRemoveResponse = z.void();
+
+export const zChatControllerGetPath = z.object({
+  id: z.uuid(),
+});
+
+export const zChatControllerGetResponse = zConversationDtoOutput;
+
+export const zChatControllerRenameBody = zUpdateConversationDto;
+
+export const zChatControllerRenamePath = z.object({
+  id: z.uuid(),
+});
+
+export const zChatControllerRenameResponse = zConversationDtoOutput;
+
+export const zChatControllerMessagesPath = z.object({
+  id: z.uuid(),
+});
+
+export const zChatControllerMessagesQuery = z.object({
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.int().gte(1).lte(100).optional().default(20),
+});
+
+export const zChatControllerMessagesResponse = zChatMessageListDtoOutput;
+
+export const zChatControllerSendBody = zSendChatMessageDto;
+
+export const zChatControllerSendPath = z.object({
+  id: z.uuid(),
+});
 
 export const zHomeScreenControllerGetResponse = zHomeScreenDtoOutput;
 

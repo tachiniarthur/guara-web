@@ -127,11 +127,7 @@ function isForm(pathname: string) {
 }
 
 /** Como o app shell se comporta em cada rota (segue os protótipos de cada tela). */
-export function shellConfig(pathname: string, options: { novo?: boolean } = {}): ShellConfig {
-  // Usuário novo (`?estado=novo`): sem bancos nem conversas, não há painel de conversas.
-  if (options.novo && ["/", "/gastos", "/investimentos"].includes(pathname)) {
-    return { aside: false, fab: true, bottomNav: true, mobileFab: false };
-  }
+export function shellConfig(pathname: string): ShellConfig {
   if (pathname === "/") return { aside: "home", fab: true, bottomNav: true, mobileFab: false };
   if (pathname === "/conversas/historico") {
     return { aside: false, fab: false, bottomNav: true, mobileFab: false };

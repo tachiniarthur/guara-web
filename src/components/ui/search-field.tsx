@@ -14,6 +14,9 @@ type SearchFieldProps = {
   defaultValue?: string;
   /** Texto do campo, quando quem usa controla a busca. */
   value?: string;
+  maxLength?: number;
+  /** Começa com o cursor no campo (quando a pessoa acabou de abrir a busca). */
+  autoFocus?: boolean;
   className?: string;
   inputClassName?: string;
   onValueChange?: (value: string) => void;
@@ -27,6 +30,8 @@ export function SearchField({
   name,
   defaultValue,
   value,
+  maxLength,
+  autoFocus,
   className,
   inputClassName,
   onValueChange,
@@ -58,6 +63,8 @@ export function SearchField({
         placeholder={placeholder ?? label}
         defaultValue={value === undefined ? defaultValue : undefined}
         value={value}
+        maxLength={maxLength}
+        autoFocus={autoFocus}
         onChange={onValueChange && ((event) => onValueChange(event.target.value))}
         className={cn(
           "w-full rounded-full border border-line-strong bg-field px-3.5 text-sand",

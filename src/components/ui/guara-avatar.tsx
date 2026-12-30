@@ -1,4 +1,4 @@
-import { guara } from "@/features/guara/identity";
+import { guara } from "@/lib/guara";
 import { rem } from "@/lib/rem";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ type GuaraAvatarProps = {
 
 /** Retrato do Lobo Guará (a logo). Decorativo: o nome vem sempre escrito ao lado. */
 export function GuaraAvatar({ size, variant = "brush", className }: GuaraAvatarProps) {
-  const { anel, retrato } = guara;
+  const { ringColor, portrait } = guara;
 
   if (variant === "ring") {
     return (
@@ -43,11 +43,11 @@ export function GuaraAvatar({ size, variant = "brush", className }: GuaraAvatarP
           width: rem(size),
           height: rem(size),
           padding: size >= 42 ? 3 : 2,
-          background: anel,
+          background: ringColor,
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- retrato pequeno e estático */}
-        <img src={retrato} alt="" className="block size-full rounded-full object-cover" />
+        <img src={portrait} alt="" className="block size-full rounded-full object-cover" />
       </span>
     );
   }
@@ -59,13 +59,13 @@ export function GuaraAvatar({ size, variant = "brush", className }: GuaraAvatarP
       style={{ width: rem(size), height: rem(size) }}
     >
       <svg width="100%" height="100%" viewBox="0 0 100 100" className="block shrink-0">
-        <circle cx="50" cy="50" r="49" fill={anel} />
+        <circle cx="50" cy="50" r="49" fill={ringColor} />
         <path d={RING_A} fill="none" stroke="#F2EFE6" strokeWidth=".6" opacity=".9" />
         <path d={RING_B} fill="none" stroke="#F2EFE6" strokeWidth=".6" opacity=".9" />
       </svg>
       {/* eslint-disable-next-line @next/next/no-img-element -- retrato pequeno e estático */}
       <img
-        src={retrato}
+        src={portrait}
         alt=""
         className="absolute top-[6%] left-[6%] block size-[88%] rounded-full object-cover"
       />

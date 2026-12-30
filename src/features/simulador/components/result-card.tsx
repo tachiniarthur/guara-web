@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PanelHeader } from "@/components/ui/panel";
 import { TextParts } from "@/components/ui/text-parts";
-import { guara } from "@/features/guara/identity";
+import { guara } from "@/lib/guara";
 import { cn } from "@/lib/utils";
 
 import type { SimulationResult } from "../simulator-screen";
@@ -66,7 +66,7 @@ export function ResultCard({
           className={cn(buttonVariants({ variant: "ghost", size: "md" }), "hover:bg-transparent")}
         >
           <Icon name="chat" size={18} />
-          <span>Conversar com o {guara.curto}</span>
+          <span>Conversar com o {guara.shortName}</span>
         </OpenChat>
       </div>
       <p className="m-0 text-12 text-caption">{result.disclaimer}</p>

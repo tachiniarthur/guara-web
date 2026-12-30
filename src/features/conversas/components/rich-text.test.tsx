@@ -9,7 +9,15 @@ describe("texto do Guará", () => {
       { kind: "h", text: "Resumo" },
       { kind: "p", lines: ["Oi.", "Tudo certo."] },
       { kind: "ul", items: ["um", "dois"] },
-      { kind: "ol", items: ["primeiro"] },
+      { kind: "ol", items: ["primeiro"], start: 1 },
+    ]);
+  });
+
+  it("continua a numeração de uma lista cortada por outro texto", () => {
+    expect(parseBlocks("1. um\n- detalhe\n2. dois\n3. três")).toEqual([
+      { kind: "ol", items: ["um"], start: 1 },
+      { kind: "ul", items: ["detalhe"] },
+      { kind: "ol", items: ["dois", "três"], start: 2 },
     ]);
   });
 

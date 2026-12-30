@@ -1,6 +1,6 @@
-import { ConversaNovaScreen } from "./conversas-screen";
+import { ConversationView } from "@/features/conversas/components/conversation-view";
 
-/** Gerada no build (sem `searchParams`): pré-carregada pelos links e servida da borda. */
+/** Uma conversa nova, criada na primeira pergunta. */
 export default function ConversaNovaPage() {
-  return <ConversaNovaScreen />;
+  return <ConversationView conversationId={null} />;
 }

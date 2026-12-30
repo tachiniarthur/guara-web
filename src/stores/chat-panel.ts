@@ -17,6 +17,8 @@ type ChatPanelState = {
   historyHidden: boolean;
   /** Texto inicial do campo (ex.: uma pergunta sugerida). */
   draft: string;
+  /** Última tela aberta fora das páginas de conversa, para onde volta o "Sair da tela cheia". */
+  lastScreen: string;
 
   openConversation: (id: string) => void;
   /** Abre a conversa atual (ou a última aberta). */
@@ -30,6 +32,8 @@ type ChatPanelState = {
   hideHistory: () => void;
   /** Traz o histórico de volta à direita (o atalho na borda da tela). */
   restoreHistory: () => void;
+  /** A pessoa abriu outra tela do app (com os parâmetros do endereço). */
+  setLastScreen: (path: string) => void;
   /** Ao sair da conta: nada da conversa anterior fica aberto. */
   reset: () => void;
 };
@@ -39,6 +43,7 @@ const initial = {
   view: "chat",
   conversationId: null,
   draft: "",
+  lastScreen: "/",
   historyHidden: false,
 } as const;
 
@@ -56,5 +61,6 @@ export const useChatPanel = create<ChatPanelState>((set) => ({
   close: () => set({ open: false, view: "chat" }),
   hideHistory: () => set({ open: false, view: "chat", historyHidden: true }),
   restoreHistory: () => set({ historyHidden: false }),
+  setLastScreen: (path) => set({ lastScreen: path }),
   reset: () => set(initial),
 }));

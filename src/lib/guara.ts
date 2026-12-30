@@ -5,10 +5,10 @@
  */
 export const guara = {
   /** Nome completo, usado ao lado do retrato. */
-  nome: "Lobo Guará",
+  name: "Lobo Guará",
   /** Nome curto, no meio das frases ("O Guará viu…"). */
-  curto: "Guará",
-  retrato: "/images/marca/logo-guara.png",
+  shortName: "Guará",
+  portrait: "/images/marca/logo-guara.png",
   /** Fundo do retrato (verde-mata da logo). */
-  anel: "#1B4535",
+  ringColor: "#1B4535",
 } as const;

@@ -4,11 +4,13 @@ import { cn } from "@/lib/utils";
 
 type Block =
   | { kind: "p"; lines: string[] }
-  | { kind: "ul" | "ol"; items: string[] }
+  | { kind: "ul"; items: string[] }
+  /** `start`: o número do primeiro item (uma lista cortada por outro texto continua a contagem). */
+  | { kind: "ol"; items: string[]; start: number }
   | { kind: "h"; text: string };
 
 const BULLET = /^\s*[-*•]\s+/;
-const NUMBERED = /^\s*\d+[.)]\s+/;
+const NUMBERED = /^\s*(\d+)[.)]\s+/;
 const HEADING = /^\s*#{1,6}\s+/;
 
 /** Parágrafos, listas e títulos do texto do Guará (o pouco de Markdown que o modelo usa). */
@@ -22,11 +24,14 @@ export function parseBlocks(text: string): Block[] {
     }
     if (HEADING.test(line)) {
       blocks.push({ kind: "h", text: line.replace(HEADING, "") });
-    } else if (BULLET.test(line) || NUMBERED.test(line)) {
-      const kind = BULLET.test(line) ? "ul" : "ol";
-      const item = line.replace(kind === "ul" ? BULLET : NUMBERED, "");
-      if (last?.kind === kind) last.items.push(item);
-      else blocks.push({ kind, items: [item] });
+    } else if (BULLET.test(line)) {
+      const item = line.replace(BULLET, "");
+      if (last?.kind === "ul") last.items.push(item);
+      else blocks.push({ kind: "ul", items: [item] });
+    } else if (NUMBERED.test(line)) {
+      const item = line.replace(NUMBERED, "");
+      if (last?.kind === "ol") last.items.push(item);
+      else blocks.push({ kind: "ol", items: [item], start: Number(NUMBERED.exec(line)?.[1]) });
     } else if (last?.kind === "p") {
       last.lines.push(line);
     } else {
@@ -90,6 +95,7 @@ export function RichText({
         return (
           <List
             key={i}
+            start={block.kind === "ol" ? block.start : undefined}
             className={cn(
               "m-0 flex flex-col gap-1 pl-5",
               List === "ul" ? "list-disc" : "list-decimal",

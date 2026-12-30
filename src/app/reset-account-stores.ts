@@ -1,4 +1,4 @@
-import { resetChatStream } from "@/features/conversas/stream";
+import { resetChatTurns } from "@/features/conversas/chat-turns";
 import { useChatPanel } from "@/stores/chat-panel";
 import { useGoalDraft } from "@/stores/goal-draft";
 import { useOnboardingBanks } from "@/stores/onboarding-banks";
@@ -19,6 +19,6 @@ export function resetAccountStores(): void {
   useProfileAnswers.persist.clearStorage();
   useOnboardingBanks.persist.clearStorage();
   useGoalDraft.setState({ draft: null });
-  resetChatStream();
+  resetChatTurns();
   useChatPanel.getState().reset();
 }

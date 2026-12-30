@@ -1,89 +1,49 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButtonLink } from "@/components/ui/icon-button";
-import { useSession } from "@/lib/session";
 
 import { useConversation } from "../api";
-import { startedLabel } from "../format";
-import { useChatSend } from "../stream";
-import { QuickPrompts } from "./chat-composer";
-import { ChatThread, useThreadTick } from "./chat-thread";
-import { ConversationMenu, ExitFullscreenButton } from "./conversation-actions";
-import { ConversationList } from "./conversation-list";
-import { ConversationSearch, useDebounced } from "./conversation-search";
+import { AI_DISCLAIMER, conversationHeading } from "../conversation-heading";
+import { useAskGuara } from "../use-ask-guara";
+import { useScrollToLatest } from "../use-scroll-to-latest";
+import { ChatThread } from "./chat-thread";
+import { ConversationMenu } from "./conversation-menu";
+import { ConversationsColumn } from "./conversations-column";
+import { ExitFullscreenButton } from "./exit-fullscreen-button";
 import { MessageComposer } from "./message-composer";
-
-/** Lista de conversas à esquerda (desktop). */
-function ConversationsColumn({ currentId }: { currentId: string | null }) {
-  const [query, setQuery] = useState("");
-  const debounced = useDebounced(query);
-  return (
-    <section
-      aria-label="Lista de conversas"
-      className="scrollbar-none hidden h-dvh w-[18.75rem] shrink-0 flex-col gap-3.5 overflow-y-auto border-r border-line bg-card px-3.5 py-6 @desk:flex"
-    >
-      <div className="flex items-center justify-between px-1.5">
-        <h2 className="m-0 font-display text-22 font-bold tracking-[-0.01em]">Conversas</h2>
-        <IconButtonLink
-          href="/conversas"
-          icon="plus"
-          label="Nova conversa"
-          variant="forest"
-          size="sm"
-        />
-      </div>
-      <ConversationSearch
-        id="busca-conversas-lista"
-        value={query}
-        onChange={setQuery}
-        inputClassName="h-11 pr-3 text-14"
-        iconClassName="top-3"
-      />
-      <div className="flex flex-col gap-1">
-        <ConversationList
-          currentId={currentId}
-          query={debounced}
-          groupClassName="contents"
-          headingClassName="mt-2 mb-1"
-        />
-      </div>
-    </section>
-  );
-}
+import { QuickPrompts } from "./quick-prompts";
 
 /** Conversa aberta em tela cheia (ou uma conversa nova, com `conversationId` nulo). */
 export function ConversationView({ conversationId }: { conversationId: string | null }) {
   const router = useRouter();
-  const { live } = useSession();
-  const send = useChatSend();
-  const conversation = useConversation(live ? conversationId : null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const tick = useThreadTick(conversationId);
-
-  // A primeira pergunta cria a conversa: o endereço passa a ser o dela (sem recarregar).
-  const onCreated = (id: string) => router.replace(`/conversas/${id}`);
-  const ask = (text: string) => void send(conversationId, text, { onCreated });
+  const askGuara = useAskGuara();
+  const conversation = useConversation(conversationId);
+  const listRef = useScrollToLatest(conversationId);
+  const isOnScreen = useRef(false);
 
   useEffect(() => {
-    const list = scrollRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [tick]);
+    isOnScreen.current = true;
+    return () => {
+      isOnScreen.current = false;
+    };
+  }, []);
 
-  const title = conversationId ? (conversation.data?.title ?? "Conversa") : "Nova conversa";
-  const subtitle = conversation.data
-    ? startedLabel(conversation.data.createdAt, new Date())
-    : conversationId
-      ? ""
-      : "Ainda sem mensagens";
-  const menu = conversationId && conversation.data && (
+  /** A primeira pergunta cria a conversa: o endereço passa a ser o dela, se a tela ainda é esta. */
+  const showCreated = (id: string) => {
+    if (isOnScreen.current) router.replace(`/conversas/${id}`);
+  };
+  const ask = (question: string) => askGuara(conversationId, question, { onCreated: showCreated });
+
+  const { title, subtitle } = conversationHeading(conversationId, conversation.data);
+  const menu = conversation.data && (
     <ConversationMenu
-      conversationId={conversationId}
+      conversationId={conversation.data.id}
       title={conversation.data.title}
       onDeleted={() => router.replace("/conversas")}
     />
@@ -141,7 +101,7 @@ export function ConversationView({ conversationId }: { conversationId: string | 
         </header>
 
         <div
-          ref={scrollRef}
+          ref={listRef}
           className="flex grow justify-center overflow-y-auto p-4 @tab:p-7 @desk:px-8 @desk:pt-7 @desk:pb-0"
         >
           <div className="flex w-full flex-col gap-4 @tab:gap-5 @desk:max-w-[42.5rem]">
@@ -153,7 +113,7 @@ export function ConversationView({ conversationId }: { conversationId: string | 
           <MessageComposer
             key={conversationId ?? "nova"}
             conversationId={conversationId}
-            onCreated={onCreated}
+            onAsk={ask}
             placeholder="Pergunte qualquer coisa sobre seu dinheiro"
             compactPlaceholder="Pergunte qualquer coisa"
             className="w-full @desk:max-w-[42.5rem]"
@@ -161,15 +121,14 @@ export function ConversationView({ conversationId }: { conversationId: string | 
               conversationId && (
                 <QuickPrompts
                   conversationId={conversationId}
+                  onAsk={ask}
                   className="-mr-3 @tab:mr-0 @desk:hidden"
                 />
               )
             }
             footer={
               <p className="m-0 text-center text-12 text-caption">
-                <span className="@desk:font-semibold @desk:text-mist">
-                  A IA pode errar. Nada aqui é recomendação de investimento.
-                </span>
+                <span className="@desk:font-semibold @desk:text-mist">{AI_DISCLAIMER}</span>
                 <span className="hidden @desk:inline">
                   {" · Enter envia · Shift+Enter quebra linha"}
                 </span>

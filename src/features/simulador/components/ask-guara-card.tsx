@@ -1,7 +1,7 @@
 import { OpenChat } from "@/components/chat/open-chat";
 import { GuaraAvatar } from "@/components/ui/guara-avatar";
 import { Icon } from "@/components/ui/icon";
-import { guara } from "@/features/guara/identity";
+import { guara } from "@/lib/guara";
 
 import { SimulatorPanel } from "./simulator-panel";
 
@@ -11,7 +11,7 @@ export function AskGuaraCard({ questions }: { questions: string[] }) {
     <SimulatorPanel>
       <div className="flex items-center gap-2.5">
         <GuaraAvatar size={28} variant="ring" />
-        <h2 className="m-0 text-16 font-bold">Pergunte ao {guara.curto}</h2>
+        <h2 className="m-0 text-16 font-bold">Pergunte ao {guara.shortName}</h2>
         <span className="text-13 text-caption">sobre esta simulação</span>
       </div>
       <div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { useChatStream } from "@/features/conversas/stream";
+import { NEW_CONVERSATION, startTurn, useChatTurns } from "@/features/conversas/chat-turns";
 import { useChatPanel } from "@/stores/chat-panel";
 import { useOnboardingBanks } from "@/stores/onboarding-banks";
 import { useProfileAnswers } from "@/stores/profile-answers";
@@ -14,11 +14,7 @@ describe("dados da conta nas stores", () => {
     useProfileAnswers.getState().answer("onboarding", 1, 2);
     useOnboardingBanks.getState().connect("itau");
     useChatPanel.getState().openConversation("11111111-1111-4111-8111-111111111111");
-    useChatStream.setState({
-      pending: {
-        nova: { text: "oi", phase: "failed", reply: "", tools: [], error: null, savedIds: [] },
-      },
-    });
+    startTurn(NEW_CONVERSATION, "oi");
     expect(localStorage.getItem("guara-saved-simulations")).not.toBeNull();
 
     resetAccountStores();
@@ -30,6 +26,6 @@ describe("dados da conta nas stores", () => {
     expect(sessionStorage.getItem("guara-profile-answers")).toBeNull();
     expect(sessionStorage.getItem("guara-onboarding-banks")).toBeNull();
     expect(useChatPanel.getState().conversationId).toBeNull();
-    expect(useChatStream.getState().pending).toEqual({});
+    expect(useChatTurns.getState().turns).toEqual({});
   });
 });

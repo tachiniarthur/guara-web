@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Icon } from "@/components/ui/icon";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { useChatPanel } from "@/stores/chat-panel";
 
-import { NEW_CONVERSATION, stopReply, useChatSend, useChatStream } from "../stream";
+import { stopReply, useChatTurn } from "../chat-turns";
 
-/** O mesmo teto da API (`CHAT_MESSAGE_MAX_LENGTH`). */
-export const MESSAGE_MAX_LENGTH = 4_000;
+/** O mesmo teto da API. */
+const MESSAGE_MAX_LENGTH = 4_000;
+/** Telas compactas (< 600 px). */
+const COMPACT_SCREEN = "(max-width: 37.4375rem)";
 
 type MessageComposerProps = {
+  /** Conversa que recebe as mensagens; `null` = conversa nova. */
+  conversationId: string | null;
+  /** Manda o texto; `false` se não foi aceito (o texto continua no campo). */
+  onAsk: (question: string) => boolean;
   placeholder: string;
-  /** Texto do campo nas telas compactas (< 600 px). */
+  /** Texto do campo nas telas compactas. */
   compactPlaceholder?: string;
   /** Valor inicial do campo. */
   defaultValue?: string;
@@ -21,64 +27,30 @@ type MessageComposerProps = {
   header?: ReactNode;
   /** Abaixo do campo (ex.: aviso ou atalhos de teclado). */
   footer?: ReactNode;
-  /**
-   * Conversa que recebe as mensagens; `null` = conversa nova (criada na primeira pergunta, avisada
-   * em `onCreated`). Sem a prop, cada envio começa uma conversa nova no painel de conversa (ex.:
-   * campo ao lado do Relatório).
-   */
-  conversationId?: string | null;
-  onCreated?: (id: string) => void;
   className?: string;
 };
-
-function useCompact() {
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 37.4375rem)");
-    const update = () => setCompact(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return compact;
-}
 
 /**
  * Campo de mensagem em pílula. Enter envia e Shift+Enter quebra a linha; enquanto a resposta
  * chega, o envio vira "Parar a resposta".
  */
 export function MessageComposer({
+  conversationId,
+  onAsk,
   placeholder,
-  compactPlaceholder,
+  compactPlaceholder = placeholder,
   defaultValue = "",
   header,
   footer,
-  conversationId,
-  onCreated,
   className,
 }: MessageComposerProps) {
-  const send = useChatSend();
-  const newConversation = useChatPanel((state) => state.newConversation);
-  const conversationCreated = useChatPanel((state) => state.conversationCreated);
   const inputId = useId();
-  const compact = useCompact();
-  const [value, setValue] = useState(defaultValue);
-  const standalone = conversationId === undefined;
-  const key = conversationId ?? NEW_CONVERSATION;
-  const phase = useChatStream((state) => (standalone ? undefined : state.pending[key]?.phase));
-  const busy = phase === "sending" || phase === "streaming";
+  const isCompact = useMediaQuery(COMPACT_SCREEN);
+  const [text, setText] = useState(defaultValue);
+  const { turn, isBusy } = useChatTurn(conversationId);
 
   function submit() {
-    const text = value.trim();
-    if (!text || busy) return;
-    setValue("");
-    if (standalone) {
-      // Campo fora do chat: a conversa nova abre no painel e a resposta chega lá.
-      newConversation();
-      void send(null, text, { onCreated: conversationCreated });
-      return;
-    }
-    void send(conversationId, text, { onCreated });
+    if (onAsk(text)) setText("");
   }
 
   return (
@@ -98,23 +70,23 @@ export function MessageComposer({
           <textarea
             id={inputId}
             rows={1}
-            value={value}
+            value={text}
             maxLength={MESSAGE_MAX_LENGTH}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 submit();
               }
             }}
-            placeholder={compact && compactPlaceholder ? compactPlaceholder : placeholder}
+            placeholder={isCompact ? compactPlaceholder : placeholder}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 grow resize-none self-center border-none bg-transparent py-2.5 text-15 leading-normal text-sand outline-none"
           />
-          {busy ? (
+          {isBusy ? (
             <button
               type="button"
               aria-label="Parar a resposta"
-              disabled={phase !== "streaming" || conversationId === null}
+              disabled={turn?.phase !== "streaming" || conversationId === null}
               onClick={() => conversationId && stopReply(conversationId)}
               className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-shade text-sand disabled:opacity-60"
             >
@@ -124,7 +96,7 @@ export function MessageComposer({
             <button
               type="submit"
               aria-label="Enviar mensagem"
-              disabled={!value.trim()}
+              disabled={!text.trim()}
               className="flex size-11 shrink-0 items-center justify-center rounded-full border-none bg-tucano text-canvas disabled:opacity-60"
             >
               <Icon name="arrow-right" />
