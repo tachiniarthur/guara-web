@@ -20,6 +20,15 @@ describe("eixos do gráfico de rentabilidade", () => {
     expect(gridTicks(-8, 12)).toEqual([-5, 0, 5, 10]);
     expect(Object.is(gridTicks(-3, 12)[0], -0)).toBe(false);
   });
+
+  it("rentabilidade absurda (valor digitado errado e corrigido) não vira milhares de linhas", () => {
+    expect(gridTicks(0, 4_500)).toEqual([0, 2_000, 4_000]);
+    for (const high of [1e4, 5e7, 1e15]) {
+      const { length } = gridTicks(0, high);
+      expect(length).toBeGreaterThan(1);
+      expect(length).toBeLessThanOrEqual(5);
+    }
+  });
 });
 
 it("a linha quebra nos meses sem valor em vez de cair a zero", () => {

@@ -27,7 +27,9 @@ const LEFT = 10;
 /** A escala vai de 0 a pelo menos 12%, para um rendimento pequeno não parecer enorme. */
 const MIN_SCALE_TOP = 12;
 const MAX_AXIS_LABELS = 7;
-const GRID_STEPS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+const LARGEST_STEP = 1000;
+const GRID_STEPS = [5, 10, 20, 25, 50, 100, 200, 250, 500, LARGEST_STEP];
+const MAX_GRID_LINES = 4;
 
 /** Onde cada linha, rótulo e grade do gráfico fica. Função pura. */
 export function layoutPerformanceChart(
@@ -94,7 +96,15 @@ export function axisFit(labels: string[], fontSize: number, span: number): numbe
 
 /** Linhas de grade em passo redondo (5, 10, 20…), no máximo 4 dentro da escala. */
 export function gridTicks(low: number, high: number): number[] {
-  const step = GRID_STEPS.find((candidate) => (high - low) / candidate <= 4) ?? 1000;
+  const range = high - low;
+  // Acima do maior passo, os mesmos passos vezes 10, 100…: um valor corrigido de R$ 1 para
+  // R$ 500 mil dá milhões de por cento, e uma linha a cada 1.000 travaria a tela.
+  let scale = 1;
+  while (range / (LARGEST_STEP * scale) > MAX_GRID_LINES) scale *= 10;
+  const step =
+    GRID_STEPS.map((candidate) => candidate * scale).find(
+      (candidate) => range / candidate <= MAX_GRID_LINES,
+    ) ?? LARGEST_STEP * scale;
   const ticks: number[] = [];
   // `|| 0`: sem "-0" quando a escala começa abaixo do zero.
   for (let value = Math.ceil(low / step) * step || 0; value <= high; value += step) {
