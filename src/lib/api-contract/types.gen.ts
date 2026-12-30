@@ -1574,6 +1574,1122 @@ export type GoalScreenDtoOutput = {
   };
 };
 
+export type InvestmentsScreenDtoOutput = {
+  /**
+   * Sem posição, sem bem e sem alerta de preço
+   */
+  isEmpty: boolean;
+  /**
+   * "Valores de 16/11"
+   */
+  updatedLabel: string;
+  duplicatesNote: string | null;
+  portfolio: {
+    invested: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    monthChange: {
+      /**
+       * "+R$ 120,00 em novembro (+1,2%)"; "—" sem base
+       */
+      label: string;
+      /**
+       * Zero conta como up; null sem valor
+       */
+      direction: "up" | "down" | null;
+    };
+    /**
+     * Investimentos mais bens, menos as dívidas dos bens
+     */
+    netWorth: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    belongings: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    stats: Array<{
+      label: string;
+      value: string;
+      id: string;
+      detail: string;
+    }>;
+  };
+  positions: {
+    count: number;
+    countLabel: string;
+    /**
+     * Só as maiores posições da carteira
+     */
+    classes: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      /**
+       * "3 posições": todas as da classe
+       */
+      countLabel: string;
+      total: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+      positions: Array<{
+        id: string;
+        /**
+         * O ticker; sem ele, o nome
+         */
+        name: string;
+        description: string;
+        assetClassLabel: string;
+        instrumentType:
+          | "stock"
+          | "unit"
+          | "fii"
+          | "etf"
+          | "bdr"
+          | "crypto"
+          | "fund"
+          | "cdb"
+          | "lci_lca"
+          | "treasury"
+          | "debenture"
+          | "savings"
+          | "pension"
+          | "other";
+        instrumentLabel: string;
+        risk: "low" | "medium" | "high";
+        riskLabel: string;
+        origin: "manual" | "open_finance";
+        originLabel: string;
+        /**
+         * Cadastro manual: "valor de 16/11"
+         */
+        originDetail: string | null;
+        /**
+         * Só com ticker
+         */
+        quantity: string | null;
+        /**
+         * Só com ticker; em US$ para ativo dos EUA
+         */
+        averagePrice: string | null;
+        value: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        /**
+         * O valor em US$ (ativo dos EUA)
+         */
+        originalValue: string | null;
+        /**
+         * Parte da carteira
+         */
+        share: {
+          /**
+           * Pontos percentuais
+           */
+          value: number | null;
+          /**
+           * "12,5%"; "—" sem valor
+           */
+          formatted: string;
+        };
+        /**
+         * Rentabilidade sobre o custo
+         */
+        returnRate: {
+          /**
+           * Pontos percentuais
+           */
+          value: number | null;
+          /**
+           * "12,5%"; "—" sem valor
+           */
+          formatted: string;
+          /**
+           * Zero conta como up; null sem valor
+           */
+          direction: "up" | "down" | null;
+        };
+        /**
+         * Ativo da B3 ou cripto: há cotação e histórico
+         */
+        hasMarketPage: boolean;
+      }>;
+    }>;
+    /**
+     * As que não aparecem na lista
+     */
+    others: {
+      label: string;
+      total: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+    } | null;
+  };
+  exposure: {
+    countries: Array<{
+      /**
+       * ISO 3166-1 alfa-2; null = sem país definido
+       */
+      code: string | null;
+      name: string;
+      /**
+       * "3 posições: ação, fii e etf"
+       */
+      detail: string;
+      sharePct: number;
+      value: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * As cinco maiores posições
+       */
+      assets: Array<{
+        id: string;
+        name: string;
+        value: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      }>;
+    }>;
+    /**
+     * Fora do Brasil; null sem valor conhecido
+     */
+    abroadPct: number | null;
+  };
+  belongings: Array<{
+    id: string;
+    kind: "real_estate" | "vehicle";
+    name: string;
+    value: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "Imóvel · financiado"
+     */
+    detail: string;
+    /**
+     * "Imóvel · saldo devedor R$ 210.000"
+     */
+    shortDetail: string;
+    source: string;
+    shortSource: string;
+    debtLabel: string;
+  }>;
+  priceAlerts: Array<{
+    id: string;
+    symbol: string;
+    direction: "buy" | "sell";
+    status: "active" | "triggered";
+    /**
+     * "Quando cair a R$ 34,00 · agora R$ 37,82"
+     */
+    condition: string;
+    /**
+     * 0 a 100: 100 no alvo
+     */
+    progressPct: number;
+    /**
+     * "Faltam 10,1%", "Sem cotação agora" ou "Disparou"
+     */
+    distanceLabel: string;
+  }>;
+  allocation: {
+    /**
+     * null se o questionário nunca foi respondido
+     */
+    profile: {
+      kind: "conservative" | "moderate" | "aggressive";
+      label: string;
+      /**
+       * "17/11/2026"
+       */
+      answeredLabel: string;
+    } | null;
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "12 ativos"
+     */
+    assetCountLabel: string;
+    unvaluedNote: string | null;
+    classes: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      current: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * null sem perfil
+       */
+      target: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      } | null;
+      status: "aligned" | "above" | "below" | null;
+      /**
+       * "+17,2 p.p.", "−2 p.p." ou "no alvo"
+       */
+      differenceLabel: string | null;
+      value: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      targetValue: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      } | null;
+      /**
+       * "R$ 100,00 acima", "faltam R$ 100,00" ou "no alvo"
+       */
+      gapLabel: string | null;
+      message: string | null;
+    }>;
+    offTarget: {
+      count: number;
+      /**
+       * "2 de 4"
+       */
+      countLabel: string;
+      /**
+       * "classes a mais de 2 p.p. do alvo"
+       */
+      hint: string;
+      biggest: {
+        label: string;
+        /**
+         * "+12,1 p.p."
+         */
+        differenceLabel: string;
+        /**
+         * "12,1 p.p. acima"
+         */
+        distanceLabel: string;
+      } | null;
+    };
+  };
+};
+
+export type PerformanceScreenDtoOutput = {
+  period: "6m" | "12m" | "all";
+  /**
+   * "Rentabilidade em 12 meses"
+   */
+  title: string;
+  /**
+   * "+12,5%"
+   */
+  total: string;
+  /**
+   * Zero conta como up; null sem valor
+   */
+  totalDirection: "up" | "down" | null;
+  /**
+   * "CDI no período: +10%"
+   */
+  cdiLabel: string;
+  points: Array<{
+    /**
+     * "nov"; "nov/25" quando a série passa de um ano
+     */
+    label: string;
+    portfolio: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+    cdi: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+  }>;
+};
+
+export type PositionsScreenDtoOutput = {
+  count: number;
+  countLabel: string;
+  total: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "valores de 16/11"
+   */
+  updatedLabel: string;
+  unvaluedNote: string | null;
+  /**
+   * "3 classes"
+   */
+  classCountLabel: string;
+  classes: Array<{
+    assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+    label: string;
+    /**
+     * "3 posições": todas as da classe
+     */
+    countLabel: string;
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    share: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+    positions: Array<{
+      id: string;
+      /**
+       * O ticker; sem ele, o nome
+       */
+      name: string;
+      description: string;
+      assetClassLabel: string;
+      instrumentType:
+        | "stock"
+        | "unit"
+        | "fii"
+        | "etf"
+        | "bdr"
+        | "crypto"
+        | "fund"
+        | "cdb"
+        | "lci_lca"
+        | "treasury"
+        | "debenture"
+        | "savings"
+        | "pension"
+        | "other";
+      instrumentLabel: string;
+      risk: "low" | "medium" | "high";
+      riskLabel: string;
+      origin: "manual" | "open_finance";
+      originLabel: string;
+      /**
+       * Cadastro manual: "valor de 16/11"
+       */
+      originDetail: string | null;
+      /**
+       * Só com ticker
+       */
+      quantity: string | null;
+      /**
+       * Só com ticker; em US$ para ativo dos EUA
+       */
+      averagePrice: string | null;
+      value: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O valor em US$ (ativo dos EUA)
+       */
+      originalValue: string | null;
+      /**
+       * Parte da carteira
+       */
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * Rentabilidade sobre o custo
+       */
+      returnRate: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+        /**
+         * Zero conta como up; null sem valor
+         */
+        direction: "up" | "down" | null;
+      };
+      /**
+       * Ativo da B3 ou cripto: há cotação e histórico
+       */
+      hasMarketPage: boolean;
+    }>;
+  }>;
+  byOrigin: Array<{
+    label: string;
+    value: string;
+  }>;
+};
+
+export type AllocationScreenDtoOutput = {
+  /**
+   * null se o questionário nunca foi respondido
+   */
+  profile: {
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+    /**
+     * "17/11/2026"
+     */
+    answeredLabel: string;
+  } | null;
+  total: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "12 ativos"
+   */
+  assetCountLabel: string;
+  unvaluedNote: string | null;
+  classes: Array<{
+    assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+    label: string;
+    current: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * null sem perfil
+     */
+    target: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    status: "aligned" | "above" | "below" | null;
+    /**
+     * "+17,2 p.p.", "−2 p.p." ou "no alvo"
+     */
+    differenceLabel: string | null;
+    value: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    targetValue: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    /**
+     * "R$ 100,00 acima", "faltam R$ 100,00" ou "no alvo"
+     */
+    gapLabel: string | null;
+    message: string | null;
+  }>;
+  offTarget: {
+    count: number;
+    /**
+     * "2 de 4"
+     */
+    countLabel: string;
+    /**
+     * "classes a mais de 2 p.p. do alvo"
+     */
+    hint: string;
+    biggest: {
+      label: string;
+      /**
+       * "+12,1 p.p."
+       */
+      differenceLabel: string;
+      /**
+       * "12,1 p.p. acima"
+       */
+      distanceLabel: string;
+    } | null;
+  };
+};
+
+export type AllocationProfilesScreenDtoOutput = {
+  /**
+   * "3 perfis"
+   */
+  countLabel: string;
+  /**
+   * null se o questionário nunca foi respondido
+   */
+  current: {
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+    /**
+     * "17/11/2026"
+     */
+    answeredLabel: string;
+  } | null;
+  profiles: Array<{
+    kind: "conservative" | "moderate" | "aggressive";
+    label: string;
+    description: string;
+    isCurrent: boolean;
+    classes: Array<{
+      assetClass: "fixed_income" | "equities" | "real_estate" | "alternatives";
+      label: string;
+      current: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * null sem perfil
+       */
+      target: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      } | null;
+      status: "aligned" | "above" | "below" | null;
+      /**
+       * "+17,2 p.p.", "−2 p.p." ou "no alvo"
+       */
+      differenceLabel: string | null;
+    }>;
+  }>;
+};
+
+export type DuplicatesScreenDtoOutput = {
+  /**
+   * Aviso depois de conectar o banco; null sem repetidos
+   */
+  note: string | null;
+  pairs: Array<{
+    manualId: string;
+    manual: {
+      name: string;
+      details: Array<{
+        label: string;
+        value: string;
+      }>;
+    };
+    openFinance: {
+      name: string;
+      details: Array<{
+        label: string;
+        value: string;
+      }>;
+    };
+  }>;
+};
+
+export type PositionScreenDtoOutput = {
+  id: string;
+  /**
+   * O ticker; sem ele, o nome
+   */
+  name: string;
+  description: string;
+  assetClassLabel: string;
+  instrumentType:
+    | "stock"
+    | "unit"
+    | "fii"
+    | "etf"
+    | "bdr"
+    | "crypto"
+    | "fund"
+    | "cdb"
+    | "lci_lca"
+    | "treasury"
+    | "debenture"
+    | "savings"
+    | "pension"
+    | "other";
+  instrumentLabel: string;
+  risk: "low" | "medium" | "high";
+  riskLabel: string;
+  origin: "manual" | "open_finance";
+  originLabel: string;
+  /**
+   * Só com ticker
+   */
+  quantity: string | null;
+  /**
+   * Só com ticker; em US$ para ativo dos EUA
+   */
+  averagePrice: string | null;
+  value: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * O valor em US$ (ativo dos EUA)
+   */
+  originalValue: string | null;
+  /**
+   * Parte da carteira
+   */
+  share: {
+    /**
+     * Pontos percentuais
+     */
+    value: number | null;
+    /**
+     * "12,5%"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * Rentabilidade sobre o custo
+   */
+  returnRate: {
+    /**
+     * Pontos percentuais
+     */
+    value: number | null;
+    /**
+     * "12,5%"; "—" sem valor
+     */
+    formatted: string;
+    /**
+     * Zero conta como up; null sem valor
+     */
+    direction: "up" | "down" | null;
+  };
+  /**
+   * Ativo da B3 ou cripto: há cotação e histórico
+   */
+  hasMarketPage: boolean;
+  /**
+   * Só o cadastro manual pode ser corrigido
+   */
+  isManual: boolean;
+  hasTicker: boolean;
+  /**
+   * Bolsa de fora do Brasil
+   */
+  exchangeLabel: string | null;
+  price: string | null;
+  /**
+   * Para a linha do gráfico
+   */
+  averagePriceBrl: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  } | null;
+  cost: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  gain: {
+    formatted: string;
+    /**
+     * Zero conta como up; null sem valor
+     */
+    direction: "up" | "down" | null;
+  };
+  /**
+   * "Cotação de 16/11"
+   */
+  valuedLabel: string;
+  /**
+   * Valor informado há mais de 30 dias
+   */
+  isValueStale: boolean;
+  form: {
+    name: string;
+    /**
+     * Decimal sem zeros sobrando ("0.5")
+     */
+    quantity: string;
+    averagePriceCents: number;
+    manualValueCents: number | null;
+    /**
+     * Moeda das movimentações (BRL ou USD)
+     */
+    currency: string;
+  };
+};
+
+export type PositionMarketDtoOutput = {
+  sector: string | null;
+  price: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  dayChange: {
+    /**
+     * Pontos percentuais
+     */
+    value: number | null;
+    /**
+     * "12,5%"; "—" sem valor
+     */
+    formatted: string;
+    /**
+     * Zero conta como up; null sem valor
+     */
+    direction: "up" | "down" | null;
+  };
+  /**
+   * "16/11 às 17:07"
+   */
+  quotedLabel: string | null;
+  week52: {
+    lowest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    highest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Onde a cotação está na faixa, de 0 a 100
+     */
+    positionPct: number;
+  } | null;
+  performance: Array<{
+    period: string;
+    returnRate: string;
+    cdi: string;
+    volatility: string;
+    sharpe: string;
+  }>;
+  /**
+   * Último balanço anual (só ações)
+   */
+  balanceSheet: {
+    caption: string;
+    items: Array<{
+      label: string;
+      value: string;
+    }>;
+  } | null;
+  dividends: {
+    /**
+     * "4 pagamentos"
+     */
+    countLabel: string;
+    perShare: string;
+    yieldLabel: string;
+    items: Array<{
+      label: string;
+      value: string;
+      detail: string;
+    }>;
+  } | null;
+  /**
+   * O que dizer quando não há proventos para listar
+   */
+  dividendsNote: string;
+  corporateEvents: Array<{
+    label: string;
+    description: string | null;
+    dateLabel: string;
+    factorLabel: string;
+  }>;
+  /**
+   * O que a fonte de dados não cobre
+   */
+  coverageNote: string | null;
+};
+
+export type PositionHistoryDtoOutput = {
+  range: "1mo" | "3mo" | "6mo" | "1y" | "5y";
+  /**
+   * O gráfico em palavras, para leitores de tela
+   */
+  description: string;
+  points: Array<{
+    label: string;
+    closeCents: number;
+  }>;
+  /**
+   * A fonte cobre menos que o período pedido
+   */
+  limitNote: string | null;
+  /**
+   * null com menos de dois fechamentos
+   */
+  stats: {
+    change: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+      /**
+       * Zero conta como up; null sem valor
+       */
+      direction: "up" | "down" | null;
+    };
+    /**
+     * "CDI +10%"
+     */
+    cdiLabel: string | null;
+    highest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    lowest: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+  } | null;
+};
+
+export type PositionDetailsDtoOutput = {
+  name: string;
+  description: string;
+  sections: Array<{
+    title: string;
+    items: Array<{
+      label: string;
+      value: string;
+    }>;
+  }>;
+  sourceNote: string;
+};
+
+export type BelongingPreviewDtoOutput = {
+  netWorthToday: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  netWorthAfter: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "+R$ 600.000,00"; "—" sem valor
+   */
+  addedLabel: string;
+  net: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+};
+
+export type BelongingScreenDtoOutput = {
+  id: string;
+  kind: "real_estate" | "vehicle";
+  name: string;
+  /**
+   * "Imóvel · financiado"
+   */
+  caption: string;
+  value: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "Valor informado por você em 12/08/2026"
+   */
+  valuedLabel: string;
+  /**
+   * Valor menos o saldo devedor
+   */
+  net: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * "50% do total"; "—" sem patrimônio positivo
+   */
+  netWorthShareLabel: string;
+  /**
+   * null: quitado
+   */
+  financing: {
+    debt: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Quanto do valor já é da pessoa, 0 a 100
+     */
+    paidPct: number | null;
+  } | null;
+  form: {
+    name: string;
+    valueCents: number;
+    valueDate: string;
+    debtCents: number | null;
+  };
+};
+
 export type SubscriptionsScreenDtoOutput = {
   /**
    * Da próxima cobrança para a mais distante
@@ -2072,6 +3188,191 @@ export type GoalsScreenControllerGetGoalResponses = {
 
 export type GoalsScreenControllerGetGoalResponse =
   GoalsScreenControllerGetGoalResponses[keyof GoalsScreenControllerGetGoalResponses];
+
+export type InvestmentsScreenControllerGetOverviewData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investments";
+};
+
+export type InvestmentsScreenControllerGetOverviewResponses = {
+  default: InvestmentsScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerGetOverviewResponse =
+  InvestmentsScreenControllerGetOverviewResponses[keyof InvestmentsScreenControllerGetOverviewResponses];
+
+export type InvestmentsScreenControllerGetPerformanceData = {
+  body?: never;
+  path?: never;
+  query?: {
+    period?: "6m" | "12m" | "all";
+  };
+  url: "/v1/screens/investments/performance";
+};
+
+export type InvestmentsScreenControllerGetPerformanceResponses = {
+  default: PerformanceScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerGetPerformanceResponse =
+  InvestmentsScreenControllerGetPerformanceResponses[keyof InvestmentsScreenControllerGetPerformanceResponses];
+
+export type InvestmentsScreenControllerListPositionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investments/positions";
+};
+
+export type InvestmentsScreenControllerListPositionsResponses = {
+  default: PositionsScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerListPositionsResponse =
+  InvestmentsScreenControllerListPositionsResponses[keyof InvestmentsScreenControllerListPositionsResponses];
+
+export type InvestmentsScreenControllerGetAllocationData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investments/allocation";
+};
+
+export type InvestmentsScreenControllerGetAllocationResponses = {
+  default: AllocationScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerGetAllocationResponse =
+  InvestmentsScreenControllerGetAllocationResponses[keyof InvestmentsScreenControllerGetAllocationResponses];
+
+export type InvestmentsScreenControllerCompareProfilesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investments/allocation/profiles";
+};
+
+export type InvestmentsScreenControllerCompareProfilesResponses = {
+  default: AllocationProfilesScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerCompareProfilesResponse =
+  InvestmentsScreenControllerCompareProfilesResponses[keyof InvestmentsScreenControllerCompareProfilesResponses];
+
+export type InvestmentsScreenControllerListDuplicatesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/investments/duplicates";
+};
+
+export type InvestmentsScreenControllerListDuplicatesResponses = {
+  default: DuplicatesScreenDtoOutput;
+};
+
+export type InvestmentsScreenControllerListDuplicatesResponse =
+  InvestmentsScreenControllerListDuplicatesResponses[keyof InvestmentsScreenControllerListDuplicatesResponses];
+
+export type PositionScreenControllerGetPositionData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/investments/positions/{id}";
+};
+
+export type PositionScreenControllerGetPositionResponses = {
+  default: PositionScreenDtoOutput;
+};
+
+export type PositionScreenControllerGetPositionResponse =
+  PositionScreenControllerGetPositionResponses[keyof PositionScreenControllerGetPositionResponses];
+
+export type PositionScreenControllerGetMarketData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/investments/positions/{id}/market";
+};
+
+export type PositionScreenControllerGetMarketResponses = {
+  default: PositionMarketDtoOutput;
+};
+
+export type PositionScreenControllerGetMarketResponse =
+  PositionScreenControllerGetMarketResponses[keyof PositionScreenControllerGetMarketResponses];
+
+export type PositionScreenControllerGetHistoryData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: {
+    range?: "1mo" | "3mo" | "6mo" | "1y" | "5y";
+  };
+  url: "/v1/screens/investments/positions/{id}/history";
+};
+
+export type PositionScreenControllerGetHistoryResponses = {
+  default: PositionHistoryDtoOutput;
+};
+
+export type PositionScreenControllerGetHistoryResponse =
+  PositionScreenControllerGetHistoryResponses[keyof PositionScreenControllerGetHistoryResponses];
+
+export type PositionScreenControllerGetDetailsData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/investments/positions/{id}/details";
+};
+
+export type PositionScreenControllerGetDetailsResponses = {
+  default: PositionDetailsDtoOutput;
+};
+
+export type PositionScreenControllerGetDetailsResponse =
+  PositionScreenControllerGetDetailsResponses[keyof PositionScreenControllerGetDetailsResponses];
+
+export type BelongingScreenControllerPreviewData = {
+  body?: never;
+  path?: never;
+  query?: {
+    valueCents?: number;
+    debtCents?: number;
+  };
+  url: "/v1/screens/investments/belongings/preview";
+};
+
+export type BelongingScreenControllerPreviewResponses = {
+  default: BelongingPreviewDtoOutput;
+};
+
+export type BelongingScreenControllerPreviewResponse =
+  BelongingScreenControllerPreviewResponses[keyof BelongingScreenControllerPreviewResponses];
+
+export type BelongingScreenControllerGetBelongingData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: "/v1/screens/investments/belongings/{id}";
+};
+
+export type BelongingScreenControllerGetBelongingResponses = {
+  default: BelongingScreenDtoOutput;
+};
+
+export type BelongingScreenControllerGetBelongingResponse =
+  BelongingScreenControllerGetBelongingResponses[keyof BelongingScreenControllerGetBelongingResponses];
 
 export type SubscriptionsScreenControllerGetOverviewData = {
   body?: never;

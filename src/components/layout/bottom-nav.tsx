@@ -5,20 +5,16 @@ import { usePathname } from "next/navigation";
 
 import { CountBadge } from "@/components/ui/count-badge";
 import { Icon } from "@/components/ui/icon";
-import { useSession } from "@/features/acesso/session";
-import { useUser } from "@/features/usuario/live";
 import { OpenChat } from "@/components/chat/open-chat";
 import { bottomNav, isActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+import { useNavBadge } from "./use-nav-badge";
+
 /** Barra inferior das telas compactas: 5 destinos com "Conversar" em destaque no centro. */
 export function BottomNav({ className }: { className?: string }) {
   const pathname = usePathname();
-  const user = useUser();
-  const { live } = useSession();
-  // Alertas: as notificações não lidas (com login); no protótipo, o número do design.
-  const badgeOf = (item: { href: string; badge?: number }) =>
-    live && item.href === "/alertas" ? user.notificacoesNovas : item.badge;
+  const getBadge = useNavBadge();
 
   return (
     <nav
@@ -57,11 +53,11 @@ export function BottomNav({ className }: { className?: string }) {
                     )}
                   >
                     <Icon name={item.icon} size={22} />
-                    {badgeOf(item) ? (
+                    {getBadge(item) ? (
                       <CountBadge
-                        count={badgeOf(item)!}
+                        count={getBadge(item)!}
                         size="sm"
-                        label={`${badgeOf(item)} novos`}
+                        label={`${getBadge(item)} novos`}
                         className="absolute -top-1 right-1"
                       />
                     ) : null}

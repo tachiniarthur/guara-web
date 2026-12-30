@@ -5,15 +5,15 @@ import { usePathname } from "next/navigation";
 
 import { CountBadge } from "@/components/ui/count-badge";
 import { Icon } from "@/components/ui/icon";
-import { useSession } from "@/features/acesso/session";
+import { MataArt } from "@/components/ui/mata-art";
 import { useUser } from "@/features/usuario/live";
 import { isActive, mainNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { AccountPopover } from "./account-actions";
 import { BrandLockup } from "./brand";
+import { useNavBadge } from "./use-nav-badge";
 import { UserInitials } from "./user-chip";
-import { MataArt } from "@/components/ui/mata-art";
 
 /**
  * Menu lateral completo (janelas grandes): marca, destinos e o card do usuário. O Guará não fica
@@ -21,10 +21,7 @@ import { MataArt } from "@/components/ui/mata-art";
  */
 export function Sidebar({ className }: { className?: string }) {
   const user = useUser();
-  const { live } = useSession();
-  // Alertas: as notificações não lidas (com login); no protótipo, o número do design.
-  const badgeOf = (item: { href: string; badge?: number }) =>
-    live && item.href === "/alertas" ? user.notificacoesNovas : item.badge;
+  const getBadge = useNavBadge();
   const { bancosResumo } = user;
   const pathname = usePathname();
 
@@ -55,7 +52,7 @@ export function Sidebar({ className }: { className?: string }) {
               >
                 <Icon name={item.icon} className="tall:size-5.5" />
                 <span>{item.label}</span>
-                {badgeOf(item) ? <CountBadge count={badgeOf(item)!} className="ml-auto" /> : null}
+                {getBadge(item) ? <CountBadge count={getBadge(item)!} className="ml-auto" /> : null}
               </Link>
             </li>
           );

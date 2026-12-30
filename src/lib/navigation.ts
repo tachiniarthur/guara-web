@@ -55,7 +55,7 @@ export const bottomNav: (NavItem & { featured?: boolean })[] = [
 ];
 
 /** Itens do menu da conta no mobile (destinos que não cabem na barra inferior). */
-export const accountMenu: { href: string; label: string; icon: IconName; badge?: number }[] = [
+export const accountMenu: { href: string; label: string; icon: IconName }[] = [
   { href: "/assinaturas", label: "Assinaturas", icon: "repeat" },
   { href: "/simulador", label: "Simulador", icon: "simulator" },
   { href: "/metas", label: "Metas", icon: "target" },
@@ -105,16 +105,18 @@ function hasHistoryAside(pathname: string) {
   if (pathname === "/metas" || pathname.startsWith("/metas/")) return true;
   // Detalhe de um ativo (/investimentos/petr4), mas não as outras telas de investimentos.
   const asset = pathname.match(/^\/investimentos\/([^/]+)$/)?.[1];
-  return asset !== undefined && !["novo", "posicoes", "alocacao"].includes(asset);
+  return asset !== undefined && !["novo", "posicoes", "alocacao", "duplicidade"].includes(asset);
 }
 
-/** Formulários: sem barra inferior no mobile, com a ação principal fixa no rodapé. */
+/** Telas com a ação principal fixa no rodapé: sem barra inferior no mobile, que a cobriria. */
 function isForm(pathname: string) {
   return (
     [
       "/alertas/novo-teto",
       "/alertas/novo-preco",
+      "/gastos/futuros/novo",
       "/investimentos/novo",
+      "/investimentos/duplicidade",
       "/metas/nova",
       "/configuracoes",
     ].includes(pathname) ||
