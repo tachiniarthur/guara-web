@@ -1,17 +1,20 @@
 import { notFound } from "next/navigation";
 
-import { TetoFormPage } from "@/features/gastos/components/teto-form-page";
-import { findTeto, tetoDetails } from "@/features/gastos/tetos";
+import { findPrototypeBudget, prototypeBudgetDetails } from "@/features/gastos/budgets-prototype";
+import { BudgetFormPage } from "@/features/gastos/components/budget-form-page";
 
 export function generateStaticParams() {
-  return tetoDetails.map((teto) => ({ id: teto.id }));
+  return prototypeBudgetDetails.map(({ budget }) => ({ id: budget.id }));
 }
 
-export default async function EditarTetoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditBudgetPage({ params }: PageProps<"/alertas/tetos/[id]/editar">) {
   const { id } = await params;
-  const teto = findTeto(id);
-  if (!teto) notFound();
+  const detail = findPrototypeBudget(id);
+  if (!detail) notFound();
   return (
-    <TetoFormPage mode="editar" parent={{ label: teto.categoria, href: `/alertas/tetos/${id}` }} />
+    <BudgetFormPage
+      mode="editar"
+      parent={{ label: detail.budget.categoryName, href: `/alertas/tetos/${id}` }}
+    />
   );
 }

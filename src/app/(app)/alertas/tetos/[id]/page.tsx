@@ -1,11 +1,12 @@
-import { TetoScreen } from "@/features/gastos/components/teto-screen";
-import { tetoDetails } from "@/features/gastos/tetos";
+import { prototypeBudgetDetails } from "@/features/gastos/budgets-prototype";
+import { BudgetDetailScreen } from "@/features/gastos/components/budget-detail-screen";
 
 export function generateStaticParams() {
-  return tetoDetails.map((teto) => ({ id: teto.id }));
+  return prototypeBudgetDetails.map(({ budget }) => ({ id: budget.id }));
 }
 
 /** Um teto de gasto. Os do protótipo saem no build; os da API, na hora. */
-export default async function TetoPage({ params }: { params: Promise<{ id: string }> }) {
-  return <TetoScreen id={(await params).id} />;
+export default async function BudgetPage({ params }: PageProps<"/alertas/tetos/[id]">) {
+  const { id } = await params;
+  return <BudgetDetailScreen id={id} />;
 }

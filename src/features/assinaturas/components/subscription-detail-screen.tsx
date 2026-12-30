@@ -122,10 +122,6 @@ function HistoryPanel({
   className,
 }: Props & { wide?: boolean; className?: string }) {
   const label = extras.rotuloHistorico;
-  // Escala pelo maior valor (as barras sempre cabem, com espaço para o número em cima).
-  const base = wide ? 178 : 128;
-  const max = Math.max(...detail.historico.map((h) => h.valor), 0);
-  const scale = max > 0 ? (base - (wide ? 38 : 31)) / max : 0;
   return (
     <Panel className={`gap-3.5 p-5.5 ${className ?? ""}`}>
       <PanelHeader
@@ -136,8 +132,6 @@ function HistoryPanel({
       <ValueBars
         width={wide ? 900 : 340}
         height={wide ? 200 : 150}
-        base={base}
-        scale={scale}
         label={label}
         items={detail.historico.map((h) => ({
           label: h.mes,

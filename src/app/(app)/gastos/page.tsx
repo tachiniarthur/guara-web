@@ -1,6 +1,6 @@
-import { GastosScreen } from "./gastos-screen";
+import { SpendingScreen } from "./spending-screen";
 
 /** Gerada no build (sem `searchParams`): pré-carregada pelos links e servida da borda. */
-export default function GastosPage() {
-  return <GastosScreen />;
+export default function SpendingPage() {
+  return <SpendingScreen />;
 }

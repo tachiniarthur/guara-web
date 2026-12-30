@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { axisTicks, valueAxis } from "./cash-flow-chart";
+import { axisTicks, endLabels, valueAxis } from "./cash-flow-chart";
 
 describe("marcas do eixo de entradas e saídas", () => {
   it("mês: dias 1, 10 e 20, hoje e o último dia", () => {
@@ -27,5 +27,16 @@ describe("escala do eixo de valores", () => {
 
   it("sem valor nenhum, a menor escala é de 2 mil", () => {
     expect(valueAxis(0).maxCents).toBe(200_000);
+  });
+});
+
+describe("rótulos do gráfico não se sobrepõem", () => {
+  it("entradas e saídas: valores parecidos afastam os rótulos (com espaço para a previsão)", () => {
+    expect(endLabels(50, 120, true)).toEqual({ income: 50, spent: 120 });
+    const close = endLabels(60, 64, true);
+    expect(close.spent - close.income).toBeGreaterThanOrEqual(17);
+    // Saídas acima: a nota da previsão fica entre os dois.
+    const swapped = endLabels(64, 60, true);
+    expect(swapped.income - swapped.spent).toBeGreaterThanOrEqual(33);
   });
 });

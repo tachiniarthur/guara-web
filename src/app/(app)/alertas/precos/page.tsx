@@ -1,10 +1,6 @@
-import { AlertasPrecoScreen } from "@/features/alertas/components/precos-screen";
+import { PriceAlertsScreen } from "@/features/alertas/components/price-alerts-screen";
 
-/** Todos os alertas de preço (e o estado vazio, em /alertas/precos?vazio). */
-export default async function AlertasPrecoPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ vazio?: string }>;
-}) {
-  return <AlertasPrecoScreen vazio={(await searchParams).vazio !== undefined} />;
+/** Todos os alertas de preço. Gerada no build (sem `searchParams`). */
+export default function PriceAlertsPage() {
+  return <PriceAlertsScreen />;
 }

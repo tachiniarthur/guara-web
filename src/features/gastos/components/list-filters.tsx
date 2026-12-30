@@ -1,69 +1,54 @@
-"use client";
-
-import { useState } from "react";
-
-import { dropdownPillClass, filterChipClass } from "@/components/ui/chip";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { dropdownPillClass, filterChipClass } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 
-import { useLancamentosData } from "../lancamentos-context";
-
-export const ALL_BANKS = "Todos os bancos";
-export const banks = [ALL_BANKS, "Nubank", "Itaú"];
-
-/** Filtro por banco das listas completas (um ativo por vez); controlável com `value`. */
+/** Filtro por banco (um ativo por vez); `value` nulo é "Todos os bancos". */
 export function BankFilter({
+  banks,
   value,
   onChange,
   className,
 }: {
-  value?: string;
-  onChange?: (bank: string) => void;
+  banks: readonly string[];
+  value: string | null;
+  onChange: (bank: string | null) => void;
   className?: string;
 }) {
-  const { banks: options } = useLancamentosData();
-  const [own, setOwn] = useState(ALL_BANKS);
-  const current = value ?? own;
-  const setCurrent = (bank: string) => {
-    setOwn(bank);
-    onChange?.(bank);
-  };
   return (
     <div role="group" aria-label="Filtrar por banco" className={cn("flex gap-2", className)}>
-      {options.map((bank) => (
+      {[null, ...banks].map((bank) => (
         <button
-          key={bank}
+          key={bank ?? ""}
           type="button"
-          aria-pressed={bank === current}
-          onClick={() => setCurrent(bank)}
-          className={filterChipClass(bank === current)}
+          aria-pressed={bank === value}
+          onClick={() => onChange(bank)}
+          className={filterChipClass(bank === value)}
         >
-          {bank}
+          {bank ?? "Todos os bancos"}
         </button>
       ))}
     </div>
   );
 }
 
-/** Menu em pílula (ex.: período), com ícone e seta. */
-export function DropdownPill({ icon, label }: { icon: IconName; label: string }) {
+/** Período, categorias e tipo da lista de lançamentos (ainda só a aparência). */
+export function TransactionMenus({ month, className }: { month: string; className?: string }) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+      <DropdownPill icon="calendar" label={month} />
+      <DropdownPill icon="tag" label="Categorias" />
+      <DropdownPill icon="filter" label="Saídas e entradas" />
+    </div>
+  );
+}
+
+/** Menu em pílula, com ícone e seta. */
+function DropdownPill({ icon, label }: { icon: IconName; label: string }) {
   return (
     <button type="button" aria-haspopup="listbox" className={dropdownPillClass}>
       <Icon name={icon} size={16} />
       {label}
       <Icon name="chevron-down" size={14} />
     </button>
-  );
-}
-
-/** Período, categorias e tipo da lista de lançamentos. */
-export function TransactionMenus({ className }: { className?: string }) {
-  const { mes } = useLancamentosData();
-  return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
-      <DropdownPill icon="calendar" label={mes} />
-      <DropdownPill icon="tag" label="Categorias" />
-      <DropdownPill icon="filter" label="Saídas e entradas" />
-    </div>
   );
 }

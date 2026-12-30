@@ -3,8 +3,7 @@
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { toPriceAlert, ApiPriceAlertSchema } from "@/features/alertas/live";
-import type { PriceAlert } from "@/features/alertas/data";
+import { PRICE_ALERTS_SCREEN_PATH } from "@/features/alertas/alerts-screen";
 import {
   AllocationResponseSchema,
   ALLOCATION_PATHS,
@@ -14,6 +13,7 @@ import {
   type InvestorProfileResponse,
 } from "@/features/alocacao/live";
 import { exchangeLabel } from "@/features/mercado/live";
+import { zPriceAlertsScreenDtoOutput } from "@/lib/api-contract/zod.gen";
 import { apiQuery, type ApiPath } from "@/lib/api-query";
 import { formatCurrency, formatDate, formatUsd } from "@/lib/format";
 import { MONTHS, apiPercent, buildView, formatWhole, percent, signed } from "@/lib/live-format";
@@ -177,8 +177,7 @@ const BelongingsSchema = z.object({
 });
 type Belongings = z.infer<typeof BelongingsSchema>;
 
-const AlertsSchema = z.object({ data: z.array(ApiPriceAlertSchema) });
-type Alerts = z.infer<typeof AlertsSchema>;
+type Alerts = z.infer<typeof zPriceAlertsScreenDtoOutput>;
 
 const DashboardSchema = z.object({
   netWorth: z.object({
@@ -416,15 +415,12 @@ export function toInvestimentosView(r: InvestimentosResponses, now: Date) {
     ],
   };
 
-  const priceAlerts: PriceAlert[] = r.alerts.data
-    .filter((a) => a.status === "active")
-    .map(toPriceAlert);
   return {
     portfolio,
     positionGroups: visibleGroups,
     countryExposure,
     otherAssets,
-    priceAlerts,
+    priceAlerts: r.alerts.items,
     alocacao: toAllocation(r.allocation, r.profile),
     posicoes: all.length,
     semInvestimentos: all.length === 0,
@@ -439,7 +435,7 @@ export const INVESTIMENTOS_PATHS = {
   evolution: evolutionPath("12m"),
   positions: "/v1/investments/positions?groupBy=class",
   belongings: "/v1/belongings",
-  alerts: "/v1/price-alerts",
+  alerts: PRICE_ALERTS_SCREEN_PATH,
   profile: ALLOCATION_PATHS.profile,
   allocation: ALLOCATION_PATHS.allocation,
   dashboard: "/v1/dashboard",
@@ -457,7 +453,7 @@ export function useInvestimentosView({ enabled }: { enabled: boolean }) {
       get(paths.evolution, EvolutionSchema),
       get(paths.positions, PositionsSchema),
       get(paths.belongings, BelongingsSchema),
-      get(paths.alerts, AlertsSchema),
+      get(paths.alerts, zPriceAlertsScreenDtoOutput),
       get(paths.profile, InvestorProfileSchema),
       get(paths.allocation, AllocationResponseSchema),
       get(paths.dashboard, DashboardSchema),

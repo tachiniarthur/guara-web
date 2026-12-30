@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 
-import { AlertasScreen } from "../../../alertas/alertas-screen";
+import { AlertsScreen } from "../../../alertas/alerts-screen";
 import { RelatorioScreen } from "../../../relatorio/relatorio-screen";
 
 /**
@@ -12,7 +12,7 @@ import { RelatorioScreen } from "../../../relatorio/relatorio-screen";
  */
 const screens: Record<string, ComponentType<{ estado?: string }>> = {
   relatorio: RelatorioScreen,
-  alertas: AlertasScreen,
+  alertas: AlertsScreen,
 };
 
 export default async function PreviaPage({ params }: PageProps<"/previa/[estado]/[[...rota]]">) {

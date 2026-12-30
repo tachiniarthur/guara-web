@@ -33,7 +33,7 @@ import {
   type BelongingInput,
   type BelongingView,
 } from "@/features/bens/live";
-import { MataCard } from "@/features/gastos/components/teto-cards";
+import { MataCard } from "@/components/ui/mata-card";
 import { ApiError } from "@/lib/api";
 import { barWidth } from "@/lib/bar-width";
 import { cn } from "@/lib/utils";

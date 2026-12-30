@@ -11,7 +11,7 @@ export const chartColors = {
   sand: "#F2EFE6",
   card: "#121A16",
   canvas: "#0B110E",
-  saidas: "#E0935A",
+  outflow: "#E0935A",
   arara: "#6DB3EC",
   folha: "#6CC08E",
   tucano: "#F2C230",

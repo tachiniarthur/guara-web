@@ -1,6 +1,6 @@
-import { LancamentosScreen } from "@/features/gastos/components/lancamentos-screen";
+import { TransactionsScreen } from "@/features/gastos/components/transactions-screen";
 
 /** Todos os lançamentos do mês. Gerada no build (sem `searchParams`). */
-export default function LancamentosPage() {
-  return <LancamentosScreen />;
+export default function TransactionsPage() {
+  return <TransactionsScreen />;
 }

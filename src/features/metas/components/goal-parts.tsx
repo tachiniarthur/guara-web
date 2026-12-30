@@ -7,7 +7,7 @@ import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Tag } from "@/components/ui/tag";
 import { OpenChat } from "@/features/conversas/components/open-chat";
-import { MataCard } from "@/features/gastos/components/teto-cards";
+import { MataCard } from "@/components/ui/mata-card";
 import { cn } from "@/lib/utils";
 
 import type { Goal, GoalTone, GoalsSummary } from "../live";

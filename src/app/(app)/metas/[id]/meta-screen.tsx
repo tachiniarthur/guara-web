@@ -39,7 +39,7 @@ import {
   type GoalDetail,
   type GoalInput,
 } from "@/features/metas/live";
-import { MataCard } from "@/features/gastos/components/teto-cards";
+import { MataCard } from "@/components/ui/mata-card";
 import { ApiError } from "@/lib/api";
 import { barWidth } from "@/lib/bar-width";
 import { cn } from "@/lib/utils";

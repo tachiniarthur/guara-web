@@ -1,10 +1,6 @@
-import { TetosScreen } from "@/features/gastos/components/tetos-screen";
+import { BudgetsScreen } from "@/features/gastos/components/budgets-screen";
 
-/** Tetos de gasto (e o caso sem nenhum teto no protótipo: `?vazio`). */
-export default async function TetosPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ vazio?: string }>;
-}) {
-  return <TetosScreen vazio={(await searchParams).vazio !== undefined} />;
+/** Tetos de gasto do mês. Gerada no build (sem `searchParams`). */
+export default function BudgetsPage() {
+  return <BudgetsScreen />;
 }

@@ -4,9 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { useSession } from "@/features/acesso/session";
-import { ALERTAS_PATHS } from "@/features/alertas/live";
+import { ALERTS_SCREEN_PATH } from "@/features/alertas/alerts-screen";
 import { ASSINATURAS_PATHS } from "@/features/assinaturas/live";
-import { gastosPaths } from "@/features/gastos/live";
+import { SPENDING_SCREEN_PATH } from "@/features/gastos/spending-screen";
 import { HOME_SCREEN_PATH } from "@/features/inicio/home-screen";
 import { INVESTIMENTOS_PATHS } from "@/features/investimentos/live";
 import { METAS_PATHS } from "@/features/metas/live";
@@ -23,14 +23,14 @@ const MAX_WAIT = 10_000;
 export function menuPaths(now: Date): ApiPath[] {
   const all: ApiPath[] = [
     HOME_SCREEN_PATH,
-    ...Object.values(gastosPaths(now)),
+    SPENDING_SCREEN_PATH,
     ...Object.values(ASSINATURAS_PATHS),
     ...Object.values(INVESTIMENTOS_PATHS),
     ...Object.values(SIMULADOR_PATHS),
     SIMULATIONS_PATH,
     ...Object.values(METAS_PATHS),
     ...Object.values(reportPaths(now, "mes")).flat(),
-    ...Object.values(ALERTAS_PATHS),
+    ALERTS_SCREEN_PATH,
   ];
   return [...new Set(all)];
 }

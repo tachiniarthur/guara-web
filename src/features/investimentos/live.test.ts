@@ -113,7 +113,7 @@ const responses = {
       },
     ],
   },
-  alerts: { data: [] },
+  alerts: { countLabel: "0 alertas ativos", items: [] },
   profile: {
     profile: {
       profile: "moderate",

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import type { PriceAlert } from "@/features/alertas/data";
+import type { PriceAlertRow } from "@/features/alertas/alerts-screen";
 import type { PortfolioAllocation } from "@/features/alocacao/live";
 
 import type { PerformancePeriod } from "./performance";
@@ -14,7 +14,7 @@ export interface InvestimentosData {
   positionGroups: PositionGroup[];
   countryExposure: CountryExposure[];
   otherAssets: OtherAsset[];
-  priceAlerts: PriceAlert[];
+  priceAlerts: PriceAlertRow[];
   alocacao: PortfolioAllocation;
 }
 

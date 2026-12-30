@@ -1,19 +1,61 @@
-import { GuaraTip } from "@/components/ui/guara-tip";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DetailGrid, DetailList } from "@/components/ui/detail-list";
+import { GuaraTip } from "@/components/ui/guara-tip";
 import { Icon } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Tag } from "@/components/ui/tag";
+import { cn } from "@/lib/utils";
 
-import type { PriceAlertDetail } from "../price-alerts";
-import { DirectionTag } from "./price-alert-list";
+import type { PriceAlertScreenData } from "../alerts-screen";
+import { DirectionStatusTag } from "./price-alert-list";
 import { TargetLineChart } from "./target-line-chart";
 
-type Props = { alert: PriceAlertDetail; fired?: boolean };
+type AlertProps = { alert: PriceAlertScreenData };
 
-export function FiredTag() {
+export function AlertSummary({ alert }: AlertProps) {
+  const { trigger } = alert;
+  return (
+    <Panel className="gap-4 p-5.5">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex size-[3.125rem] shrink-0 items-center justify-center rounded-[0.875rem] border border-line bg-canvas font-display text-20 font-bold"
+        >
+          {alert.symbol.charAt(0)}
+        </span>
+        <span className="flex grow flex-col leading-[1.3]">
+          <strong className="text-20">{alert.symbol}</strong>
+          <span className="text-13 text-mist">Cotação com atraso de até 15 min</span>
+        </span>
+        {trigger ? <TriggeredTag /> : <DirectionStatusTag direction={alert.direction} />}
+      </div>
+      <div className="grid grid-cols-1 items-stretch gap-2.5 @tab:grid-cols-3">
+        <StatTile
+          label="Preço-alvo"
+          value={alert.target.formatted}
+          hint={alert.targetHint}
+          valueClassName="text-19"
+        />
+        <StatTile
+          label={trigger ? "Cotação no aviso" : "Cotação agora"}
+          value={trigger ? trigger.price.formatted : alert.current.formatted}
+          hint={trigger ? trigger.whenLabel : alert.currentHint}
+          valueClassName="text-19"
+        />
+        <StatTile
+          label="Distância até o alvo"
+          value={trigger ? "atingido" : <span className="lowercase">{alert.distanceLabel}</span>}
+          hint={trigger ? "—" : alert.distance.formatted}
+          valueClassName={trigger ? "text-19 text-folha" : "text-19 text-tucano"}
+        />
+      </div>
+    </Panel>
+  );
+}
+
+function TriggeredTag() {
   return (
     <Tag tone="folha" status>
       <Icon name="check" size={14} strokeWidth={2} />
@@ -22,59 +64,18 @@ export function FiredTag() {
   );
 }
 
-export function AlertSummary({ alert, fired }: Props) {
-  return (
-    <Panel className="gap-4 p-5.5">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-[3.125rem] shrink-0 items-center justify-center rounded-[0.875rem] border border-line bg-canvas font-display text-20 font-bold"
-        >
-          {alert.simbolo}
-        </span>
-        <span className="flex grow flex-col leading-[1.3]">
-          <strong className="text-20">{alert.ativo}</strong>
-          <span className="text-13 text-mist">
-            {alert.ticker} · cotação com atraso de até 15 min
-          </span>
-        </span>
-        {fired ? <FiredTag /> : <DirectionTag direcao={alert.direcao} status />}
-      </div>
-      <div className="grid grid-cols-1 items-stretch gap-2.5 @tab:grid-cols-3">
-        <StatTile
-          label="Preço-alvo"
-          value={alert.alvo}
-          hint={alert.alvoNota}
-          valueClassName="text-19"
-        />
-        <StatTile
-          label={fired ? "Cotação no aviso" : "Cotação agora"}
-          value={fired ? alert.disparo.cotacao : alert.agora}
-          hint={fired ? alert.disparo.hora : alert.agoraHora}
-          valueClassName="text-19"
-        />
-        <StatTile
-          label="Distância até o alvo"
-          value={fired ? "atingido" : alert.distancia}
-          hint={fired ? "—" : alert.distanciaValor}
-          valueClassName={fired ? "text-19 text-folha" : "text-19 text-tucano"}
-        />
-      </div>
-    </Panel>
-  );
-}
-
-export function AlertActions({ alert, fired }: Props) {
+export function AlertActions({ alert }: AlertProps) {
+  const href = `/alertas/precos/${alert.id}`;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {fired ? (
-        <ButtonLink href={`/alertas/precos/${alert.id}/editar`} variant="primary" size="sm">
+      {alert.trigger ? (
+        <ButtonLink href={`${href}/editar`} variant="primary" size="sm">
           <Icon name="retry" size={18} />
           <span>Renovar com outro alvo</span>
         </ButtonLink>
       ) : (
         <>
-          <ButtonLink href={`/alertas/precos/${alert.id}/editar`} variant="secondary" size="sm">
+          <ButtonLink href={`${href}/editar`} variant="secondary" size="sm">
             <Icon name="edit" size={18} />
             <span>Editar</span>
           </ButtonLink>
@@ -84,12 +85,7 @@ export function AlertActions({ alert, fired }: Props) {
           </Button>
         </>
       )}
-      <ButtonLink
-        href={`/alertas/precos/${alert.id}?${fired ? "estado=disparado&" : ""}cancelar`}
-        scroll={false}
-        variant="danger-outline"
-        size="sm"
-      >
+      <ButtonLink href={`${href}?cancelar`} scroll={false} variant="danger-outline" size="sm">
         <span>Cancelar alerta</span>
       </ButtonLink>
     </div>
@@ -98,66 +94,53 @@ export function AlertActions({ alert, fired }: Props) {
 
 export function AlertChart({
   alert,
-  fired,
-  wide,
+  variant = "narrow",
   className,
-}: Props & { wide?: boolean; className?: string }) {
-  const target = Number(alert.alvo.replace(/[^\d,]/g, "").replace(",", "."));
+}: AlertProps & { variant?: "narrow" | "wide"; className?: string }) {
+  const { history, target, currency } = alert;
   return (
-    <Panel className={`gap-3.5 p-5.5 ${className ?? ""}`}>
+    <Panel className={cn("gap-3.5 p-5.5", className)}>
       <PanelHeader
         title="Últimos 30 dias"
         subtitle="Linha verde: seu alvo"
         titleClassName="text-18 tracking-normal"
       />
       <TargetLineChart
-        prices={fired ? [...alert.precos, alert.disparo.valor] : alert.precos}
-        lastLabel={fired ? "hoje" : (alert.ultimoRotulo ?? "23/09")}
-        low={alert.faixa.baixo}
-        high={alert.faixa.alto}
-        target={{ value: target, label: `alvo ${alert.alvo}` }}
-        tickLabel={alert.faixa.rotulo}
-        label={`${alert.ativo} nos últimos 30 dias: mínima ${alert.minima}, máxima ${alert.maxima}, agora ${alert.agora}; linha do alvo em ${alert.alvo}`}
-        wide={wide}
+        prices={history.prices}
+        target={{ cents: target.cents ?? 0, label: `alvo ${target.formatted}` }}
+        currency={currency}
+        label={history.description}
+        variant={variant}
       />
       <DetailGrid
         items={[
-          { label: "Mínima em 30 dias", value: alert.minima },
-          { label: "Máxima em 30 dias", value: alert.maxima },
+          { label: "Mínima em 30 dias", value: history.lowest.formatted },
+          { label: "Máxima em 30 dias", value: history.highest.formatted },
         ]}
       />
     </Panel>
   );
 }
 
-export function AlertAbout({ alert, fired }: Props) {
+export function AlertAbout({ alert }: AlertProps) {
   return (
     <Panel className="gap-3.5 p-5.5">
       <PanelHeader title="Sobre o alerta" titleClassName="text-18 tracking-normal" />
-      <DetailList
-        items={[
-          { label: "Tipo", value: alert.tipo },
-          { label: "Criado em", value: alert.criadoEm },
-          { label: "Onde avisa", value: "Celular e e-mail" },
-          {
-            label: "Situação",
-            value: fired ? "Pausado depois do aviso" : "Ativo · confere a cada cotação",
-          },
-        ]}
-      />
+      <DetailList items={alert.details} />
     </Panel>
   );
 }
 
-export function AlertFirings({ alert, fired, className }: Props & { className?: string }) {
+export function AlertTriggers({ alert, className }: AlertProps & { className?: string }) {
+  const { trigger } = alert;
   return (
-    <Panel className={`gap-3.5 p-5.5 ${className ?? ""}`}>
+    <Panel className={cn("gap-3.5 p-5.5", className)}>
       <PanelHeader title="Disparos" titleClassName="text-18 tracking-normal" />
-      {fired ? (
+      {trigger ? (
         <RowList>
           <ListRow
-            title={alert.disparo.quando}
-            meta={`${alert.disparo.cotacao} · avisado no celular e no e-mail`}
+            title={trigger.whenLabel}
+            meta={`${trigger.price.formatted} · avisado no celular e no e-mail`}
             value={
               <Tag tone="folha" status>
                 Disparado
@@ -187,12 +170,6 @@ export function NextStepPanel() {
   );
 }
 
-export function GuaraPriceTip({ alert, fired }: Props) {
-  return (
-    <GuaraTip named>
-      {fired
-        ? `O ${alert.ativo} passou de ${alert.alvo} às 15:12. Avisei no celular e no e-mail. Pausei o alerta: quer renovar com outro alvo ou encerrar?`
-        : `Estou de olho: confiro o ${alert.ativo} a cada cotação e aviso uma vez quando chegar a ${alert.alvo}.`}
-    </GuaraTip>
-  );
+export function AlertTip({ alert }: AlertProps) {
+  return <GuaraTip named>{alert.tip}</GuaraTip>;
 }

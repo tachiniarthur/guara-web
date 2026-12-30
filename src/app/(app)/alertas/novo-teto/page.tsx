@@ -1,5 +1,5 @@
-import { TetoFormPage } from "@/features/gastos/components/teto-form-page";
+import { BudgetFormPage } from "@/features/gastos/components/budget-form-page";
 
-export default function NovoTetoPage() {
-  return <TetoFormPage mode="novo" />;
+export default function NewBudgetPage() {
+  return <BudgetFormPage mode="novo" />;
 }

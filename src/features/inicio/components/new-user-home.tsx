@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { MataCard } from "@/features/gastos/components/teto-cards";
+import { MataCard } from "@/components/ui/mata-card";
 import {
   EmptyStatTiles,
   NewUserHeader,
