@@ -18,7 +18,8 @@ const screens: Record<string, ComponentType<{ estado?: string }>> = {
 
 export default async function PreviaPage({ params }: PageProps<"/previa/[estado]/[[...rota]]">) {
   const { estado: raw, rota = [] } = await params;
-  const Screen = screens[rota.join("/")];
+  const route = rota.join("/");
+  const Screen = Object.hasOwn(screens, route) ? screens[route] : undefined;
   if (!Screen) notFound();
   return <Screen estado={decodeURIComponent(raw)} />;
 }

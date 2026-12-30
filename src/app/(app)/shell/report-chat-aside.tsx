@@ -49,7 +49,7 @@ export function ReportChatAside({ className }: { className?: string }) {
           <span className="text-12 text-caption">Lendo este relatório com você</span>
         </span>
         <Link
-          href="/conversas/gastos-setembro"
+          href="/conversas"
           aria-label="Abrir em tela cheia"
           className="flex size-11 shrink-0 items-center justify-center rounded-full text-mist hover:bg-shade"
         >
