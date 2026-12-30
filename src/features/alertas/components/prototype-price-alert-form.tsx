@@ -1,7 +1,7 @@
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { Page } from "@/components/layout/page";
 import { GuaraTip } from "@/components/ui/guara-tip";
-import { Breadcrumb, type Crumb } from "@/components/ui/breadcrumb";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { chipClass } from "@/components/ui/chip";
 import {
@@ -16,10 +16,11 @@ import {
   TextInput,
 } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { PriceHistoryChart } from "@/features/alertas/components/price-history-chart";
 import { cn } from "@/lib/utils";
 
 import { DirectionOption } from "./direction-option";
+import type { PriceAlertFormCopy } from "./price-alert-form";
+import { PriceHistoryChart } from "./price-history-chart";
 
 const prices = [
   560000, 576900, 575500, 577800, 595600, 602800, 593900, 595800, 607000, 600900, 586200, 587800,
@@ -94,51 +95,22 @@ function MarketCard({ variant }: { variant: "desktop" | "tablet" | "mobile" }) {
   );
 }
 
-const copy = {
-  novo: { title: "Novo alerta de preço", submit: "Criar alerta", close: "/alertas" },
-  editar: { title: "Editar alerta", submit: "Salvar alterações", close: "/alertas/precos/btc" },
-};
-
-/** Formulário de alerta de preço (novo ou edição). */
-export function PriceAlertFormPage({
-  mode = "novo",
-  parent,
-}: {
-  mode?: keyof typeof copy;
-  /** Na edição, o alerta que está sendo editado (vira um passo do caminho). */
-  parent?: Crumb;
-}) {
-  const text = copy[mode];
+/** O formulário de alerta de preço do design, com o Bitcoin de exemplo e sem salvar. */
+export function PrototypePriceAlertForm({ copy }: { copy: PriceAlertFormCopy }) {
   return (
     <Page
       padding="form"
       zoom={1.4}
       className="gap-4 @tab:gap-5 @desk:gap-6"
-      header={
-        <MobileHeader title={mode === "novo" ? text.title : "Editar alerta"} close={text.close} />
-      }
+      header={<MobileHeader title={copy.title} close={copy.closeHref} />}
     >
       <Breadcrumb
         className="hidden @tab:flex"
-        items={
-          parent
-            ? [
-                { label: "Alertas", href: "/alertas" },
-                { label: "Alertas de preço", href: "/alertas/precos" },
-                parent,
-                { label: text.title },
-              ]
-            : [{ label: "Alertas", href: "/alertas" }, { label: text.title }]
-        }
+        items={[{ label: "Alertas", href: "/alertas" }, ...copy.crumbs, { label: copy.title }]}
       />
-      <header className="hidden items-end justify-between gap-4 @tab:flex">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 font-display text-28 leading-[1.15] font-extrabold tracking-[-0.01em] @desk:text-32">
-            {text.title}
-          </h1>
-        </div>
-        <div className="flex items-center gap-2" />
-      </header>
+      <h1 className="m-0 hidden font-display text-28 leading-[1.15] font-extrabold tracking-[-0.01em] @tab:block @desk:text-32">
+        {copy.title}
+      </h1>
 
       <div className="grid grid-cols-1 gap-4 @tab:gap-5 @desk:grid-cols-2 @desk:gap-6">
         <section className="flex min-w-0 flex-col gap-4 @tab:rounded-card @tab:border @tab:border-line @tab:bg-card @tab:p-6 @desk:gap-6 @desk:p-8">
@@ -226,7 +198,7 @@ export function PriceAlertFormPage({
             </ButtonLink>
             <ButtonLink href="/alertas" variant="primary" size="xl" className="text-17">
               <Icon name="check" size={18} />
-              <span>{text.submit}</span>
+              <span>{copy.submitLabel}</span>
             </ButtonLink>
           </div>
         </section>
@@ -247,7 +219,7 @@ export function PriceAlertFormPage({
             </ButtonLink>
             <ButtonLink href="/alertas" variant="primary" size="md" className="text-15">
               <Icon name="check" size={18} />
-              <span>{text.submit}</span>
+              <span>{copy.submitLabel}</span>
             </ButtonLink>
           </div>
         </div>
@@ -259,7 +231,7 @@ export function PriceAlertFormPage({
       <MobileActionBar>
         <ButtonLink href="/alertas" variant="primary" size="xl" block>
           <Icon name="check" size={18} />
-          <span>{text.submit}</span>
+          <span>{copy.submitLabel}</span>
         </ButtonLink>
       </MobileActionBar>
     </Page>

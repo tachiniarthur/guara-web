@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { Page } from "@/components/layout/page";
 import { MarketField, TickerFields } from "@/components/market/asset-fields";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Breadcrumb, type Crumb } from "@/components/ui/breadcrumb";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { chipClass } from "@/components/ui/chip";
 import {
@@ -16,6 +16,7 @@ import {
   Legend,
   MobileActionBar,
   StatTile,
+  TextInput,
 } from "@/components/ui/form";
 import { GuaraTip } from "@/components/ui/guara-tip";
 import { Icon } from "@/components/ui/icon";
@@ -34,31 +35,53 @@ import {
   type AlertDirection,
   type PriceAlertFields,
 } from "../price-alert-input";
-import { useNewPriceAlert } from "../use-new-price-alert";
+import type { PriceAlertScreenData } from "../alerts-screen";
+import { usePriceAlertForm } from "../use-price-alert-form";
 import { DirectionOption } from "./direction-option";
 
 const DIRECTIONS: AlertDirection[] = ["buy", "sell"];
 
-/** Novo alerta de preço de um ativo da B3 ou dos EUA (o alvo fica na moeda do ativo). */
-export function NewPriceAlertForm() {
+export type PriceAlertFormCopy = {
+  title: string;
+  crumbs: Crumb[];
+  closeHref: string;
+  submitLabel: string;
+  savingLabel: string;
+};
+
+/**
+ * Alerta de preço de um ativo da B3 ou dos EUA (o alvo fica na moeda do ativo). Com `alert`, o
+ * ativo não muda: a pessoa edita o tipo e o alvo.
+ */
+export function PriceAlertForm({
+  alert,
+  copy,
+}: {
+  alert: PriceAlertScreenData | null;
+  copy: PriceAlertFormCopy;
+}) {
   const router = useRouter();
-  const form = useNewPriceAlert({ onCreated: (id) => router.push(`/alertas/precos/${id}`) });
+  const form = usePriceAlertForm({
+    alert,
+    onSaved: (id) => router.push(`/alertas/precos/${id}`),
+  });
   const { fields, updateFields, asset, isSaving, save } = form;
   const { quote } = form.quote;
-  const saveProps = { isSaving, onSave: save };
+  const quoteHint = getQuoteHint(asset, form.quote);
+  const saveProps = { isSaving, onSave: save, copy };
   return (
     <Page
       padding="form"
       zoom={1.4}
       className="gap-4 @tab:gap-5 @desk:gap-6"
-      header={<MobileHeader title="Novo alerta de preço" close="/alertas" />}
+      header={<MobileHeader title={copy.title} close={copy.closeHref} />}
     >
       <Breadcrumb
         className="hidden @tab:flex"
-        items={[{ label: "Alertas", href: "/alertas" }, { label: "Novo alerta de preço" }]}
+        items={[{ label: "Alertas", href: "/alertas" }, ...copy.crumbs, { label: copy.title }]}
       />
       <h1 className="m-0 hidden font-display text-28 leading-[1.15] font-extrabold tracking-[-0.01em] @tab:block @desk:text-32">
-        Novo alerta de preço
+        {copy.title}
       </h1>
 
       <div className="grid grid-cols-1 gap-4 @tab:gap-5 @desk:grid-cols-2 @desk:gap-6">
@@ -70,16 +93,22 @@ export function NewPriceAlertForm() {
               save();
             }}
           >
-            <MarketField
-              value={fields.market}
-              onChange={(market) => updateFields({ market, target: "" })}
-            />
-            <TickerFields
-              asset={fields}
-              onChange={updateFields}
-              hint={getQuoteHint(asset, form.quote)}
-              idPrefix="alerta"
-            />
+            {alert ? (
+              <FixedAssetField symbol={alert.symbol} hint={quoteHint} />
+            ) : (
+              <>
+                <MarketField
+                  value={fields.market}
+                  onChange={(market) => updateFields({ market, target: "" })}
+                />
+                <TickerFields
+                  asset={fields}
+                  onChange={updateFields}
+                  hint={quoteHint}
+                  idPrefix="alerta"
+                />
+              </>
+            )}
             <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
               <Legend>Tipo de alerta</Legend>
               <div className="grid grid-cols-1 items-start gap-2.5 @tab:grid-cols-2">
@@ -123,6 +152,22 @@ export function NewPriceAlertForm() {
         <SaveButton size="xl" isBlock {...saveProps} />
       </MobileActionBar>
     </Page>
+  );
+}
+
+function FixedAssetField({ symbol, hint }: { symbol: string; hint: string }) {
+  return (
+    <Field>
+      <FieldLabel htmlFor="alerta-ativo">Ativo</FieldLabel>
+      <TextInput
+        id="alerta-ativo"
+        value={symbol}
+        disabled
+        aria-describedby="alerta-ativo-dica"
+        className="font-bold"
+      />
+      <FieldHint id="alerta-ativo-dica">{hint}</FieldHint>
+    </Field>
   );
 }
 
@@ -213,13 +258,18 @@ function CurrentPriceCard({
   );
 }
 
-type SaveProps = { size: "md" | "xl"; isSaving: boolean; onSave: () => void };
+type SaveProps = {
+  size: "md" | "xl";
+  isSaving: boolean;
+  onSave: () => void;
+  copy: PriceAlertFormCopy;
+};
 
 function FormActions(props: SaveProps) {
   return (
     <>
       <ButtonLink
-        href="/alertas"
+        href={props.copy.closeHref}
         variant="ghost"
         size={props.size}
         className="hover:bg-transparent"
@@ -231,11 +281,11 @@ function FormActions(props: SaveProps) {
   );
 }
 
-function SaveButton({ size, isBlock, isSaving, onSave }: SaveProps & { isBlock?: boolean }) {
+function SaveButton({ size, isBlock, isSaving, onSave, copy }: SaveProps & { isBlock?: boolean }) {
   return (
     <Button variant="primary" size={size} block={isBlock} onClick={onSave} disabled={isSaving}>
       <Icon name="check" size={18} />
-      <span>{isSaving ? "Criando…" : "Criar alerta"}</span>
+      <span>{isSaving ? copy.savingLabel : copy.submitLabel}</span>
     </Button>
   );
 }

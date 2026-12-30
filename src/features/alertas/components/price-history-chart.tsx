@@ -134,9 +134,9 @@ export function PriceHistoryChart({
         ))}
         <rect
           x={x0}
-          y={f(y(alert))}
+          y={f(Math.min(y(alert), y(now)))}
           width={x1 - x0}
-          height={f(y(now) - y(alert))}
+          height={f(Math.abs(y(now) - y(alert)))}
           fill={chartColors.urucum}
           opacity=".08"
         />

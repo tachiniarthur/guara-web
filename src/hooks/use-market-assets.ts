@@ -28,7 +28,7 @@ export type AssetQuote = {
   priceCents: number | null;
   /** O mesmo preço em reais (ativos dos EUA). */
   priceBrlCents: number | null;
-  /** "cotação às 14:30: R$ 32,10"; `null` sem cotação. */
+  /** "cotação às 14:30: R$ 32,10" (de outro dia, com a data); `null` sem cotação. */
   label: string | null;
 };
 
@@ -53,10 +53,17 @@ export function useAssetQuote(
 
   const { price, priceBrlCents, asOf } = query.data;
   const priceCents = price === null ? null : decimalToCents(price);
-  const time = asOf ? `às ${formatDate(asOf, "HH:mm")}` : "sem horário";
+  const time = asOf ? describeQuoteTime(asOf) : "sem horário";
   const label =
     priceCents === null ? null : `cotação ${time}: ${formatMoney(priceCents, currency)}`;
   return { quote: { priceCents, priceBrlCents, label }, isSearching };
+}
+
+/** "às 14:30"; de outro dia, "de 20/10 às 09:38". */
+function describeQuoteTime(asOf: string): string {
+  const time = `às ${formatDate(asOf, "HH:mm")}`;
+  const isToday = formatDate(asOf, "yyyy-MM-dd") === formatDate(new Date(), "yyyy-MM-dd");
+  return isToday ? time : `de ${formatDate(asOf, "dd/MM")} ${time}`;
 }
 
 const assetSearchSchema = z.object({

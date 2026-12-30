@@ -1,5 +1,5 @@
-import { BudgetFormPage } from "@/features/gastos/components/budget-form-page";
+import { NewBudgetScreen } from "@/features/gastos/components/budget-form-screen";
 
 export default function NewBudgetPage() {
-  return <BudgetFormPage mode="novo" />;
+  return <NewBudgetScreen />;
 }

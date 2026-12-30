@@ -2565,6 +2565,119 @@ export type BudgetsScreenDtoOutput = {
   }>;
 };
 
+export type BudgetOptionsScreenDtoOutput = {
+  categories: Array<{
+    id: string;
+    name: string;
+  }>;
+};
+
+export type BudgetPreviewScreenDtoOutput = {
+  /**
+   * "Sua média nos últimos 3 meses: R$ 910"
+   */
+  averageHint: string | null;
+  /**
+   * null sem `limitCents`
+   */
+  progress: {
+    /**
+     * Sem centavos
+     */
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Sem centavos
+     */
+    limit: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    usedPct: number;
+    /**
+     * "74%"
+     */
+    usedPctLabel: string;
+    /**
+     * ok abaixo de 80%; attention de 80%; exceeded de 100%
+     */
+    status: "ok" | "attention" | "exceeded";
+    marks: Array<{
+      /**
+       * Onde fica na barra do teto (80 ou 100)
+       */
+      percent: number;
+      /**
+       * "800" ou "teto 1.000"
+       */
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * O aviso já foi enviado no mês
+       */
+      isReached: boolean;
+    }>;
+    /**
+     * Os avisos que a pessoa vai receber
+     */
+    note: string;
+  } | null;
+  history: {
+    /**
+     * "Alimentação nos últimos 6 meses"
+     */
+    title: string;
+    /**
+     * Os meses que teriam passado; null sem `limitCents`
+     */
+    note: string | null;
+    /**
+     * "*novembro até o dia 23"
+     */
+    footnote: string;
+    /**
+     * O gráfico em palavras, para leitores de tela
+     */
+    description: string;
+    averageCents: number | null;
+    limitCents: number | null;
+    months: Array<{
+      month: string;
+      label: string;
+      spentCents: number;
+      spentLabel: string;
+      isOverLimit: boolean;
+      isCurrent: boolean;
+    }>;
+    average: {
+      label: string;
+      value: string;
+    };
+    largest: {
+      label: string;
+      value: string;
+    };
+    overLimit: {
+      label: string;
+      value: string;
+    };
+  };
+};
+
 export type BudgetDetailScreenDtoOutput = {
   month: {
     /**
@@ -2849,6 +2962,10 @@ export type PriceAlertScreenDtoOutput = {
    */
   distanceLabel: string;
   /**
+   * Bolsa dos EUA; null = B3
+   */
+  micCode: string | null;
+  /**
    * Moeda do alvo e dos preços (BRL ou USD)
    */
   currency: string;
@@ -2874,7 +2991,7 @@ export type PriceAlertScreenDtoOutput = {
     formatted: string;
   };
   /**
-   * "às 14:30"; vazio sem horário
+   * "às 14:30" ou "Ontem, 17:05"; vazio sem horário
    */
   currentHint: string;
   /**
@@ -6100,6 +6217,40 @@ export type BudgetsScreenControllerListResponses = {
 
 export type BudgetsScreenControllerListResponse =
   BudgetsScreenControllerListResponses[keyof BudgetsScreenControllerListResponses];
+
+export type BudgetsScreenControllerGetOptionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/budgets/options";
+};
+
+export type BudgetsScreenControllerGetOptionsResponses = {
+  default: BudgetOptionsScreenDtoOutput;
+};
+
+export type BudgetsScreenControllerGetOptionsResponse =
+  BudgetsScreenControllerGetOptionsResponses[keyof BudgetsScreenControllerGetOptionsResponses];
+
+export type BudgetsScreenControllerPreviewData = {
+  body?: never;
+  path?: never;
+  query: {
+    categoryId: string;
+    /**
+     * O teto que a pessoa está digitando; sem ele, só o histórico
+     */
+    limitCents?: number;
+  };
+  url: "/v1/screens/budgets/preview";
+};
+
+export type BudgetsScreenControllerPreviewResponses = {
+  default: BudgetPreviewScreenDtoOutput;
+};
+
+export type BudgetsScreenControllerPreviewResponse =
+  BudgetsScreenControllerPreviewResponses[keyof BudgetsScreenControllerPreviewResponses];
 
 export type BudgetsScreenControllerGetData = {
   body?: never;

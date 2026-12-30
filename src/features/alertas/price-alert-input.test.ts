@@ -6,6 +6,7 @@ import {
   EMPTY_PRICE_ALERT_FIELDS,
   getTargetDistance,
   readPriceAlert,
+  toPriceAlertFields,
   toShortcutTarget,
 } from "./price-alert-input";
 
@@ -27,6 +28,31 @@ describe("readPriceAlert", () => {
   it("explica o que falta", () => {
     expect(read({ target: "10" })).toEqual({ error: "Informe o ticker do ativo." });
     expect(read({ ticker: "PETR4" })).toEqual({ error: "Informe o valor-gatilho." });
+  });
+});
+
+describe("toPriceAlertFields", () => {
+  const saved = {
+    symbol: "AAPL",
+    micCode: "XNYS",
+    direction: "sell" as const,
+    target: { cents: 30_050, formatted: "US$ 300,50" },
+    trigger: null,
+  };
+
+  it("volta com o ativo, o tipo e o alvo", () => {
+    expect(toPriceAlertFields(saved)).toEqual({
+      market: "us",
+      mic: "XNYS",
+      ticker: "AAPL",
+      direction: "sell",
+      target: "300,50",
+    });
+  });
+
+  it("ao renovar um que disparou, pede outro alvo", () => {
+    const trigger = { price: saved.target, whenLabel: "Hoje, 15:12" };
+    expect(toPriceAlertFields({ ...saved, trigger }).target).toBe("");
   });
 });
 

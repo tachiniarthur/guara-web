@@ -1,5 +1,5 @@
-import { NewPriceAlertScreen } from "@/features/alertas/components/new-price-alert-screen";
+import { NewPriceAlertScreen } from "@/features/alertas/components/price-alert-form-screen";
 
-export default function NovoAlertaPrecoPage() {
+export default function NewPriceAlertPage() {
   return <NewPriceAlertScreen />;
 }

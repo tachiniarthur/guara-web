@@ -4,6 +4,7 @@
  */
 import { formatCurrency } from "@/lib/format";
 
+import type { BudgetPreviewData } from "./budget-form";
 import type { BudgetDetailData, BudgetsScreenData } from "./budgets-screen";
 
 const MONTH = { name: "setembro", short: "Set 2026", long: "Setembro 2026" };
@@ -220,4 +221,38 @@ export const prototypeBudgetsScreen: BudgetsScreenData = {
       hasExceeded: true,
     },
   ],
+};
+
+/** A prévia do formulário de teto (um teto de R$ 1.000 em Alimentação). */
+export const prototypeBudgetPreview: BudgetPreviewData = {
+  averageHint: "Sua média nos últimos 3 meses: R$ 910",
+  progress: {
+    spent: money(742_18),
+    limit: wholeMoney(1_000_00),
+    usedPct: 74.2,
+    usedPctLabel: "74%",
+    status: "attention",
+    marks: findPrototypeBudget("alimentacao")?.budget.marks ?? [],
+    note: "Você recebe 3 avisos: em R$ 500, em R$ 700 e ao bater o teto de R$ 1.000. Cada um chega uma única vez por mês.",
+  },
+  history: {
+    title: "Alimentação nos últimos 6 meses",
+    note: "Com o teto de R$ 1.000, só julho teria passado do limite.",
+    footnote: "*setembro até o dia 23",
+    description:
+      "Gastos com alimentação por mês: abril 790, maio 860, junho 880, julho 1.020, agosto 830, setembro até agora 742. Teto novo: 1.000. Média de 3 meses: 910.",
+    averageCents: 910_00,
+    limitCents: 1_000_00,
+    months: [790, 860, 880, 1020, 830, 742].map((reais, index) => ({
+      month: HISTORY_MONTHS[index] ?? "",
+      label: HISTORY_LABELS[index] ?? "",
+      spentCents: reais * 100,
+      spentLabel: reais.toLocaleString("pt-BR"),
+      isOverLimit: reais > 1000,
+      isCurrent: index === HISTORY_MONTHS.length - 1,
+    })),
+    average: { label: "Média dos últimos 3 meses", value: "R$ 910" },
+    largest: { label: "Maior mês", value: "R$ 1.020 em julho" },
+    overLimit: { label: "Meses acima do teto", value: "1 de 6" },
+  },
 };

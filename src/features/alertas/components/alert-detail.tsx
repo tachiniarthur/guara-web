@@ -6,6 +6,7 @@ import { ListRow, RowList } from "@/components/ui/list-row";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Tag } from "@/components/ui/tag";
+import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import type { PriceAlertScreenData } from "../alerts-screen";
@@ -27,7 +28,7 @@ export function AlertSummary({ alert }: AlertProps) {
         </span>
         <span className="flex grow flex-col leading-[1.3]">
           <strong className="text-20">{alert.symbol}</strong>
-          <span className="text-13 text-mist">Cotação com atraso de até 15 min</span>
+          <span className="text-13 text-mist">A cotação pode ter atraso</span>
         </span>
         {trigger ? <TriggeredTag /> : <DirectionStatusTag direction={alert.direction} />}
       </div>
@@ -65,6 +66,7 @@ function TriggeredTag() {
 }
 
 export function AlertActions({ alert }: AlertProps) {
+  const { live } = useSession();
   const href = `/alertas/precos/${alert.id}`;
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -79,10 +81,13 @@ export function AlertActions({ alert }: AlertProps) {
             <Icon name="edit" size={18} />
             <span>Editar</span>
           </ButtonLink>
-          <Button variant="secondary" size="sm">
-            <Icon name="pause" size={18} />
-            <span>Pausar</span>
-          </Button>
+          {/* A API ainda não pausa alertas: só o protótipo mostra. */}
+          {!live && (
+            <Button variant="secondary" size="sm">
+              <Icon name="pause" size={18} />
+              <span>Pausar</span>
+            </Button>
+          )}
         </>
       )}
       <ButtonLink href={`${href}?cancelar`} scroll={false} variant="danger-outline" size="sm">
@@ -140,7 +145,7 @@ export function AlertTriggers({ alert, className }: AlertProps & { className?: s
         <RowList>
           <ListRow
             title={trigger.whenLabel}
-            meta={`${trigger.price.formatted} · avisado no celular e no e-mail`}
+            meta={`${trigger.price.formatted}`}
             value={
               <Tag tone="folha" status>
                 Disparado

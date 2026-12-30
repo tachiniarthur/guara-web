@@ -1670,6 +1670,76 @@ export const zBudgetsScreenDtoOutput = z.object({
   ),
 });
 
+export const zBudgetOptionsScreenDtoOutput = z.object({
+  categories: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+    }),
+  ),
+});
+
+export const zBudgetPreviewScreenDtoOutput = z.object({
+  averageHint: z.string().nullable(),
+  progress: z
+    .object({
+      spent: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      limit: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      usedPct: z.number(),
+      usedPctLabel: z.string(),
+      status: z.enum(["ok", "attention", "exceeded"]),
+      marks: z.array(
+        z.object({
+          percent: z.int(),
+          label: z.string(),
+          amount: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          isReached: z.boolean(),
+        }),
+      ),
+      note: z.string(),
+    })
+    .nullable(),
+  history: z.object({
+    title: z.string(),
+    note: z.string().nullable(),
+    footnote: z.string(),
+    description: z.string(),
+    averageCents: z.int().nullable(),
+    limitCents: z.int().nullable(),
+    months: z.array(
+      z.object({
+        month: z.string(),
+        label: z.string(),
+        spentCents: z.int(),
+        spentLabel: z.string(),
+        isOverLimit: z.boolean(),
+        isCurrent: z.boolean(),
+      }),
+    ),
+    average: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+    largest: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+    overLimit: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  }),
+});
+
 export const zBudgetDetailScreenDtoOutput = z.object({
   month: z.object({
     name: z.string(),
@@ -1838,6 +1908,7 @@ export const zPriceAlertScreenDtoOutput = z.object({
   condition: z.string(),
   progressPct: z.int(),
   distanceLabel: z.string(),
+  micCode: z.string().nullable(),
   currency: z.string(),
   target: z.object({
     cents: z.int().nullable(),
@@ -3752,6 +3823,15 @@ export const zPlannedExpensesScreenControllerGetProjectionResponse =
   zSpendingProjectionScreenDtoOutput;
 
 export const zBudgetsScreenControllerListResponse = zBudgetsScreenDtoOutput;
+
+export const zBudgetsScreenControllerGetOptionsResponse = zBudgetOptionsScreenDtoOutput;
+
+export const zBudgetsScreenControllerPreviewQuery = z.object({
+  categoryId: z.string().regex(/^[a-z][a-z_]*$/),
+  limitCents: z.int().gte(1).lte(10000000000).optional(),
+});
+
+export const zBudgetsScreenControllerPreviewResponse = zBudgetPreviewScreenDtoOutput;
 
 export const zBudgetsScreenControllerGetPath = z.object({
   id: z.uuid(),

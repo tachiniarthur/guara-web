@@ -113,6 +113,7 @@ function toPriceAlertScreen({
   const isSale = row.direction === "sell";
   return {
     ...row,
+    micCode: null,
     currency: "BRL",
     target,
     targetHint: isSale ? "avisar quando subir até" : "avisar quando cair até",
