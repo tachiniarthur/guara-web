@@ -1,8 +1,8 @@
 import {
   decimalToCents,
-  centsToDecimal,
   parseDecimalInput,
   parseMoneyInput,
+  toMoneyInputText,
 } from "@/lib/money-input";
 
 import type { GoalView } from "./goals-screen";
@@ -39,16 +39,13 @@ export const EMPTY_GOAL_FIELDS: GoalFields = {
 export function toGoalFields(saved: GoalView["form"]): GoalFields {
   return {
     name: saved.name,
-    target: toMoneyText(saved.targetCents),
+    target: toMoneyInputText(saved.targetCents),
     targetDate: saved.targetDate,
     source: saved.progressSource,
-    currentAmount: toMoneyText(saved.currentAmountCents),
+    currentAmount: toMoneyInputText(saved.currentAmountCents),
     positionIds: saved.positionIds,
   };
 }
-
-const toMoneyText = (cents: number | null) =>
-  cents ? centsToDecimal(cents).replace(".", ",") : "";
 
 /** Confere os campos. `savedDate`: a data da meta que está sendo corrigida, que já pode ter passado. */
 export function readGoalFields(

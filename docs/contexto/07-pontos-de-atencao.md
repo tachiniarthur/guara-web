@@ -13,7 +13,7 @@
    abre o resto em "Ver mais" (`PENDING_VISIBLE`). Ainda com
    dados de exemplo: notificações, editar alertas/tetos, as telas de tetos (`features/gastos/prototype.ts`, só para
    Alertas) e a conexão de banco do onboarding. O questionário de perfil (onboarding e `/perfil/investidor`) vem da
-   API e grava nela desde 17/11/2026; `features/alocacao/prototype.ts` (5 grupos, Sofisticado) é só referência.
+   API e grava nela desde 17/11/2026; o protótipo de 5 grupos e do perfil Sofisticado saiu do código (ver o doc 08).
    Telas desenhadas sem dado real: [08-funcionalidades-futuras.md](08-funcionalidades-futuras.md) (**não remover sem
    registrar lá**). Antes de mexer, confirme se a tela
    usa `live`/context ou `data.ts`.

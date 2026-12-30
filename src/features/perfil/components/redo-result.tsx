@@ -10,8 +10,8 @@ import { MobileActionBar } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { ClassSwatch } from "@/features/alocacao/components/class-allocation";
-import { Donut, donutSizes } from "@/features/alocacao/components/donut";
+import { ColorSwatch } from "@/components/ui/color-swatch";
+import { ShareDonut, donutSizes } from "@/components/charts/share-donut";
 import { formatPercent } from "@/features/alocacao/format";
 import { useCurrentProfile, type InvestorProfileResponse } from "@/features/alocacao/live";
 import { useSession } from "@/features/acesso/session";
@@ -99,7 +99,7 @@ function SplitPanel({
         titleClassName={cn("tracking-normal", size === "mobile" ? "text-18" : "text-20")}
       />
       <div className="flex flex-col items-center gap-4 @tab:flex-row @tab:gap-8">
-        <Donut
+        <ShareDonut
           arcs={classes.map((c) => ({ id: c.id, color: c.cor, value: profile.alvo[c.id] }))}
           dims={dims}
           caption="Alvo"
@@ -114,7 +114,7 @@ function SplitPanel({
               key={c.id}
               className="flex items-center gap-2.5 border-b border-line py-2 text-14 last:border-b-0"
             >
-              <ClassSwatch color={c.cor} />
+              <ColorSwatch color={c.cor} />
               <span className="min-w-0 grow">{c.nome}</span>
               <strong className="tabular-nums">{formatPercent(profile.alvo[c.id])}</strong>
             </li>

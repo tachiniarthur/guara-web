@@ -46,6 +46,11 @@ export function centsToDecimal(cents: number): string {
   return `${value / 100n}.${(value % 100n).toString().padStart(2, "0")}`;
 }
 
+/** Centavos → o texto de um campo de valor ("300,00"). Sem valor: campo vazio. */
+export function toMoneyInputText(cents: number | null | undefined): string {
+  return cents ? centsToDecimal(cents).replace(".", ",") : "";
+}
+
 /** Quantidade decimal ("2.5") × centavos, exato e arredondado no fim (meio para cima). */
 export function multiplyDecimalByCents(quantity: string, cents: number): number {
   const [int, frac = ""] = quantity.split(".") as [string, string | undefined];

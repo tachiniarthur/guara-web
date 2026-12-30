@@ -31,7 +31,9 @@ e `src/features/ativo/series.ts` no mesmo commit.
 
 A API tem 3 perfis (Conservador, Moderado, Arrojado) e 4 classes. O design tem 5 grupos com
 subclasses e um 4º perfil (Sofisticado). O protótipo continua no código como referência:
-`src/features/alocacao/prototype.ts`; os componentes originais em
+`4a72c7a:src/features/alocacao/prototype.ts` (dados) e, no mesmo commit,
+`src/features/alocacao/components/allocation-parts.tsx`, `allocation-summary.tsx` e
+`context.tsx` (barras, donut e lista dos 5 grupos); os componentes originais em
 `db0c927^:src/features/alocacao/components/allocation-parts.tsx` e `profile-card.tsx`.
 Precisa de: subclasses na API e o perfil a mais no questionário (`guara-api`,
 `src/shared/investor-profile/questionnaire.ts`).

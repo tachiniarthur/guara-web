@@ -3,15 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import {
-  ASSET_CLASSES,
-  CLASS_COLOR,
-  PROFILE_KINDS,
-  type AssetClassId,
-  type ProfileKind,
-} from "@/features/alocacao/live";
+import { ASSET_CLASSES, PROFILE_KINDS, type ProfileKind } from "@/features/alocacao/live";
 import { apiRequest } from "@/lib/api";
 import { apiQuery, invalidateApi } from "@/lib/api-query";
+import { ASSET_CLASS_COLORS, type AssetClass } from "@/lib/asset-classes";
 import { apiPercent } from "@/lib/live-format";
 
 /*
@@ -78,7 +73,7 @@ export interface ProfileOption {
   kind: ProfileKind;
   nome: string;
   descricao: string;
-  alvo: Record<AssetClassId, number>;
+  alvo: Record<AssetClass, number>;
 }
 
 export const QUESTIONNAIRE_PATH = "/v1/investor-profile/questionnaire";
@@ -124,7 +119,7 @@ export function toProfileOptions(questionnaire: Questionnaire): ProfileOption[] 
         id,
         p.targetAllocation.find((t) => t.assetClass === id)?.targetPct ?? 0,
       ]),
-    ) as Record<AssetClassId, number>,
+    ) as Record<AssetClass, number>,
   }));
 }
 
@@ -134,7 +129,7 @@ export function classesOf(questionnaire: Questionnaire) {
   return ASSET_CLASSES.map((id) => ({
     id,
     nome: first.find((t) => t.assetClass === id)?.label ?? id,
-    cor: CLASS_COLOR[id],
+    cor: ASSET_CLASS_COLORS[id],
   }));
 }
 

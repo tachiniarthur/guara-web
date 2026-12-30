@@ -19,7 +19,7 @@ export const donutSizes = {
 } satisfies Record<string, DonutSize>;
 
 /** Rosca começando às 12h, com rótulo e valor no centro. */
-export function Donut({
+export function ShareDonut({
   arcs,
   dims,
   caption,

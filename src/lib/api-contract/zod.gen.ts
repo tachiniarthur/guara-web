@@ -989,6 +989,687 @@ export const zGoalScreenDtoOutput = z.object({
   }),
 });
 
+export const zInvestmentsScreenDtoOutput = z.object({
+  isEmpty: z.boolean(),
+  updatedLabel: z.string(),
+  duplicatesNote: z.string().nullable(),
+  portfolio: z.object({
+    invested: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    monthChange: z.object({
+      label: z.string(),
+      direction: z.enum(["up", "down"]).nullable(),
+    }),
+    netWorth: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    belongings: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    stats: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+        id: z.string(),
+        detail: z.string(),
+      }),
+    ),
+  }),
+  positions: z.object({
+    count: z.int(),
+    countLabel: z.string(),
+    classes: z.array(
+      z.object({
+        assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+        label: z.string(),
+        countLabel: z.string(),
+        total: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        share: z.object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        }),
+        positions: z.array(
+          z.object({
+            id: z.uuid(),
+            name: z.string(),
+            description: z.string(),
+            assetClassLabel: z.string(),
+            instrumentType: z.enum([
+              "stock",
+              "unit",
+              "fii",
+              "etf",
+              "bdr",
+              "crypto",
+              "fund",
+              "cdb",
+              "lci_lca",
+              "treasury",
+              "debenture",
+              "savings",
+              "pension",
+              "other",
+            ]),
+            instrumentLabel: z.string(),
+            risk: z.enum(["low", "medium", "high"]),
+            riskLabel: z.string(),
+            origin: z.enum(["manual", "open_finance"]),
+            originLabel: z.string(),
+            originDetail: z.string().nullable(),
+            quantity: z.string().nullable(),
+            averagePrice: z.string().nullable(),
+            value: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+            originalValue: z.string().nullable(),
+            share: z.object({
+              value: z.number().nullable(),
+              formatted: z.string(),
+            }),
+            returnRate: z.object({
+              value: z.number().nullable(),
+              formatted: z.string(),
+              direction: z.enum(["up", "down"]).nullable(),
+            }),
+            hasMarketPage: z.boolean(),
+          }),
+        ),
+      }),
+    ),
+    others: z
+      .object({
+        label: z.string(),
+        total: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        share: z.object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        }),
+      })
+      .nullable(),
+  }),
+  exposure: z.object({
+    countries: z.array(
+      z.object({
+        code: z.string().nullable(),
+        name: z.string(),
+        detail: z.string(),
+        sharePct: z.int(),
+        value: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        assets: z.array(
+          z.object({
+            id: z.uuid(),
+            name: z.string(),
+            value: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+          }),
+        ),
+      }),
+    ),
+    abroadPct: z.int().nullable(),
+  }),
+  belongings: z.array(
+    z.object({
+      id: z.uuid(),
+      kind: z.enum(["real_estate", "vehicle"]),
+      name: z.string(),
+      value: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      detail: z.string(),
+      shortDetail: z.string(),
+      source: z.string(),
+      shortSource: z.string(),
+      debtLabel: z.string(),
+    }),
+  ),
+  priceAlerts: z.array(
+    z.object({
+      id: z.uuid(),
+      symbol: z.string(),
+      direction: z.enum(["buy", "sell"]),
+      status: z.enum(["active", "triggered"]),
+      condition: z.string(),
+      progressPct: z.int(),
+      distanceLabel: z.string(),
+    }),
+  ),
+  allocation: z.object({
+    profile: z
+      .object({
+        kind: z.enum(["conservative", "moderate", "aggressive"]),
+        label: z.string(),
+        answeredLabel: z.string(),
+      })
+      .nullable(),
+    total: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    assetCountLabel: z.string(),
+    unvaluedNote: z.string().nullable(),
+    classes: z.array(
+      z.object({
+        assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+        label: z.string(),
+        current: z.object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        }),
+        target: z
+          .object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+          })
+          .nullable(),
+        status: z.enum(["aligned", "above", "below"]).nullable(),
+        differenceLabel: z.string().nullable(),
+        value: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        targetValue: z
+          .object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          })
+          .nullable(),
+        gapLabel: z.string().nullable(),
+        message: z.string().nullable(),
+      }),
+    ),
+    offTarget: z.object({
+      count: z.int(),
+      countLabel: z.string(),
+      hint: z.string(),
+      biggest: z
+        .object({
+          label: z.string(),
+          differenceLabel: z.string(),
+          distanceLabel: z.string(),
+        })
+        .nullable(),
+    }),
+  }),
+});
+
+export const zPerformanceScreenDtoOutput = z.object({
+  period: z.enum(["6m", "12m", "all"]),
+  title: z.string(),
+  total: z.string(),
+  totalDirection: z.enum(["up", "down"]).nullable(),
+  cdiLabel: z.string(),
+  points: z.array(
+    z.object({
+      label: z.string(),
+      portfolio: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+      cdi: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+    }),
+  ),
+});
+
+export const zPositionsScreenDtoOutput = z.object({
+  count: z.int(),
+  countLabel: z.string(),
+  total: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  updatedLabel: z.string(),
+  unvaluedNote: z.string().nullable(),
+  classCountLabel: z.string(),
+  classes: z.array(
+    z.object({
+      assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+      label: z.string(),
+      countLabel: z.string(),
+      total: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      share: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+      positions: z.array(
+        z.object({
+          id: z.uuid(),
+          name: z.string(),
+          description: z.string(),
+          assetClassLabel: z.string(),
+          instrumentType: z.enum([
+            "stock",
+            "unit",
+            "fii",
+            "etf",
+            "bdr",
+            "crypto",
+            "fund",
+            "cdb",
+            "lci_lca",
+            "treasury",
+            "debenture",
+            "savings",
+            "pension",
+            "other",
+          ]),
+          instrumentLabel: z.string(),
+          risk: z.enum(["low", "medium", "high"]),
+          riskLabel: z.string(),
+          origin: z.enum(["manual", "open_finance"]),
+          originLabel: z.string(),
+          originDetail: z.string().nullable(),
+          quantity: z.string().nullable(),
+          averagePrice: z.string().nullable(),
+          value: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          originalValue: z.string().nullable(),
+          share: z.object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+          }),
+          returnRate: z.object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+            direction: z.enum(["up", "down"]).nullable(),
+          }),
+          hasMarketPage: z.boolean(),
+        }),
+      ),
+    }),
+  ),
+  byOrigin: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+});
+
+export const zAllocationScreenDtoOutput = z.object({
+  profile: z
+    .object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      answeredLabel: z.string(),
+    })
+    .nullable(),
+  total: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  assetCountLabel: z.string(),
+  unvaluedNote: z.string().nullable(),
+  classes: z.array(
+    z.object({
+      assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+      label: z.string(),
+      current: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+      target: z
+        .object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        })
+        .nullable(),
+      status: z.enum(["aligned", "above", "below"]).nullable(),
+      differenceLabel: z.string().nullable(),
+      value: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      targetValue: z
+        .object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        })
+        .nullable(),
+      gapLabel: z.string().nullable(),
+      message: z.string().nullable(),
+    }),
+  ),
+  offTarget: z.object({
+    count: z.int(),
+    countLabel: z.string(),
+    hint: z.string(),
+    biggest: z
+      .object({
+        label: z.string(),
+        differenceLabel: z.string(),
+        distanceLabel: z.string(),
+      })
+      .nullable(),
+  }),
+});
+
+export const zAllocationProfilesScreenDtoOutput = z.object({
+  countLabel: z.string(),
+  current: z
+    .object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      answeredLabel: z.string(),
+    })
+    .nullable(),
+  profiles: z.array(
+    z.object({
+      kind: z.enum(["conservative", "moderate", "aggressive"]),
+      label: z.string(),
+      description: z.string(),
+      isCurrent: z.boolean(),
+      classes: z.array(
+        z.object({
+          assetClass: z.enum(["fixed_income", "equities", "real_estate", "alternatives"]),
+          label: z.string(),
+          current: z.object({
+            value: z.number().nullable(),
+            formatted: z.string(),
+          }),
+          target: z
+            .object({
+              value: z.number().nullable(),
+              formatted: z.string(),
+            })
+            .nullable(),
+          status: z.enum(["aligned", "above", "below"]).nullable(),
+          differenceLabel: z.string().nullable(),
+        }),
+      ),
+    }),
+  ),
+});
+
+export const zDuplicatesScreenDtoOutput = z.object({
+  note: z.string().nullable(),
+  pairs: z.array(
+    z.object({
+      manualId: z.uuid(),
+      manual: z.object({
+        name: z.string(),
+        details: z.array(
+          z.object({
+            label: z.string(),
+            value: z.string(),
+          }),
+        ),
+      }),
+      openFinance: z.object({
+        name: z.string(),
+        details: z.array(
+          z.object({
+            label: z.string(),
+            value: z.string(),
+          }),
+        ),
+      }),
+    }),
+  ),
+});
+
+export const zPositionScreenDtoOutput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  assetClassLabel: z.string(),
+  instrumentType: z.enum([
+    "stock",
+    "unit",
+    "fii",
+    "etf",
+    "bdr",
+    "crypto",
+    "fund",
+    "cdb",
+    "lci_lca",
+    "treasury",
+    "debenture",
+    "savings",
+    "pension",
+    "other",
+  ]),
+  instrumentLabel: z.string(),
+  risk: z.enum(["low", "medium", "high"]),
+  riskLabel: z.string(),
+  origin: z.enum(["manual", "open_finance"]),
+  originLabel: z.string(),
+  quantity: z.string().nullable(),
+  averagePrice: z.string().nullable(),
+  value: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  originalValue: z.string().nullable(),
+  share: z.object({
+    value: z.number().nullable(),
+    formatted: z.string(),
+  }),
+  returnRate: z.object({
+    value: z.number().nullable(),
+    formatted: z.string(),
+    direction: z.enum(["up", "down"]).nullable(),
+  }),
+  hasMarketPage: z.boolean(),
+  isManual: z.boolean(),
+  hasTicker: z.boolean(),
+  exchangeLabel: z.string().nullable(),
+  price: z.string().nullable(),
+  averagePriceBrl: z
+    .object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    })
+    .nullable(),
+  cost: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  gain: z.object({
+    formatted: z.string(),
+    direction: z.enum(["up", "down"]).nullable(),
+  }),
+  valuedLabel: z.string(),
+  isValueStale: z.boolean(),
+  form: z.object({
+    name: z.string(),
+    quantity: z.string(),
+    averagePriceCents: z.int(),
+    manualValueCents: z.int().nullable(),
+    currency: z.string(),
+  }),
+});
+
+export const zPositionMarketDtoOutput = z.object({
+  sector: z.string().nullable(),
+  price: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  dayChange: z.object({
+    value: z.number().nullable(),
+    formatted: z.string(),
+    direction: z.enum(["up", "down"]).nullable(),
+  }),
+  quotedLabel: z.string().nullable(),
+  week52: z
+    .object({
+      lowest: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      highest: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      positionPct: z.number(),
+    })
+    .nullable(),
+  performance: z.array(
+    z.object({
+      period: z.string(),
+      returnRate: z.string(),
+      cdi: z.string(),
+      volatility: z.string(),
+      sharpe: z.string(),
+    }),
+  ),
+  balanceSheet: z
+    .object({
+      caption: z.string(),
+      items: z.array(
+        z.object({
+          label: z.string(),
+          value: z.string(),
+        }),
+      ),
+    })
+    .nullable(),
+  dividends: z
+    .object({
+      countLabel: z.string(),
+      perShare: z.string(),
+      yieldLabel: z.string(),
+      items: z.array(
+        z.object({
+          label: z.string(),
+          value: z.string(),
+          detail: z.string(),
+        }),
+      ),
+    })
+    .nullable(),
+  dividendsNote: z.string(),
+  corporateEvents: z.array(
+    z.object({
+      label: z.string(),
+      description: z.string().nullable(),
+      dateLabel: z.string(),
+      factorLabel: z.string(),
+    }),
+  ),
+  coverageNote: z.string().nullable(),
+});
+
+export const zPositionHistoryDtoOutput = z.object({
+  range: z.enum(["1mo", "3mo", "6mo", "1y", "5y"]),
+  description: z.string(),
+  points: z.array(
+    z.object({
+      label: z.string(),
+      closeCents: z.int(),
+    }),
+  ),
+  limitNote: z.string().nullable(),
+  stats: z
+    .object({
+      change: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+        direction: z.enum(["up", "down"]).nullable(),
+      }),
+      cdiLabel: z.string().nullable(),
+      highest: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      lowest: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+    })
+    .nullable(),
+});
+
+export const zPositionDetailsDtoOutput = z.object({
+  name: z.string(),
+  description: z.string(),
+  sections: z.array(
+    z.object({
+      title: z.string(),
+      items: z.array(
+        z.object({
+          label: z.string(),
+          value: z.string(),
+        }),
+      ),
+    }),
+  ),
+  sourceNote: z.string(),
+});
+
+export const zBelongingPreviewDtoOutput = z.object({
+  netWorthToday: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  netWorthAfter: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  addedLabel: z.string(),
+  net: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+});
+
+export const zBelongingScreenDtoOutput = z.object({
+  id: z.uuid(),
+  kind: z.enum(["real_estate", "vehicle"]),
+  name: z.string(),
+  caption: z.string(),
+  value: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  valuedLabel: z.string(),
+  net: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  netWorthShareLabel: z.string(),
+  financing: z
+    .object({
+      debt: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      paidPct: z.int().nullable(),
+    })
+    .nullable(),
+  form: z.object({
+    name: z.string(),
+    valueCents: z.int(),
+    valueDate: z.iso.date(),
+    debtCents: z.int().nullable(),
+  }),
+});
+
 export const zSubscriptionsScreenDtoOutput = z.object({
   items: z.array(
     z.object({
@@ -1214,6 +1895,64 @@ export const zGoalsScreenControllerGetGoalPath = z.object({
 });
 
 export const zGoalsScreenControllerGetGoalResponse = zGoalScreenDtoOutput;
+
+export const zInvestmentsScreenControllerGetOverviewResponse = zInvestmentsScreenDtoOutput;
+
+export const zInvestmentsScreenControllerGetPerformanceQuery = z.object({
+  period: z.enum(["6m", "12m", "all"]).optional().default("12m"),
+});
+
+export const zInvestmentsScreenControllerGetPerformanceResponse = zPerformanceScreenDtoOutput;
+
+export const zInvestmentsScreenControllerListPositionsResponse = zPositionsScreenDtoOutput;
+
+export const zInvestmentsScreenControllerGetAllocationResponse = zAllocationScreenDtoOutput;
+
+export const zInvestmentsScreenControllerCompareProfilesResponse =
+  zAllocationProfilesScreenDtoOutput;
+
+export const zInvestmentsScreenControllerListDuplicatesResponse = zDuplicatesScreenDtoOutput;
+
+export const zPositionScreenControllerGetPositionPath = z.object({
+  id: z.uuid(),
+});
+
+export const zPositionScreenControllerGetPositionResponse = zPositionScreenDtoOutput;
+
+export const zPositionScreenControllerGetMarketPath = z.object({
+  id: z.uuid(),
+});
+
+export const zPositionScreenControllerGetMarketResponse = zPositionMarketDtoOutput;
+
+export const zPositionScreenControllerGetHistoryPath = z.object({
+  id: z.uuid(),
+});
+
+export const zPositionScreenControllerGetHistoryQuery = z.object({
+  range: z.enum(["1mo", "3mo", "6mo", "1y", "5y"]).optional().default("1y"),
+});
+
+export const zPositionScreenControllerGetHistoryResponse = zPositionHistoryDtoOutput;
+
+export const zPositionScreenControllerGetDetailsPath = z.object({
+  id: z.uuid(),
+});
+
+export const zPositionScreenControllerGetDetailsResponse = zPositionDetailsDtoOutput;
+
+export const zBelongingScreenControllerPreviewQuery = z.object({
+  valueCents: z.int().gte(0).lte(10000000000000).optional(),
+  debtCents: z.int().gte(0).lte(10000000000000).optional(),
+});
+
+export const zBelongingScreenControllerPreviewResponse = zBelongingPreviewDtoOutput;
+
+export const zBelongingScreenControllerGetBelongingPath = z.object({
+  id: z.uuid(),
+});
+
+export const zBelongingScreenControllerGetBelongingResponse = zBelongingScreenDtoOutput;
 
 export const zSubscriptionsScreenControllerGetOverviewResponse = zSubscriptionsScreenDtoOutput;
 

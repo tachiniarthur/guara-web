@@ -2,104 +2,92 @@ import Link from "next/link";
 
 import { BankMark } from "@/components/ui/bank-mark";
 import { Icon } from "@/components/ui/icon";
+import { RISK_HINT, riskSurfaceClass } from "@/components/ui/risk-badge";
 import { cn } from "@/lib/utils";
 
-import type { Origin, Position, Risk } from "../types";
+import type { PositionItem } from "../investments-screen";
 
-const riskStyle: Record<Risk, { bg: string; dot: string; text: string }> = {
-  Baixo: { bg: "bg-folha-bg", dot: "bg-folha", text: "text-folha" },
-  Médio: { bg: "bg-tucano-bg", dot: "bg-tucano", text: "text-tucano" },
-  Alto: { bg: "bg-urucum-bg", dot: "bg-urucum", text: "text-urucum" },
-};
+type Direction = PositionItem["returnRate"]["direction"];
 
-const riskHint =
-  "Risco padrão do tipo de investimento. Dá para ajustar na lista de posições ou na página do ativo.";
-
-/** Selo de risco do ativo (só leitura; o ajuste fica no `RiskPill` e na página do ativo). */
-export function RiskBadge({ risk }: { risk: Risk }) {
-  const style = riskStyle[risk];
-  return (
-    <span
-      title={riskHint}
-      className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-13 font-bold",
-        style.bg,
-        style.text,
-      )}
-    >
-      <span aria-hidden="true" className={cn("size-[0.4375rem] rounded-full", style.dot)} />
-      {risk}
-    </span>
-  );
+/** Ganho em verde, perda em urucum e "sem valor" apagado. */
+export function directionTextClass(direction: Direction): string {
+  if (direction === null) return "text-caption";
+  return direction === "up" ? "text-folha" : "text-urucum";
 }
 
 /** Selo de risco compacto das listas de posições: leva ao diálogo "Ajustar risco". */
-export function RiskPill({ risk, href, label }: { risk: Risk; href: string; label: string }) {
-  const style = riskStyle[risk];
+export function RiskPill({
+  position: { id, name, risk, riskLabel },
+  className,
+}: {
+  position: PositionItem;
+  className?: string;
+}) {
   return (
     <Link
-      href={href}
+      href={`/investimentos/posicoes?risco=${id}`}
       scroll={false}
-      aria-label={label}
-      title={riskHint}
+      aria-label={`Risco ${riskLabel}. Ajustar risco de ${name}`}
+      title={RISK_HINT}
       className={cn(
         "inline-flex h-6.5 items-center gap-1 rounded-full px-2 text-12 font-bold no-underline",
-        style.bg,
-        style.text,
+        riskSurfaceClass(risk),
+        className,
       )}
     >
-      {risk}
+      {riskLabel}
       <Icon name="chevron-down" size={12} strokeWidth={2} />
     </Link>
   );
 }
 
 /** De onde vem a posição: Open Finance ou cadastro manual. */
-export function OriginInfo({ origin }: { origin: Origin }) {
+export function OriginInfo({
+  position: { origin, originLabel, originDetail },
+}: {
+  position: PositionItem;
+}) {
   return (
     <span className="inline-flex items-start gap-1.5 text-13 leading-[1.35] text-soft">
-      {origin.tipo === "open-finance" ? (
-        // Conta de banco: a marca do banco no lugar do ícone ("Itaú · Open Finance").
-        <BankMark bank={origin.texto.split(" · ")[0] ?? origin.texto} size={16} className="mt-px" />
+      {origin === "open_finance" ? (
+        <BankMark bank={originLabel} size={16} className="mt-px" />
       ) : (
         <span className="mt-0.5">
           <Icon name="user" size={14} />
         </span>
       )}
       <span className="flex flex-col whitespace-nowrap">
-        {origin.texto}
-        {"atualizado" in origin && <span className="text-12 text-mist">{origin.atualizado}</span>}
+        {originLabel}
+        {originDetail && <span className="text-12 text-mist">{originDetail}</span>}
       </span>
     </span>
   );
 }
 
-/** Rentabilidade sobre o custo com seta (▲ verde / ▼ urucum). */
+/** Rentabilidade sobre o custo com seta (▲ verde / ▼ urucum); sem ela, só o travessão. */
 export function ReturnChange({
-  change,
+  change: { formatted, direction },
   className,
   arrowClassName = "text-11",
 }: {
-  change: Position["rentabilidade"];
+  change: PositionItem["returnRate"];
   className?: string;
   arrowClassName?: string;
 }) {
-  // Sem variação conhecida: só o travessão, sem seta nem cor.
-  if (change.valor === "—") {
-    return <span className={cn("font-bold text-caption tabular-nums", className)}>—</span>;
-  }
   return (
     <span
       className={cn(
         "font-bold whitespace-nowrap tabular-nums",
-        change.alta ? "text-folha" : "text-urucum",
+        directionTextClass(direction),
         className,
       )}
     >
-      <span aria-hidden="true" className={arrowClassName}>
-        {change.alta ? "▲" : "▼"}
-      </span>
-      {` ${change.valor}`}
+      {direction && (
+        <span aria-hidden="true" className={arrowClassName}>
+          {direction === "up" ? "▲ " : "▼ "}
+        </span>
+      )}
+      {formatted}
     </span>
   );
 }

@@ -1,8 +1,6 @@
-"use client";
+import { NewBelongingScreen } from "@/features/investimentos/belongings/components/new-belonging-screen";
 
-import { NewBelongingScreen } from "@/features/bens/components/belonging-form";
-
-/** Cadastro de veículo (`POST /v1/belongings`). */
-export default function NovoVeiculoPage() {
+/** Cadastro de veículo. */
+export default function NewVehiclePage() {
   return <NewBelongingScreen kind="vehicle" />;
 }

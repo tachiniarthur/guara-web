@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 
-import { ClassSwatch } from "@/features/alocacao/components/class-allocation";
+import { ColorSwatch } from "@/components/ui/color-swatch";
 import { formatPercent } from "@/features/alocacao/format";
-import { CLASS_COLOR, type InvestorProfileResponse } from "@/features/alocacao/live";
+import type { InvestorProfileResponse } from "@/features/alocacao/live";
+import { ASSET_CLASS_COLORS } from "@/lib/asset-classes";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +55,7 @@ export function SavedTargets({ saved }: { saved: Saved }) {
           key={t.assetClass}
           className="flex items-center gap-2.5 border-b border-line py-2 text-14 last:border-b-0"
         >
-          <ClassSwatch color={CLASS_COLOR[t.assetClass]} />
+          <ColorSwatch color={ASSET_CLASS_COLORS[t.assetClass]} />
           <span className="min-w-0 grow">{t.label}</span>
           <strong className="tabular-nums">{formatPercent(t.targetPct)}</strong>
         </li>

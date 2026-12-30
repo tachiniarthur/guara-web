@@ -1,7 +1,9 @@
-import { GraficoScreen } from "./grafico-screen";
+import { AssetChartScreen } from "@/features/investimentos/asset/components/asset-chart-screen";
 
 /** Gráfico completo do ativo (o segmento é o id da posição). */
-export default async function GraficoPage({ params }: PageProps<"/investimentos/[ativo]/grafico">) {
+export default async function AssetChartPage({
+  params,
+}: PageProps<"/investimentos/[ativo]/grafico">) {
   const { ativo } = await params;
-  return <GraficoScreen id={ativo} />;
+  return <AssetChartScreen id={ativo} />;
 }

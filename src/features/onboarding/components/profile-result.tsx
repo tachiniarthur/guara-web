@@ -14,8 +14,8 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Presence } from "@/components/ui/presence";
 import { PendingLinkButton } from "@/components/ui/pending-link-button";
 import { useSession } from "@/features/acesso/session";
-import { ClassSwatch } from "@/features/alocacao/components/class-allocation";
-import { Donut, donutSizes } from "@/features/alocacao/components/donut";
+import { ColorSwatch } from "@/components/ui/color-swatch";
+import { ShareDonut, donutSizes } from "@/components/charts/share-donut";
 import { formatPercent } from "@/features/alocacao/format";
 import type { ProfileKind } from "@/features/alocacao/live";
 import { useTweenNumber } from "@/hooks/use-tween";
@@ -205,7 +205,7 @@ function ProfileComparison({
               className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_4.5rem] items-center gap-2 border-b border-line py-2 text-13 last:border-b-0"
             >
               <span role="cell" className="flex min-w-0 items-center gap-2">
-                <ClassSwatch color={c.cor} />
+                <ColorSwatch color={c.cor} />
                 <span className="truncate">{c.nome}</span>
               </span>
               <span role="cell" className="text-right tabular-nums">
@@ -353,7 +353,7 @@ function TargetAllocation({ profile, classes }: { profile: ProfileOption; classe
         titleClassName="text-18 tracking-normal"
       />
       <div className="flex flex-col items-center gap-4 md:flex-row md:gap-8 lg:flex-col lg:gap-3">
-        <Donut
+        <ShareDonut
           arcs={classes.map((c) => ({ id: c.id, color: c.cor, value: profile.alvo[c.id] }))}
           dims={donutSizes.card}
           caption="Alvo"
@@ -368,7 +368,7 @@ function TargetAllocation({ profile, classes }: { profile: ProfileOption; classe
               key={c.id}
               className="flex items-center gap-2.5 border-b border-line py-1.5 text-13 last:border-b-0"
             >
-              <ClassSwatch color={c.cor} />
+              <ColorSwatch color={c.cor} />
               <span className="min-w-0 grow">{c.nome}</span>
               <strong className="tabular-nums">
                 <TweenPercent value={profile.alvo[c.id]} />

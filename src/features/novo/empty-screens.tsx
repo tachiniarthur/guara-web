@@ -136,7 +136,7 @@ function InfoPanel({
   );
 }
 
-export function NewUserInvestments() {
+export function NewUserInvestments({ profileLabel }: { profileLabel: string | null }) {
   return (
     <EmptyScreen
       title="Investimentos"
@@ -169,11 +169,11 @@ export function NewUserInvestments() {
         <InfoPanel
           key="perfil"
           title="Perfil de investidor"
-          subtitle="Ainda não respondido"
+          subtitle={profileLabel ?? "Ainda não respondido"}
           text="Com o perfil, o Guará compara sua carteira com uma divisão-alvo e sugere ajustes."
           action={
             <ButtonLink href="/perfil/investidor" variant="secondary" block className="text-15">
-              <span>Responder agora · 2 minutos</span>
+              <span>{profileLabel ? "Ver meu perfil" : "Responder agora · 2 minutos"}</span>
             </ButtonLink>
           }
         />,

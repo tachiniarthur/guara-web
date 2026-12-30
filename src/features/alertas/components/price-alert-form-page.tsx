@@ -19,6 +19,8 @@ import { Icon } from "@/components/ui/icon";
 import { PriceHistoryChart } from "@/features/alertas/components/price-history-chart";
 import { cn } from "@/lib/utils";
 
+import { DirectionOption } from "./direction-option";
+
 const prices = [
   560000, 576900, 575500, 577800, 595600, 602800, 593900, 595800, 607000, 600900, 586200, 587800,
   591400, 576600, 564000, 569700, 569900, 555700, 553600, 566600, 567400, 560500, 571600, 589400,
@@ -42,52 +44,6 @@ const stats = [
   { label: "Mínima em 30 dias", value: "R$ 553.600", tone: "sand" as const },
   { label: "Falta para o alerta", value: "+5,4%", tone: "urucum" as const },
 ];
-
-function AlertTypeOption({
-  id,
-  direction,
-  checked,
-}: {
-  id: string;
-  direction: "compra" | "venda";
-  checked?: boolean;
-}) {
-  const venda = direction === "venda";
-  return (
-    <label
-      htmlFor={id}
-      className={cn(
-        "flex min-h-16 items-center gap-3 rounded-bubble px-3.5 py-2.5 @desk:min-h-20",
-        checked ? "border-2 border-urucum bg-urucum-bg" : "border border-line-strong bg-field",
-      )}
-    >
-      <input
-        id={id}
-        type="radio"
-        name="tipo-alerta"
-        defaultChecked={checked}
-        className={cn(
-          "m-0 size-5.5 shrink-0 @desk:size-6",
-          venda ? "accent-tucano" : "accent-folha",
-        )}
-      />
-      <span className="flex grow flex-col leading-[1.35]">
-        <span
-          className={cn(
-            "flex items-center gap-1.5 font-bold",
-            venda ? "text-urucum" : "text-folha",
-          )}
-        >
-          <Icon name={venda ? "arrow-up" : "arrow-down"} size={16} strokeWidth={2.2} />
-          {venda ? "VENDA" : "COMPRA"}
-        </span>
-        <span className="text-13 text-mist @desk:text-15">
-          Avise quando o preço {venda ? "subir" : "cair"} até
-        </span>
-      </span>
-    </label>
-  );
-}
 
 function MarketCard({ variant }: { variant: "desktop" | "tablet" | "mobile" }) {
   const desktop = variant === "desktop";
@@ -207,8 +163,8 @@ export function PriceAlertFormPage({
             <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
               <Legend className="@desk:text-17">Tipo de alerta</Legend>
               <div className="grid grid-cols-1 items-start gap-2.5 @tab:grid-cols-2">
-                <AlertTypeOption id="tipo-compra" direction="compra" />
-                <AlertTypeOption id="tipo-venda" direction="venda" checked />
+                <DirectionOption direction="buy" isSelected={false} />
+                <DirectionOption direction="sell" isSelected defaultChecked />
               </div>
             </fieldset>
 

@@ -1,9 +1,9 @@
-import { ApiError, isPlanLimitError } from "@/lib/api";
+import { getErrorMessage, isPlanLimitError, type ApiError } from "@/lib/api";
 
 /** O texto do erro de criar, corrigir ou excluir uma meta. */
 export function getGoalErrorText(error: unknown): string {
   if (isPlanLimitError(error)) return getPlanLimitText(error);
-  return error instanceof ApiError ? error.message : "Não deu para salvar. Tente de novo.";
+  return getErrorMessage(error);
 }
 
 function getPlanLimitText(error: ApiError): string {

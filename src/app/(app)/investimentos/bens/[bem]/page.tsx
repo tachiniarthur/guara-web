@@ -1,7 +1,7 @@
-import { BemScreen } from "./bem-screen";
+import { BelongingDetailScreen } from "@/features/investimentos/belongings/components/belonging-detail-screen";
 
-/** Imóvel ou veículo: o segmento é o id do bem (a tela busca tudo na API). */
-export default async function BemPage({ params }: PageProps<"/investimentos/bens/[bem]">) {
+/** Imóvel ou veículo: o segmento é o id do bem. */
+export default async function BelongingPage({ params }: PageProps<"/investimentos/bens/[bem]">) {
   const { bem } = await params;
-  return <BemScreen id={bem} />;
+  return <BelongingDetailScreen id={bem} />;
 }

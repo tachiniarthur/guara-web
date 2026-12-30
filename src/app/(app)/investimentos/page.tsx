@@ -1,6 +1,6 @@
-import { InvestimentosScreen } from "./investimentos-screen";
+import { InvestmentsScreen } from "./investments-screen";
 
 /** Gerada no build (sem `searchParams`): pré-carregada pelos links e servida da borda. */
-export default function InvestimentosPage() {
-  return <InvestimentosScreen />;
+export default function InvestmentsPage() {
+  return <InvestmentsScreen />;
 }

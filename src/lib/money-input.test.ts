@@ -5,6 +5,7 @@ import {
   multiplyDecimalByCents,
   parseDecimalInput,
   parseMoneyInput,
+  toMoneyInputText,
 } from "./money-input";
 
 describe("parseDecimalInput", () => {
@@ -37,6 +38,12 @@ describe("parseMoneyInput / centsToDecimal", () => {
     expect(parseMoneyInput("0")).toBeNull();
     expect(centsToDecimal(30000)).toBe("300.00");
     expect(centsToDecimal(5)).toBe("0.05");
+  });
+
+  it("o valor salvo vira texto do campo e volta igual", () => {
+    expect(toMoneyInputText(123456)).toBe("1234,56");
+    expect(parseMoneyInput(toMoneyInputText(123456))).toBe(123456);
+    expect(toMoneyInputText(null)).toBe("");
   });
 });
 

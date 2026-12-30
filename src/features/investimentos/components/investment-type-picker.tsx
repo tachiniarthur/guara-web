@@ -1,53 +1,75 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { investmentTypes, type InvestmentType } from "@/features/investimentos/types";
+
 import { cn } from "@/lib/utils";
 
-const assetForms = {
-  Imóvel: "/investimentos/bens/imovel/novo",
-  Veículo: "/investimentos/bens/veiculo/novo",
-};
+import type { InvestmentType } from "../investment-input";
+
+const INVESTMENT_TYPES: { type: InvestmentType; label: string }[] = [
+  { type: "listed", label: "Ações, FIIs e ETFs" },
+  { type: "fixed_income", label: "Renda fixa" },
+  { type: "crypto", label: "Cripto" },
+];
+
+/** Bens ficam fora da alocação e têm cadastro próprio. */
+const BELONGING_FORMS = [
+  { href: "/investimentos/bens/imovel/novo", label: "Imóvel" },
+  { href: "/investimentos/bens/veiculo/novo", label: "Veículo" },
+];
 
 /** Tipo de investimento: pílulas em 2 colunas no mobile; trilho segmentado em 3 colunas a partir do tablet. */
 export function InvestmentTypePicker({
   value,
-  onValueChange,
+  onChange,
 }: {
   value: InvestmentType;
-  onValueChange: (value: InvestmentType) => void;
+  onChange: (type: InvestmentType) => void;
 }) {
   const router = useRouter();
-
   return (
     <div
       role="group"
       aria-label="Tipo de investimento"
       className="grid grid-cols-2 gap-2 @tab:grid-cols-3 @tab:gap-1 @tab:rounded-tile @tab:bg-shade @tab:p-1"
     >
-      {investmentTypes.map((type) => {
-        const pressed = type === value;
-        return (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={pressed}
-            onClick={() => {
-              // Imóveis e veículos têm cadastro próprio (bens ficam fora da alocação).
-              if (type in assetForms) router.push(assetForms[type as keyof typeof assetForms]);
-              else onValueChange(type);
-            }}
-            className={cn(
-              "flex h-11 min-w-0 items-center gap-1.5 rounded-full border px-3.5 text-14 font-medium whitespace-nowrap transition-colors @tab:justify-center @tab:border-0 @tab:px-3",
-              pressed
-                ? "border-sand bg-sand text-canvas @tab:bg-card @tab:font-bold @tab:text-sand @tab:shadow-[0_1px_2px_rgba(0,0,0,.08)]"
-                : "border-line bg-card text-mist hover:text-sand @tab:bg-transparent",
-            )}
-          >
-            {type}
-          </button>
-        );
-      })}
+      {INVESTMENT_TYPES.map(({ type, label }) => (
+        <TypeButton
+          key={type}
+          label={label}
+          isPressed={type === value}
+          onClick={() => onChange(type)}
+        />
+      ))}
+      {BELONGING_FORMS.map(({ href, label }) => (
+        <TypeButton key={href} label={label} onClick={() => router.push(href)} />
+      ))}
     </div>
+  );
+}
+
+function TypeButton({
+  label,
+  isPressed = false,
+  onClick,
+}: {
+  label: string;
+  isPressed?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isPressed}
+      onClick={onClick}
+      className={cn(
+        "flex h-11 min-w-0 items-center gap-1.5 rounded-full border px-3.5 text-14 font-medium whitespace-nowrap transition-colors @tab:justify-center @tab:border-0 @tab:px-3",
+        isPressed
+          ? "border-sand bg-sand text-canvas @tab:bg-card @tab:font-bold @tab:text-sand @tab:shadow-[0_1px_2px_rgba(0,0,0,.08)]"
+          : "border-line bg-card text-mist hover:text-sand @tab:bg-transparent",
+      )}
+    >
+      {label}
+    </button>
   );
 }

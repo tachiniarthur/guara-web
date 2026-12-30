@@ -81,6 +81,14 @@ export const isPlanLimitError = (error: unknown): error is ApiError =>
   error instanceof ApiError &&
   (error.code === "plan_limit_reached" || error.code === "subscription_required");
 
+/** O texto de um erro para a tela: o que a API explicou ou, se a falha é outra, `fallback`. */
+export function getErrorMessage(
+  error: unknown,
+  fallback = "Não deu para salvar. Tente de novo.",
+): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
 const ErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

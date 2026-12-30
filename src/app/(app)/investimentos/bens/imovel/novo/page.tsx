@@ -1,8 +1,6 @@
-"use client";
+import { NewBelongingScreen } from "@/features/investimentos/belongings/components/new-belonging-screen";
 
-import { NewBelongingScreen } from "@/features/bens/components/belonging-form";
-
-/** Cadastro de imóvel (`POST /v1/belongings`). */
-export default function NovoImovelPage() {
+/** Cadastro de imóvel. */
+export default function NewRealEstatePage() {
   return <NewBelongingScreen kind="real_estate" />;
 }

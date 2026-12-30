@@ -8,7 +8,11 @@ import { ALERTS_SCREEN_PATH } from "@/features/alertas/alerts-screen";
 import { SUBSCRIPTIONS_SCREEN_PATH } from "@/features/assinaturas/subscriptions-screen";
 import { SPENDING_SCREEN_PATH } from "@/features/gastos/spending-screen";
 import { HOME_SCREEN_PATH } from "@/features/inicio/home-screen";
-import { INVESTIMENTOS_PATHS } from "@/features/investimentos/live";
+import {
+  DEFAULT_PERFORMANCE_PERIOD,
+  INVESTMENTS_SCREEN_PATH,
+  performancePath,
+} from "@/features/investimentos/investments-screen";
 import { GOALS_SCREEN_PATH } from "@/features/metas/goals-screen";
 import { reportPaths } from "@/features/relatorio/live";
 import { SIMULADOR_PATHS, SIMULATIONS_PATH } from "@/features/simulador/live";
@@ -25,7 +29,8 @@ export function menuPaths(now: Date): ApiPath[] {
     HOME_SCREEN_PATH,
     SPENDING_SCREEN_PATH,
     SUBSCRIPTIONS_SCREEN_PATH,
-    ...Object.values(INVESTIMENTOS_PATHS),
+    INVESTMENTS_SCREEN_PATH,
+    performancePath(DEFAULT_PERFORMANCE_PERIOD),
     ...Object.values(SIMULADOR_PATHS),
     SIMULATIONS_PATH,
     GOALS_SCREEN_PATH,
