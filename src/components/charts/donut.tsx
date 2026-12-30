@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { rem } from "@/lib/rem";
 
-export type DonutSegment = { value: number; color: string; title?: string };
+type DonutSegment = { value: number; color: string; title?: string };
 
 type DonutProps = {
   segments: DonutSegment[];
@@ -22,6 +22,11 @@ type DonutProps = {
   children?: ReactNode;
 };
 
+/** Menor arco desenhado: uma fatia menor que o respiro ainda aparece (e nunca fica negativa). */
+const MIN_ARC = 0.5;
+
+const arcLength = (length: number, gap: number) => Math.max(MIN_ARC, length - gap);
+
 /** Rosca de participação, começando às 12h; fecha no sentido horário ao entrar. */
 export function Donut({
   segments,
@@ -34,9 +39,10 @@ export function Donut({
   label,
   children,
 }: DonutProps) {
-  const total = segments.reduce((sum, s) => sum + s.value, 0);
+  const visibleSegments = segments.filter((segment) => segment.value > 0);
+  const total = visibleSegments.reduce((sum, s) => sum + s.value, 0);
   const circumference = 2 * Math.PI * radius;
-  const lengths = segments.map((s) => (s.value / total) * circumference);
+  const lengths = visibleSegments.map((s) => (s.value / total) * circumference);
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, l) => sum + l, 0));
   const c = box / 2;
 
@@ -63,7 +69,7 @@ export function Donut({
               strokeWidth={strokeWidth}
             />
           )}
-          {segments.map((segment, i) => (
+          {visibleSegments.map((segment, i) => (
             <circle
               key={i}
               cx={c}
@@ -72,7 +78,7 @@ export function Donut({
               fill="none"
               stroke={segment.color}
               strokeWidth={strokeWidth}
-              strokeDasharray={`${((lengths[i] ?? 0) - gap).toFixed(2)} ${circumference.toFixed(2)}`}
+              strokeDasharray={`${arcLength(lengths[i] ?? 0, gap).toFixed(2)} ${circumference.toFixed(2)}`}
               strokeDashoffset={(-(starts[i] ?? 0)).toFixed(2)}
             >
               {segment.title && <title>{segment.title}</title>}
