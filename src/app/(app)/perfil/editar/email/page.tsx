@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { DetailHeader, Page } from "@/components/layout/page";
+import { PrototypeOnly } from "@/components/states/prototype-only";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DetailList } from "@/components/ui/detail-list";
@@ -9,10 +10,10 @@ import { MobileActionBar } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { Note } from "@/components/ui/note";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { IconRowList } from "@/features/perfil/components/icon-row-list";
-import { UserFirstName, UserEmail } from "@/features/usuario/live";
+import { IconRowList } from "@/components/ui/icon-row-list";
+import { UserFirstName, UserEmail } from "@/components/layout/user-text";
 
-const novoEmail = "arthur.r@exemplo.com";
+const PROTOTYPE_NEW_EMAIL = "arthur.r@exemplo.com";
 
 const cancelLink = (
   <Link
@@ -23,7 +24,16 @@ const cancelLink = (
   </Link>
 );
 
+/** Troca de e-mail à espera da confirmação. Só no protótipo: a API ainda não troca o e-mail. */
 export default function ConfirmarEmailPage() {
+  return (
+    <PrototypeOnly>
+      <ConfirmEmailChange />
+    </PrototypeOnly>
+  );
+}
+
+function ConfirmEmailChange() {
   return (
     <Page
       padding="form"
@@ -48,15 +58,15 @@ export default function ConfirmarEmailPage() {
             </span>
             <h1 className="m-0 font-display text-24 font-extrabold">Confirme seu novo e-mail</h1>
             <p className="m-0 text-15 leading-[1.55] text-mist">
-              Enviamos um link para <strong className="text-sand">{novoEmail}</strong>. Ele vale por
-              24 horas.
+              Enviamos um link para <strong className="text-sand">{PROTOTYPE_NEW_EMAIL}</strong>.
+              Ele vale por 24 horas.
             </p>
           </div>
           <Panel className="p-4.5">
             <DetailList
               items={[
                 { label: "E-mail atual", value: <UserEmail /> },
-                { label: "Novo e-mail", value: `${novoEmail} · aguardando` },
+                { label: "Novo e-mail", value: `${PROTOTYPE_NEW_EMAIL} · aguardando` },
                 {
                   label: "Nome",
                   value: (
@@ -78,18 +88,18 @@ export default function ConfirmarEmailPage() {
             items={[
               {
                 icon: "lock",
-                titulo: "O login continua com o e-mail atual",
-                texto: "Você entra normalmente",
+                title: "O login continua com o e-mail atual",
+                text: "Você entra normalmente",
               },
               {
                 icon: "mail",
-                titulo: "Avisos seguem no e-mail atual",
-                texto: "Tetos, alertas de preço e relatórios",
+                title: "Avisos seguem no e-mail atual",
+                text: "Tetos, alertas de preço e relatórios",
               },
               {
                 icon: "clock",
-                titulo: "O link vale por 24 horas",
-                texto: "Depois disso, é só pedir outro",
+                title: "O link vale por 24 horas",
+                text: "Depois disso, é só pedir outro",
               },
             ]}
           />

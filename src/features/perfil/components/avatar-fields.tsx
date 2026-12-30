@@ -4,30 +4,34 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { useUser } from "@/features/usuario/live";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
 
-const colors = [
-  { nome: "amarelo", cor: "#F2C230" },
-  { nome: "verde", cor: "#6CC08E" },
-  { nome: "azul", cor: "#6DB3EC" },
-  { nome: "urucum", cor: "#FF6A50" },
-  { nome: "areia", cor: "#F2EFE6" },
-];
+const COLORS = [
+  { name: "amarelo", value: "#F2C230" },
+  { name: "verde", value: "#6CC08E" },
+  { name: "azul", value: "#6DB3EC" },
+  { name: "urucum", value: "#FF6A50" },
+  { name: "areia", value: "#F2EFE6" },
+] as const;
 
-/** Iniciais (88px) com "Escolher foto" e a escolha da cor do círculo. */
+/**
+ * Iniciais (88px) com "Escolher foto" e a cor do círculo. Só no protótipo: a API ainda não recebe
+ * a foto nem guarda a cor (docs/contexto/08-funcionalidades-futuras.md).
+ */
 export function AvatarFields() {
-  const user = useUser();
-  const [color, setColor] = useState(colors[0]!.cor);
+  const { initials } = useCurrentUser();
+  const [color, setColor] = useState<string>(COLORS[0].value);
+
   return (
-    <>
+    <div className="flex flex-col gap-5 @tab:flex-row @tab:items-start @tab:gap-10">
       <div className="flex items-center gap-4">
         <div
           aria-hidden="true"
           className="flex size-22 shrink-0 items-center justify-center rounded-full font-display text-32 font-extrabold text-canvas"
           style={{ background: color }}
         >
-          {user.iniciais}
+          {initials}
         </div>
         <div className="flex flex-col gap-2">
           <Button variant="secondary" size="sm">
@@ -40,22 +44,22 @@ export function AvatarFields() {
       <div className="flex min-w-0 flex-col gap-2">
         <span className="text-14 font-bold">Cor das iniciais</span>
         <div role="group" aria-label="Cor das iniciais" className="flex gap-2.5">
-          {colors.map((c) => (
+          {COLORS.map((option) => (
             <button
-              key={c.nome}
+              key={option.name}
               type="button"
-              aria-label={`Cor ${c.nome}`}
-              aria-pressed={color === c.cor}
-              onClick={() => setColor(c.cor)}
+              aria-label={`Cor ${option.name}`}
+              aria-pressed={color === option.value}
+              onClick={() => setColor(option.value)}
               className={cn(
                 "size-9 rounded-full",
-                color === c.cor ? "border-3 border-sand" : "border border-line-strong",
+                color === option.value ? "border-3 border-sand" : "border border-line-strong",
               )}
-              style={{ background: c.cor }}
+              style={{ background: option.value }}
             />
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }

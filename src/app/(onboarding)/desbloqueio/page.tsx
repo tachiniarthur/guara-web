@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { BrandLogo } from "@/components/layout/brand";
+import { PrototypeOnly } from "@/components/states/prototype-only";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { OnboardingAside } from "@/features/onboarding/components/onboarding-shell";
-import { UserGreeting } from "@/features/usuario/live";
+import { OnboardingAside } from "@/components/layout/onboarding-shell";
+import { UserGreeting } from "@/components/layout/user-text";
 import { MataArt } from "@/components/ui/mata-art";
 
 /** Tela de desbloqueio com biometria (Face ID no celular e tablet, Touch ID no computador). */
@@ -46,9 +47,10 @@ function Unlock({ desktop }: { desktop?: boolean }) {
   );
 }
 
+/** Só no protótipo: o site ainda não bloqueia a tela, e um bloqueio que não protege enganaria. */
 export default function DesbloqueioPage() {
   return (
-    <>
+    <PrototypeOnly>
       <div className="relative flex min-h-dvh flex-col lg:hidden">
         <MataArt className="absolute inset-x-0 top-0 h-[46%] w-full" />
         <span
@@ -72,6 +74,6 @@ export default function DesbloqueioPage() {
           </div>
         </main>
       </div>
-    </>
+    </PrototypeOnly>
   );
 }

@@ -1,175 +1,141 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 
 import { StatusToast } from "@/components/states/status-toast";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { TextInput } from "@/components/ui/form";
 import { LabeledField } from "@/components/ui/form-sections";
-import { Icon } from "@/components/ui/icon";
-import { PhoneField } from "@/features/acesso/components/fields";
-import { useSession } from "@/features/acesso/session";
-import { user } from "@/features/usuario/data";
-import { useUser } from "@/features/usuario/live";
-import { phoneProblem } from "@/lib/phone";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { PhoneField } from "@/components/ui/masked-field";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { getErrorMessage } from "@/lib/api";
+import { useSession } from "@/lib/session";
 
-import { meKeys, saveDisplayName, savePhone, useMe } from "../api";
-import { CpfReadOnly } from "./cpf-readonly";
-import { AvatarFields } from "./edit-profile";
+import { NAME_MAX_LENGTH } from "../profile-data-input";
+import type { ProfileAccount } from "../profile-screen";
+import { useProfileData } from "../use-profile-data";
+import { AvatarFields } from "./avatar-fields";
 
-const subscribeNothing = () => () => {};
-const digitsOf = (e164?: string | null) => e164?.replace(/^\+55/, "") ?? "";
-
-/**
- * "Seus dados" em Meu perfil: foto/iniciais, nome, celular, e-mail e CPF, já editáveis (sem
- * passar por outra tela). Salvar grava nome e celular; trocar o e-mail segue para a confirmação
- * por link. Com login de verdade, os dados vêm da API (`me`).
- */
-export function ProfileDataForm() {
+/** "Seus dados" em Meu perfil: nome e celular editáveis; e-mail e CPF, só para conferir. */
+export function ProfileDataForm({ account }: { account: ProfileAccount }) {
   const { live } = useSession();
-  const me = useMe({ enabled: live });
-  const hydrated = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
-  if (live && me.isPending) {
-    return (
-      <p role="status" className="m-0 text-14 text-mist">
-        Carregando seus dados…
-      </p>
-    );
-  }
-  const name = live ? (me.data?.displayName ?? "") : user.nome;
-  const phone = live ? digitsOf(me.data?.phone) : digitsOf(user.telefone);
-  // A chave refaz o formulário quando os dados salvos chegam (ou mudam depois de salvar).
-  return (
-    <DataForm
-      key={`${hydrated}-${name}-${phone}`}
-      initialName={name}
-      initialPhone={phone}
-      live={live}
-    />
-  );
-}
-
-function DataForm({
-  initialName,
-  initialPhone,
-  live,
-}: {
-  initialName: string;
-  initialPhone: string;
-  live: boolean;
-}) {
-  const account = useUser();
-  const queryClient = useQueryClient();
-  const [name, setName] = useState(initialName);
-  const [phone, setPhone] = useState(initialPhone);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
-  const dirty = name.trim() !== initialName || phone !== initialPhone;
-  const nameProblem = name.trim() ? null : "Informe como quer ser chamado.";
-  const phoneError = phone && phone.length === 11 ? phoneProblem(phone) : null;
-  const phoneIncomplete = phone !== initialPhone && phoneProblem(phone);
-  const blocked = Boolean(nameProblem || phoneIncomplete);
-
-  async function save() {
-    if (blocked) return;
-    setSaving(true);
-    setFailed(false);
-    try {
-      if (live) {
-        if (name.trim() !== initialName) await saveDisplayName(name.trim());
-        if (phone !== initialPhone) await savePhone(phone);
-        await queryClient.invalidateQueries({ queryKey: meKeys.me });
-      }
-      setSaved(Date.now());
-    } catch {
-      setFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  }
+  const { email } = useCurrentUser();
+  const form = useProfileData(account);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-5 @tab:flex-row @tab:items-start @tab:gap-10">
-        <AvatarFields />
-      </div>
+      {!live && <AvatarFields />}
       <div className="grid grid-cols-1 items-start gap-4 @tab:grid-cols-2 @tab:gap-x-5">
         <LabeledField
           id="perfil-nome"
           label="Nome"
-          hint={nameProblem ?? "Como o Guará vai chamar você"}
+          hint={form.errors.name ? undefined : "Como o Guará vai chamar você"}
         >
           <TextInput
             id="perfil-nome"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            aria-invalid={nameProblem ? true : undefined}
+            value={form.fields.name}
+            maxLength={NAME_MAX_LENGTH}
+            onChange={(event) => form.setName(event.target.value)}
+            aria-invalid={form.errors.name ? true : undefined}
+            aria-describedby={form.errors.name ? "perfil-nome-erro" : undefined}
           />
+          {form.errors.name && <FieldError id="perfil-nome-erro">{form.errors.name}</FieldError>}
         </LabeledField>
         <PhoneField
           id="perfil-celular"
           label="Celular"
-          value={phone}
-          onValueChange={setPhone}
-          error={phoneError}
+          value={form.fields.phone}
+          onValueChange={form.setPhone}
+          onBlur={form.leavePhone}
+          error={form.errors.phone}
           hint="Com DDD. Usado para avisos importantes da sua conta."
         />
-        <LabeledField id="perfil-email" label="E-mail">
-          <div className="relative">
-            <span className="pointer-events-none absolute top-[0.9375rem] left-3.5 text-caption">
-              <Icon name="mail" />
-            </span>
-            <TextInput id="perfil-email" value={account.email} readOnly className="pl-11" />
-          </div>
-          <Link
-            href="/perfil/editar/email"
-            className="flex min-h-6 items-center gap-1 self-start text-14 font-bold text-sand underline underline-offset-3"
-          >
-            Trocar e-mail
-            <Icon name="chevron-right" size={16} />
-          </Link>
-        </LabeledField>
-        <CpfReadOnly />
+        <ReadOnlyField id="perfil-email" label="E-mail" icon="mail" value={email}>
+          {/* A troca de e-mail ainda é só do protótipo. */}
+          {!live && (
+            <Link
+              href="/perfil/editar/email"
+              className="flex min-h-6 items-center gap-1 self-start text-14 font-bold text-sand underline underline-offset-3"
+            >
+              Trocar e-mail
+              <Icon name="chevron-right" size={16} />
+            </Link>
+          )}
+        </ReadOnlyField>
+        {account.cpfMasked && (
+          <ReadOnlyField
+            id="perfil-cpf"
+            label="CPF"
+            icon="lock"
+            value={account.cpfMasked}
+            hint="Não dá para trocar o CPF depois de informado."
+          />
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        {failed && (
+        {form.saveError && (
           <p role="alert" className="m-0 mr-auto text-14 text-urucum">
-            Não deu para salvar agora. Tente de novo em instantes.
+            {getErrorMessage(
+              form.saveError,
+              "Não deu para salvar agora. Tente de novo em instantes.",
+            )}
           </p>
         )}
         <Button
           variant="ghost"
           className="text-15"
-          disabled={!dirty || saving}
-          onClick={() => {
-            setName(initialName);
-            setPhone(initialPhone);
-          }}
+          disabled={!form.isDirty || form.isSaving}
+          onClick={form.discard}
         >
           <span>Descartar</span>
         </Button>
-        <Button
-          variant="primary"
-          className="text-15"
-          disabled={!dirty || saving || blocked}
-          onClick={() => void save()}
-        >
+        <Button variant="primary" className="text-15" disabled={!form.canSave} onClick={form.save}>
           <Icon name="check" size={18} />
-          <span>{saving ? "Salvando…" : "Salvar alterações"}</span>
+          <span>{form.isSaving ? "Salvando…" : "Salvar alterações"}</span>
         </Button>
       </div>
-      {saved !== null && (
-        <StatusToast key={saved} tone="neutral" icon="check" title="Dados salvos" position="bottom">
+      {form.savedAt !== null && (
+        <StatusToast
+          key={form.savedAt}
+          tone="neutral"
+          icon="check"
+          title="Dados salvos"
+          position="bottom"
+        >
           Seu nome e celular foram atualizados.
         </StatusToast>
       )}
     </div>
+  );
+}
+
+function ReadOnlyField({
+  id,
+  label,
+  icon,
+  value,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  icon: IconName;
+  value: string;
+  hint?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <LabeledField id={id} label={label} hint={hint}>
+      <div className="relative">
+        <span className="pointer-events-none absolute top-[0.9375rem] left-3.5 text-caption">
+          <Icon name={icon} />
+        </span>
+        <TextInput id={id} value={value} readOnly className="pl-11" />
+      </div>
+      {children}
+    </LabeledField>
   );
 }
