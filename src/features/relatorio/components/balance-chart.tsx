@@ -58,11 +58,13 @@ export function BalanceChart({
           <GridLine key={tick} y={y(tick)} right={right} label={axisMoney(tick)} font={font} />
         ))}
         {/* Construído desde o zero: a linha se desenha, depois vêm a área, a previsão e os eventos. */}
-        <path
-          d={`${line} L${x(lastIndex).toFixed(1)},${bottom} L${CHART_LEFT}.0,${bottom} Z`}
-          fill={AREA_FILL}
-          className="build-after"
-        />
+        {points.length > 0 && (
+          <path
+            d={`${line} L${x(lastIndex).toFixed(1)},${bottom} L${CHART_LEFT}.0,${bottom} Z`}
+            fill={AREA_FILL}
+            className="build-after"
+          />
+        )}
         <path
           d={line}
           pathLength={1}
