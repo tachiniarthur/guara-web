@@ -9,6 +9,8 @@ type SearchFieldProps = {
   placeholder?: string;
   /** "sm": 44px, texto 14 · "list": 46px, texto 16 (listas completas) · "lg": 52px, texto 16. */
   size?: "sm" | "md" | "list" | "lg";
+  /** Nome do campo, quando a busca é enviada por um formulário. */
+  name?: string;
   defaultValue?: string;
   /** Texto do campo, quando quem usa controla a busca. */
   value?: string;
@@ -22,6 +24,7 @@ export function SearchField({
   label,
   placeholder,
   size = "sm",
+  name,
   defaultValue,
   value,
   className,
@@ -50,6 +53,7 @@ export function SearchField({
       </span>
       <input
         id={id}
+        name={name}
         type="search"
         placeholder={placeholder ?? label}
         defaultValue={value === undefined ? defaultValue : undefined}

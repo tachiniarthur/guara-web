@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 
 import { ChartFit } from "@/components/charts/chart-fit";
@@ -79,12 +80,15 @@ export function TransactionsBlock({ screen, hasFailed }: SpendingBlockProps) {
         }
       />
       <StateSwap replacement={hasFailed && <ErrorBlock />} className="grow gap-1 @tab:gap-3">
-        <SearchField
-          label="Buscar lançamento"
-          size="sm"
-          className="mt-2 mb-1 @tab:my-0"
-          inputClassName="@max-tab:text-16"
-        />
+        {/* A busca vale para todos os lançamentos: abre a lista completa já filtrada. */}
+        <Form action="/gastos/lancamentos" role="search" className="mt-2 mb-1 @tab:my-0">
+          <SearchField
+            label="Buscar lançamento"
+            name="busca"
+            size="sm"
+            inputClassName="@max-tab:text-16"
+          />
+        </Form>
         <div className="@tab:hidden">
           <RecentTransactions items={recentTransactions.slice(0, MOBILE_TRANSACTIONS)} isShort />
         </div>

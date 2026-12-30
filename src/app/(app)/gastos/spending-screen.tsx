@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { MobileHeader } from "@/components/layout/mobile-header";
@@ -219,15 +220,23 @@ function MonthBlocks({
 
 const ALL_BANKS = { value: "todos", label: "Todos os bancos", icon: "grid" } as const;
 
+/** Os blocos somam todos os bancos; escolher um abre os lançamentos dele. */
 function BankChips({ banks }: { banks: string[] }) {
+  const router = useRouter();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <FilterChips
         label="Filtrar por banco"
         options={[ALL_BANKS, ...banks.map((bank) => ({ value: bank, label: bank }))]}
+        value={ALL_BANKS.value}
+        onChange={(bank) => {
+          if (bank !== ALL_BANKS.value) {
+            router.push(`/gastos/lancamentos?banco=${encodeURIComponent(bank)}`);
+          }
+        }}
         wrap
         className="@max-tab:flex-nowrap @max-tab:overflow-hidden"
-        trailing={<AddChip>Conectar</AddChip>}
+        trailing={<AddChip href="/onboarding/bancos">Conectar</AddChip>}
       />
     </div>
   );

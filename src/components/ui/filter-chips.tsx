@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -74,26 +75,38 @@ export function FilterChips({
   );
 }
 
-/** Pílula tracejada para adicionar algo ao grupo (ex.: conectar outro banco). */
+/** Pílula tracejada para adicionar algo ao grupo (ex.: conectar outro banco); com `href`, é link. */
 export function AddChip({
   icon = "plus",
+  href,
   children,
   className,
 }: {
   icon?: IconName;
+  href?: string;
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        "flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-line-strong bg-transparent px-3 text-14 whitespace-nowrap text-mist hover:text-sand",
-        className,
-      )}
-    >
+  const chipClassName = cn(
+    "flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-line-strong bg-transparent px-3 text-14 whitespace-nowrap text-mist no-underline hover:text-sand",
+    className,
+  );
+  const content = (
+    <>
       <Icon name={icon} size={16} />
       {children}
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={chipClassName}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className={chipClassName}>
+      {content}
     </button>
   );
 }
