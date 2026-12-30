@@ -3828,7 +3828,7 @@ export const zBudgetsScreenControllerGetOptionsResponse = zBudgetOptionsScreenDt
 
 export const zBudgetsScreenControllerPreviewQuery = z.object({
   categoryId: z.string().regex(/^[a-z][a-z_]*$/),
-  limitCents: z.number().optional(),
+  limitCents: z.int().gte(1).lte(10000000000).optional(),
 });
 
 export const zBudgetsScreenControllerPreviewResponse = zBudgetPreviewScreenDtoOutput;

@@ -30,7 +30,7 @@ e `src/features/ativo/series.ts` no mesmo commit.
 ## Alocação em 5 grupos e perfil Sofisticado
 
 A API tem 3 perfis (Conservador, Moderado, Arrojado) e 4 classes. O design tem 5 grupos com
-subclasses e um 4º perfil (Sofisticado). O protótipo continua no código como referência:
+subclasses e um 4º perfil (Sofisticado). O protótipo saiu do código; para recuperar:
 `4a72c7a:src/features/alocacao/prototype.ts` (dados) e, no mesmo commit,
 `src/features/alocacao/components/allocation-parts.tsx`, `allocation-summary.tsx` e
 `context.tsx` (barras, donut e lista dos 5 grupos); os componentes originais em
