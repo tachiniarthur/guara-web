@@ -9,84 +9,53 @@ import {
   FieldHint,
   FieldLabel,
   TextInput,
-  inputClass,
 } from "@/components/ui/form";
 import { Note } from "@/components/ui/note";
-import { formatDate } from "@/lib/format";
 import { shiftMonth } from "@/lib/live-format";
-import { centsToDecimal, parseMoneyInput } from "@/lib/money-input";
 import { cn } from "@/lib/utils";
 
-import type { PlannedExpenseInput } from "../api";
-
-export interface PlannedExpenseDraft {
-  name: string;
-  amountCents: number | null;
-  startMonth: string;
-  endMonth: string | null;
-}
-
-/** "1520.00" → "1.520,00" (o valor salvo de volta no campo, ao editar). */
-const centsToField = (cents: number) =>
-  Number(centsToDecimal(cents)).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
-
-/** Mês atual em São Paulo. */
-export const currentMonthKey = () => formatDate(new Date(), "yyyy-MM");
+import {
+  getCurrentMonth,
+  MAX_NAME_LENGTH,
+  readPlannedExpense,
+  type PlannedExpenseFields,
+  type PlannedExpenseInput,
+} from "../planned-expense-input";
+import { MonthField } from "./month-field";
 
 /**
- * Nome, valor por mês, mês de início e (opcional) o último mês de um gasto futuro. Valida antes
- * de enviar: o fim precisa ser depois do início e depois do mês atual (um gasto que já acabou
- * nunca entraria na previsão). Os botões ficam com quem usa (`actions`).
+ * Nome, valor por mês, mês de início e (opcional) o último mês de um gasto futuro. Confere antes
+ * de enviar; os botões ficam com quem usa.
  */
 export function PlannedExpenseForm({
-  initial,
-  problem,
+  initialFields,
+  apiError,
   onSubmit,
   actions,
   formId,
 }: {
-  initial?: Partial<PlannedExpenseDraft>;
-  /** Erro vindo da API. */
-  problem?: string | null;
+  initialFields: PlannedExpenseFields;
+  apiError: string | null;
   onSubmit: (input: PlannedExpenseInput) => void;
   /** Botões do formulário (dentro do `<form>`; o principal é `type="submit"`). */
-  actions?: ReactNode;
+  actions: ReactNode;
   formId?: string;
 }) {
   const id = useId();
-  const current = currentMonthKey();
-  const [name, setName] = useState(initial?.name ?? "");
-  const [amountText, setAmountText] = useState(
-    initial?.amountCents ? centsToField(initial.amountCents) : "",
-  );
-  const [startMonth, setStartMonth] = useState(initial?.startMonth ?? shiftMonth(current, 1));
-  // Novo: sem data para acabar; ao editar, como está salvo.
-  const [hasEnd, setHasEnd] = useState(Boolean(initial?.endMonth));
-  const [endMonth, setEndMonth] = useState(initial?.endMonth ?? "");
-  const [localProblem, setLocalProblem] = useState<string | null>(null);
+  const currentMonth = getCurrentMonth();
+  const [fields, setFields] = useState(initialFields);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const error = fieldError ?? apiError;
+
+  const change = (changes: Partial<PlannedExpenseFields>) =>
+    setFields((current) => ({ ...current, ...changes }));
 
   const submit = () => {
-    setLocalProblem(null);
-    const amountCents = parseMoneyInput(amountText);
-    if (!name.trim()) return setLocalProblem("Dê um nome ao gasto.");
-    if (!amountCents) return setLocalProblem("Informe o valor por mês.");
-    if (!/^\d{4}-\d{2}$/.test(startMonth)) return setLocalProblem("Escolha o mês de início.");
-    if (hasEnd) {
-      if (!/^\d{4}-\d{2}$/.test(endMonth)) return setLocalProblem("Escolha o último mês.");
-      if (endMonth < startMonth) return setLocalProblem("O fim não pode ser antes do início.");
-      if (endMonth <= current) {
-        return setLocalProblem("O último mês precisa ser depois do mês atual.");
-      }
-    }
-    onSubmit({
-      name: name.trim(),
-      amountCents,
-      startMonth,
-      endMonth: hasEnd ? endMonth : null,
-    });
+    const result = readPlannedExpense(fields, currentMonth);
+    setFieldError("error" in result ? result.error : null);
+    if ("input" in result) onSubmit(result.input);
   };
 
-  const shown = localProblem ?? problem;
   return (
     <form
       id={formId}
@@ -106,46 +75,42 @@ export function PlannedExpenseForm({
             <FieldLabel htmlFor={`${id}-nome`}>Nome</FieldLabel>
             <TextInput
               id={`${id}-nome`}
-              value={name}
-              maxLength={80}
+              value={fields.name}
+              maxLength={MAX_NAME_LENGTH}
               placeholder="Ex.: Parcela do carro"
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => change({ name: event.target.value })}
             />
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-valor`}>Valor por mês</FieldLabel>
             <AmountInput
               id={`${id}-valor`}
-              value={amountText}
+              value={fields.amount}
               placeholder="R$ 0,00"
               className="h-16 text-28 @min-[44rem]/plano:h-13 @min-[44rem]/plano:text-22"
-              onChange={(event) => setAmountText(event.target.value)}
+              onChange={(event) => change({ amount: event.target.value })}
             />
           </Field>
         </div>
         <div className="grid grid-cols-1 items-start gap-5 @min-[30rem]/plano:grid-cols-2 @min-[30rem]/plano:gap-x-4">
           <Field>
             <FieldLabel htmlFor={`${id}-inicio`}>Começa em</FieldLabel>
-            <input
+            <MonthField
               id={`${id}-inicio`}
-              type="month"
-              value={startMonth}
-              onChange={(event) => setStartMonth(event.target.value)}
-              className={cn(inputClass, "[color-scheme:dark]")}
+              value={fields.startMonth}
+              onChange={(startMonth) => change({ startMonth })}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${id}-fim`} className={cn(!hasEnd && "text-caption")}>
+            <FieldLabel htmlFor={`${id}-fim`} className={cn(!fields.hasEnd && "text-caption")}>
               Último mês
             </FieldLabel>
-            <input
+            <MonthField
               id={`${id}-fim`}
-              type="month"
-              value={hasEnd ? endMonth : ""}
-              disabled={!hasEnd}
-              min={shiftMonth(current, 1)}
-              onChange={(event) => setEndMonth(event.target.value)}
-              className={cn(inputClass, "[color-scheme:dark] disabled:opacity-50")}
+              value={fields.hasEnd ? fields.endMonth : ""}
+              disabled={!fields.hasEnd}
+              min={shiftMonth(currentMonth, 1)}
+              onChange={(endMonth) => change({ endMonth })}
             />
           </Field>
         </div>
@@ -153,16 +118,16 @@ export function PlannedExpenseForm({
           id={`${id}-sem-fim`}
           label="Sem data para acabar"
           description="Ex.: aluguel ou mensalidade sem prazo"
-          checked={!hasEnd}
-          onCheckedChange={(checked) => setHasEnd(!checked)}
+          checked={!fields.hasEnd}
+          onCheckedChange={(checked) => change({ hasEnd: !checked })}
         />
         <FieldHint>
           Entra só na previsão dos meses que ainda vão chegar. O mês atual mostra sempre o que já
           foi gasto de verdade.
         </FieldHint>
-        {shown && (
+        {error && (
           <Note icon="alert-triangle" tone="warning" className="text-14">
-            <span role="alert">{shown}</span>
+            <span role="alert">{error}</span>
           </Note>
         )}
       </div>

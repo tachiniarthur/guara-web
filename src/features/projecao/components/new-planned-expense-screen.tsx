@@ -8,9 +8,10 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { MobileActionBar } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { ApiError } from "@/lib/api";
+import { getErrorMessage } from "@/lib/api";
 
-import { usePlannedMutations } from "../api";
+import { getCurrentMonth, getNewExpenseFields } from "../planned-expense-input";
+import { useCreatePlannedExpense } from "../planned-expenses";
 import { PlannedExpenseForm } from "./planned-expense-form";
 
 const FORM_ID = "novo-gasto-futuro";
@@ -20,15 +21,9 @@ const FORM_ID = "novo-gasto-futuro";
  * 2031). Ele passa a contar na previsão dos próximos meses de Gastos. Sem login (protótipo), nada
  * é salvo.
  */
-export function NewPlannedScreen() {
+export function NewPlannedExpenseScreen() {
   const router = useRouter();
-  const { create } = usePlannedMutations();
-  const problem = create.error
-    ? create.error instanceof ApiError
-      ? create.error.message
-      : "Não deu para salvar o gasto futuro."
-    : null;
-
+  const create = useCreatePlannedExpense();
   const submitLabel = create.isPending ? "Salvando…" : "Salvar gasto futuro";
   return (
     <Page
@@ -60,7 +55,10 @@ export function NewPlannedScreen() {
         </h1>
         <PlannedExpenseForm
           formId={FORM_ID}
-          problem={problem}
+          initialFields={getNewExpenseFields(getCurrentMonth())}
+          apiError={
+            create.error && getErrorMessage(create.error, "Não deu para salvar o gasto futuro.")
+          }
           onSubmit={(input) => {
             create.mutate(input, { onSuccess: () => router.push("/gastos/futuros") });
           }}

@@ -34,15 +34,10 @@ import { EditableGrid } from "@/features/layout/components/editable-grid";
 import { EditLayoutButton, LayoutEditBar } from "@/features/layout/components/layout-edit-bar";
 import { useScreenLayout } from "@/features/layout/use-screen-layout";
 import { NewUserSpending } from "@/features/novo/empty-screens";
-import {
-  PROJECTION_MONTHS,
-  usePlannedExpenses,
-  useProjection,
-  useSuggestions,
-} from "@/features/projecao/api";
 import { NextMonthsBlock } from "@/features/projecao/components/next-months-block";
 import { ProjectionView } from "@/features/projecao/components/projection-view";
 import { SuggestionPrompt } from "@/features/projecao/components/suggestion-prompt";
+import { PROJECTION_MONTHS, useSuggestedExpenses } from "@/features/projecao/planned-expenses";
 
 type SpendingMonth = ReturnType<typeof useSpendingMonth>;
 type ScreenLayout = ReturnType<typeof useScreenLayout>;
@@ -82,7 +77,11 @@ export function SpendingScreen() {
       <Breadcrumb className="hidden flex-wrap @tab:flex" items={[{ label: "Gastos" }]} />
       <SpendingHeader month={month} screen={spending.data} layout={layout} />
       {month.futureMonth ? (
-        <FutureMonth month={month.futureMonth} onSelect={month.selectMonth} />
+        <ProjectionView
+          month={month.futureMonth}
+          onSelect={month.selectMonth}
+          onBackToCurrent={() => month.selectMonth(null)}
+        />
       ) : (
         <MonthBlocks
           screen={spending.data ?? EMPTY_SPENDING_SCREEN}
@@ -192,7 +191,7 @@ function MonthBlocks({
       case "previsao":
         return <ForecastBlock {...block} />;
       case "proximos":
-        return <UpcomingMonths onSelect={month.selectMonth} />;
+        return <NextMonthsBlock onSelect={month.selectMonth} />;
       default:
         return null;
     }
@@ -269,41 +268,8 @@ function SectionLinks() {
   );
 }
 
-/** A previsão dos gastos fixos (assinaturas e gastos futuros) dos próximos meses. */
-function useFixedExpenses() {
-  const { live } = useSession();
-  const projection = useProjection({ enabled: live });
-  const planned = usePlannedExpenses({ enabled: live });
-  return {
-    projection: projection.data,
-    error: projection.isError,
-    plannedCount: planned.data?.data.length ?? 0,
-  };
-}
-
-function UpcomingMonths({ onSelect }: { onSelect: (month: string) => void }) {
-  return <NextMonthsBlock {...useFixedExpenses()} onSelect={onSelect} />;
-}
-
-function FutureMonth({
-  month,
-  onSelect,
-}: {
-  month: string;
-  onSelect: (month: string | null) => void;
-}) {
-  return (
-    <ProjectionView
-      {...useFixedExpenses()}
-      month={month}
-      onSelect={onSelect}
-      onBackToCurrent={() => onSelect(null)}
-    />
-  );
-}
-
 function RecurringSuggestions() {
-  const { data } = useSuggestions({ enabled: true });
-  if (!data || data.data.length === 0) return null;
-  return <SuggestionPrompt suggestions={data.data} />;
+  const { data } = useSuggestedExpenses({ enabled: true });
+  if (!data) return null;
+  return <SuggestionPrompt suggestions={data.items} />;
 }

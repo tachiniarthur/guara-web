@@ -1,6 +1,5 @@
-import { NewPlannedScreen } from "@/features/projecao/components/new-planned-screen";
+import { NewPlannedExpenseScreen } from "@/features/projecao/components/new-planned-expense-screen";
 
-/** Gerada no build (sem `searchParams`). */
-export default function NovoGastoFuturoPage() {
-  return <NewPlannedScreen />;
+export default function NewPlannedExpensePage() {
+  return <NewPlannedExpenseScreen />;
 }

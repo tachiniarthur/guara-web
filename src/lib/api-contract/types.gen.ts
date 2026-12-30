@@ -2302,6 +2302,135 @@ export type TransactionDetailScreenDtoOutput = {
   noBudgetNote: string | null;
 };
 
+export type PlannedExpensesScreenDtoOutput = {
+  /**
+   * "2 gastos · R$ 1.900,00 por mês enquanto todos valem"; só os que não acabaram
+   */
+  summary: string | null;
+  items: Array<{
+    id: string;
+    name: string;
+    /**
+     * Por mês
+     */
+    amount: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "dez 2026 → jun 2031"
+     */
+    periodLabel: string;
+    /**
+     * YYYY-MM
+     */
+    startMonth: string;
+    /**
+     * YYYY-MM
+     */
+    endMonth: string | null;
+    /**
+     * Veio de uma sugestão de gasto recorrente
+     */
+    isDetected: boolean;
+  }>;
+};
+
+export type PlannedExpenseSuggestionsScreenDtoOutput = {
+  /**
+   * Do maior valor para o menor
+   */
+  items: Array<{
+    /**
+     * Vai no `merchantKey` ao aceitar ou dispensar
+     */
+    key: string;
+    name: string;
+    amount: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * "4 meses seguidos"
+     */
+    streakLabel: string;
+    /**
+     * Os três mais recentes: "setembro, outubro e novembro"
+     */
+    monthsLabel: string;
+  }>;
+};
+
+export type SpendingProjectionScreenDtoOutput = {
+  plannedCount: number;
+  months: Array<{
+    /**
+     * YYYY-MM
+     */
+    month: string;
+    labels: {
+      /**
+       * "novembro"
+       */
+      name: string;
+      /**
+       * "Nov 2026"
+       */
+      short: string;
+      /**
+       * "Novembro 2026"
+       */
+      long: string;
+    };
+    total: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    subscriptions: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    planned: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * Do maior para o menor
+     */
+    items: Array<{
+      kind: "subscription" | "planned";
+      id: string;
+      name: string;
+      /**
+       * "Assinatura" ou "Gasto futuro"
+       */
+      kindLabel: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+  }>;
+};
+
 export type BudgetsScreenDtoOutput = {
   month: {
     /**
@@ -5915,6 +6044,48 @@ export type TransactionsScreenControllerGetDetailResponses = {
 
 export type TransactionsScreenControllerGetDetailResponse =
   TransactionsScreenControllerGetDetailResponses[keyof TransactionsScreenControllerGetDetailResponses];
+
+export type PlannedExpensesScreenControllerGetOverviewData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/planned-expenses";
+};
+
+export type PlannedExpensesScreenControllerGetOverviewResponses = {
+  default: PlannedExpensesScreenDtoOutput;
+};
+
+export type PlannedExpensesScreenControllerGetOverviewResponse =
+  PlannedExpensesScreenControllerGetOverviewResponses[keyof PlannedExpensesScreenControllerGetOverviewResponses];
+
+export type PlannedExpensesScreenControllerGetSuggestionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/planned-expenses/suggestions";
+};
+
+export type PlannedExpensesScreenControllerGetSuggestionsResponses = {
+  default: PlannedExpenseSuggestionsScreenDtoOutput;
+};
+
+export type PlannedExpensesScreenControllerGetSuggestionsResponse =
+  PlannedExpensesScreenControllerGetSuggestionsResponses[keyof PlannedExpensesScreenControllerGetSuggestionsResponses];
+
+export type PlannedExpensesScreenControllerGetProjectionData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/planned-expenses/projection";
+};
+
+export type PlannedExpensesScreenControllerGetProjectionResponses = {
+  default: SpendingProjectionScreenDtoOutput;
+};
+
+export type PlannedExpensesScreenControllerGetProjectionResponse =
+  PlannedExpensesScreenControllerGetProjectionResponses[keyof PlannedExpensesScreenControllerGetProjectionResponses];
 
 export type BudgetsScreenControllerListData = {
   body?: never;

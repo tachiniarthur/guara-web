@@ -1,6 +1,5 @@
-import { PlannedListScreen } from "@/features/projecao/components/planned-list-screen";
+import { PlannedExpensesScreen } from "@/features/projecao/components/planned-expenses-screen";
 
-/** Gerada no build (sem `searchParams`). */
-export default function GastosFuturosPage() {
-  return <PlannedListScreen />;
+export default function PlannedExpensesPage() {
+  return <PlannedExpensesScreen />;
 }

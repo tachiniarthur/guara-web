@@ -1523,6 +1523,77 @@ export const zTransactionDetailScreenDtoOutput = z.object({
   noBudgetNote: z.string().nullable(),
 });
 
+export const zPlannedExpensesScreenDtoOutput = z.object({
+  summary: z.string().nullable(),
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      amount: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      periodLabel: z.string(),
+      startMonth: z.string(),
+      endMonth: z.string().nullable(),
+      isDetected: z.boolean(),
+    }),
+  ),
+});
+
+export const zPlannedExpenseSuggestionsScreenDtoOutput = z.object({
+  items: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      amount: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      streakLabel: z.string(),
+      monthsLabel: z.string(),
+    }),
+  ),
+});
+
+export const zSpendingProjectionScreenDtoOutput = z.object({
+  plannedCount: z.int(),
+  months: z.array(
+    z.object({
+      month: z.string(),
+      labels: z.object({
+        name: z.string(),
+        short: z.string(),
+        long: z.string(),
+      }),
+      total: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      subscriptions: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      planned: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      items: z.array(
+        z.object({
+          kind: z.enum(["subscription", "planned"]),
+          id: z.uuid(),
+          name: z.string(),
+          kindLabel: z.string(),
+          amount: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+      ),
+    }),
+  ),
+});
+
 export const zBudgetsScreenDtoOutput = z.object({
   month: z.object({
     name: z.string(),
@@ -3671,6 +3742,14 @@ export const zTransactionsScreenControllerGetDetailPath = z.object({
 });
 
 export const zTransactionsScreenControllerGetDetailResponse = zTransactionDetailScreenDtoOutput;
+
+export const zPlannedExpensesScreenControllerGetOverviewResponse = zPlannedExpensesScreenDtoOutput;
+
+export const zPlannedExpensesScreenControllerGetSuggestionsResponse =
+  zPlannedExpenseSuggestionsScreenDtoOutput;
+
+export const zPlannedExpensesScreenControllerGetProjectionResponse =
+  zSpendingProjectionScreenDtoOutput;
 
 export const zBudgetsScreenControllerListResponse = zBudgetsScreenDtoOutput;
 
