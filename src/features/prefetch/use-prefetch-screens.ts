@@ -15,7 +15,7 @@ import {
 } from "@/features/investimentos/investments-screen";
 import { GOALS_SCREEN_PATH } from "@/features/metas/goals-screen";
 import { DEFAULT_REPORT_PERIOD, reportPath } from "@/features/relatorio/report-screen";
-import { SIMULADOR_PATHS, SIMULATIONS_PATH } from "@/features/simulador/live";
+import { RETIREMENT_PATH } from "@/features/simulador/simulator-screen";
 import { prefetchApi, type ApiPath } from "@/lib/api-query";
 
 /** Quantas chamadas de pré-carregamento ao mesmo tempo (a API de teste é uma máquina pequena). */
@@ -31,8 +31,7 @@ export function menuPaths(): ApiPath[] {
     SUBSCRIPTIONS_SCREEN_PATH,
     INVESTMENTS_SCREEN_PATH,
     performancePath(DEFAULT_PERFORMANCE_PERIOD),
-    ...Object.values(SIMULADOR_PATHS),
-    SIMULATIONS_PATH,
+    RETIREMENT_PATH,
     GOALS_SCREEN_PATH,
     reportPath(DEFAULT_REPORT_PERIOD),
     ALERTS_SCREEN_PATH,

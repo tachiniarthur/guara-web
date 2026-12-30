@@ -1,5 +1,5 @@
-import { SimulatorPage } from "@/features/simulador/components/simulator-page";
+import { SpendingCutSimulator } from "@/features/simulador/components/spending-cut-simulator";
 
-export default function SimuladorCortePage() {
-  return <SimulatorPage id="corte" />;
+export default function SpendingCutSimulatorPage() {
+  return <SpendingCutSimulator />;
 }

@@ -1,8 +1,8 @@
 import { ChartInspector, InspectorLayer } from "@/components/charts/inspector";
 import { ChartSvg, chartColors } from "@/components/charts/primitives";
-import { formatCurrency } from "@/lib/format";
 
-import type { ProjectionSeries } from "../projection";
+import type { SimulationResult } from "../simulator-screen";
+import type { SimulatorAccent } from "./simulator-panel";
 
 export type ChartVariant = "desktop" | "tablet" | "mobile";
 
@@ -20,77 +20,72 @@ const PAD_X = 8;
 /** Folga acima do maior valor. */
 const HEADROOM = 1.08;
 
-export type ProjectionChartProps = {
-  variant: ChartVariant;
-  series: ProjectionSeries;
-  color: "arara" | "folha";
-  /** Linha tracejada da meta e o rótulo dela. */
-  goal?: { value: number; label: string };
-  ticks: { index: number; label: string }[];
-  /** Nome de cada ponto da série na leitura ("2031", "abr/28", "Em 3 anos"). */
-  pointLabels: string[];
-  label: string;
-};
-
 /** Patrimônio projetado (área com degradê) contra o que foi depositado (tracejado), com a meta. */
 export function ProjectionChart({
   variant,
-  series,
-  color,
-  goal,
-  ticks,
-  pointLabels,
-  label,
-}: ProjectionChartProps) {
+  chart,
+  accent,
+}: {
+  variant: ChartVariant;
+  chart: NonNullable<SimulationResult["chart"]>;
+  accent: SimulatorAccent;
+}) {
+  const { goal } = chart;
+  const projected = chart.points.map((point) => point.projected.cents ?? 0);
+  const deposited = chart.points.map((point) => point.deposited.cents ?? 0);
   const { width, height, goalFont, axisFont } = boxes[variant];
   const bottom = height - 26;
-  const last = series.projected.length - 1;
+  const last = projected.length - 1;
   // A meta entra na escala: com a projeção abaixo dela, a linha da meta não sai do gráfico.
-  const max = Math.max(...series.projected, goal?.value ?? 0) * HEADROOM;
+  const max = Math.max(...projected, goal?.cents ?? 0, 1) * HEADROOM;
   const x = (i: number) => PAD_X + (i * (width - PAD_X * 2)) / last;
   const y = (v: number) => bottom - (v / max) * (bottom - TOP);
   const line = (values: number[]) =>
     values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const area = (values: number[]) =>
     `${line(values)} L${x(last).toFixed(1)},${bottom} L${PAD_X}.0,${bottom} Z`;
-  const stroke = chartColors[color];
-  const gradient = `projecao-${variant}-${color}`;
-  const endY = y(series.projected[last] ?? 0);
-  const money = (v: number) => formatCurrency(Math.round(v * 100));
-  const points = series.projected.map((v, i) => ({
-    x: x(i),
-    title: pointLabels[i] ?? "",
+  const stroke = chartColors[accent];
+  const gradient = `projecao-${variant}-${accent}`;
+  const endY = y(projected[last] ?? 0);
+  const points = chart.points.map((point, index) => ({
+    x: x(index),
+    title: point.label,
     rows: [
-      { label: "Projetado", value: money(v), color: stroke, y: y(v) },
+      {
+        label: "Projetado",
+        value: point.projected.formatted,
+        color: stroke,
+        y: y(projected[index] ?? 0),
+      },
       {
         label: "Depositado",
-        value: money(series.deposited[i] ?? 0),
+        value: point.deposited.formatted,
         color: chartColors.label,
-        y: y(series.deposited[i] ?? 0),
+        y: y(deposited[index] ?? 0),
       },
     ],
   }));
 
   return (
     <ChartInspector points={points} label="Projeção, ponto a ponto">
-      <ChartSvg width={width} height={height} label={label}>
+      <ChartSvg width={width} height={height} label={chart.description}>
         <defs>
           <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor={stroke} stopOpacity=".35" />
             <stop offset="1" stopColor={stroke} stopOpacity=".03" />
           </linearGradient>
         </defs>
-        <path d={area(series.deposited)} fill={chartColors.grid} opacity=".9" />
-        <path d={area(series.projected)} fill={`url(#${gradient})`} />
+        <path d={area(deposited)} fill={chartColors.grid} opacity=".9" />
+        <path d={area(projected)} fill={`url(#${gradient})`} />
         <path
-          d={line(series.deposited)}
+          d={line(deposited)}
           fill="none"
           stroke={chartColors.label}
           strokeWidth="1.6"
           strokeDasharray="5 4"
         />
         <path
-          d={line(series.projected)}
+          d={line(projected)}
           fill="none"
           stroke={stroke}
           strokeWidth="2.6"
@@ -101,15 +96,15 @@ export function ProjectionChart({
             <line
               x1={PAD_X}
               x2={width - PAD_X}
-              y1={y(goal.value).toFixed(1)}
-              y2={y(goal.value).toFixed(1)}
+              y1={y(goal.cents).toFixed(1)}
+              y2={y(goal.cents).toFixed(1)}
               stroke={chartColors.tucano}
               strokeWidth="1.6"
               strokeDasharray="3 4"
             />
             <text
               x="12"
-              y={(y(goal.value) - 8).toFixed(1)}
+              y={(y(goal.cents) - 8).toFixed(1)}
               fontSize={goalFont}
               fontWeight="700"
               fill={chartColors.tucano}
@@ -127,12 +122,14 @@ export function ProjectionChart({
           strokeWidth="2.4"
         />
         <line x1={PAD_X} x2={width - PAD_X} y1={bottom} y2={bottom} stroke={chartColors.axis} />
-        {ticks.map((tick) => (
+        {chart.ticks.map((tick) => (
           <text
-            key={tick.index}
-            x={x(tick.index).toFixed(1)}
+            key={tick.pointIndex}
+            x={x(tick.pointIndex).toFixed(1)}
             y={height - 8}
-            textAnchor={tick.index === 0 ? "start" : tick.index === last ? "end" : "middle"}
+            textAnchor={
+              tick.pointIndex === 0 ? "start" : tick.pointIndex === last ? "end" : "middle"
+            }
             fontSize={axisFont}
             fill={chartColors.label}
           >

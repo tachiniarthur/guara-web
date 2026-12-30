@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import type { SavedSimulation } from "@/features/simulador/saved";
-
 import { useChatStream } from "@/features/conversas/stream";
 
 import { useChatPanel } from "./chat-panel";
 import { useOnboardingBanks } from "./onboarding-banks";
 import { useProfileAnswers } from "./profile-answers";
 import { resetAccountStores } from "./reset-account";
-import { useSavedSimulations } from "./saved-simulations";
+import { useSavedSimulations, type SavedSimulation } from "./saved-simulations";
 
 describe("dados da conta nas stores", () => {
   it("ao sair, somem da memória e do navegador", () => {
-    useSavedSimulations.getState().add({ id: "s1", nome: "Aposentadoria" } as SavedSimulation);
+    useSavedSimulations.getState().add({ id: "s1", name: "Aposentadoria" } as SavedSimulation);
     useProfileAnswers.getState().answer("onboarding", 1, 2);
     useOnboardingBanks.getState().connect("itau");
     useChatPanel.getState().openConversation("11111111-1111-4111-8111-111111111111");

@@ -1,5 +1,5 @@
-import { SimulatorPage } from "@/features/simulador/components/simulator-page";
+import { RetirementSimulator } from "@/features/simulador/components/retirement-simulator";
 
-export default function SimuladorPage() {
-  return <SimulatorPage id="aposentadoria" />;
+export default function RetirementSimulatorPage() {
+  return <RetirementSimulator />;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { DetailHeader, Page } from "@/components/layout/page";
@@ -13,9 +13,16 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { useSession } from "@/features/acesso/session";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { todayInSaoPaulo } from "@/lib/format";
+import { useGoalDraft } from "@/stores/goal-draft";
 
 import { getGoalErrorText } from "../goal-errors";
-import { EMPTY_GOAL_FIELDS, readGoalFields, toPreviewQuery, type GoalFields } from "../goal-input";
+import {
+  EMPTY_GOAL_FIELDS,
+  readGoalFields,
+  toDraftFields,
+  toPreviewQuery,
+  type GoalFields,
+} from "../goal-input";
 import { useCreateGoal, useGoalPreview } from "../goals-screen";
 import { GoalBasicFields, GoalProgressFields } from "./goal-fields";
 
@@ -23,9 +30,12 @@ import { GoalBasicFields, GoalProgressFields } from "./goal-fields";
 export function NewGoalScreen() {
   const router = useRouter();
   const createGoal = useCreateGoal();
-  const [fields, setFields] = useState(EMPTY_GOAL_FIELDS);
+  const [fields, setFields] = useState(getInitialFields);
   const [invalidText, setInvalidText] = useState<string | null>(null);
   const updateFields = (changes: Partial<GoalFields>) => setFields({ ...fields, ...changes });
+
+  // O rascunho vale uma vez: a próxima meta nova abre em branco.
+  useEffect(() => useGoalDraft.getState().setDraft(null), []);
 
   function save() {
     const result = readGoalFields(fields, { today: todayInSaoPaulo() });
@@ -73,6 +83,12 @@ export function NewGoalScreen() {
       />
     </Page>
   );
+}
+
+/** Vazio ou, vindo do Simulador, com os números da simulação. */
+function getInitialFields(): GoalFields {
+  const { draft } = useGoalDraft.getState();
+  return draft ? toDraftFields(draft) : EMPTY_GOAL_FIELDS;
 }
 
 /** Conta simples, sem rendimento (a meta criada traz a estimativa completa). */

@@ -1,0 +1,1519 @@
+{
+  "retirement": {
+    "controls": {
+      "years": {
+        "value": 25,
+        "min": 5,
+        "max": 45,
+        "step": 1,
+        "hint": "Aposentar em 2051"
+      },
+      "monthlyIncome": {
+        "value": 1000000,
+        "min": 200000,
+        "max": 2200000,
+        "step": 50000,
+        "hint": "Em valores de hoje"
+      },
+      "invested": {
+        "cents": 4831090,
+        "hint": "Puxado da sua carteira"
+      },
+      "realReturn": {
+        "value": 4,
+        "min": 1,
+        "max": 7.5,
+        "step": 0.1,
+        "hint": "Acima da inflação · perfil Moderado"
+      },
+      "withdrawal": {
+        "value": 4,
+        "min": 2,
+        "max": 7,
+        "step": 0.1,
+        "hint": "Quanto do patrimônio você usa por ano"
+      },
+      "includes": {
+        "options": [
+          {
+            "id": "private_pension",
+            "label": "Previdência privada"
+          },
+          {
+            "id": "social_security",
+            "label": "INSS estimado"
+          },
+          {
+            "id": "properties",
+            "label": "Imóveis"
+          }
+        ],
+        "selectedIds": []
+      },
+      "includesNote": "Imóveis e INSS não entram por padrão. Marque para ver o efeito."
+    },
+    "summary": [
+      {
+        "label": "Suas entradas hoje",
+        "value": "R$ 8.200/mês"
+      },
+      {
+        "label": "Perfil de investidor",
+        "value": "Moderado"
+      },
+      {
+        "label": "Valores",
+        "value": "corrigidos pela inflação"
+      }
+    ],
+    "result": {
+      "title": "O caminho do seu futuro",
+      "subtitle": "Aposentadoria em 25 anos, em valores de hoje",
+      "monthlyLabel": "Aporte mensal necessário",
+      "monthly": {
+        "cents": 564000,
+        "formatted": "R$ 5.640"
+      },
+      "detail": [
+        {
+          "text": "Patrimônio necessário: ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 3,0 milhões",
+          "isEmphasized": true
+        },
+        {
+          "text": " · equivale a 69% das suas entradas de agosto",
+          "isEmphasized": false
+        }
+      ],
+      "emptyMessage": null,
+      "chart": {
+        "description": "Patrimônio projetado de 2026 a 2051, chegando a R$ 3,0 milhões. A área cinza mostra quanto vem dos seus aportes.",
+        "points": [
+          {
+            "label": "2026",
+            "projected": {
+              "cents": 4831090,
+              "formatted": "R$ 48.310,90"
+            },
+            "deposited": {
+              "cents": 4831090,
+              "formatted": "R$ 48.310,90"
+            }
+          },
+          {
+            "label": "2027",
+            "projected": {
+              "cents": 11915535,
+              "formatted": "R$ 119.155,35"
+            },
+            "deposited": {
+              "cents": 11599090,
+              "formatted": "R$ 115.990,90"
+            }
+          },
+          {
+            "label": "2028",
+            "projected": {
+              "cents": 19283358,
+              "formatted": "R$ 192.833,58"
+            },
+            "deposited": {
+              "cents": 18367090,
+              "formatted": "R$ 183.670,90"
+            }
+          },
+          {
+            "label": "2029",
+            "projected": {
+              "cents": 26945893,
+              "formatted": "R$ 269.458,93"
+            },
+            "deposited": {
+              "cents": 25135090,
+              "formatted": "R$ 251.350,90"
+            }
+          },
+          {
+            "label": "2030",
+            "projected": {
+              "cents": 34914930,
+              "formatted": "R$ 349.149,30"
+            },
+            "deposited": {
+              "cents": 31903090,
+              "formatted": "R$ 319.030,90"
+            }
+          },
+          {
+            "label": "2031",
+            "projected": {
+              "cents": 43202729,
+              "formatted": "R$ 432.027,29"
+            },
+            "deposited": {
+              "cents": 38671090,
+              "formatted": "R$ 386.710,90"
+            }
+          },
+          {
+            "label": "2032",
+            "projected": {
+              "cents": 51822040,
+              "formatted": "R$ 518.220,40"
+            },
+            "deposited": {
+              "cents": 45439090,
+              "formatted": "R$ 454.390,90"
+            }
+          },
+          {
+            "label": "2033",
+            "projected": {
+              "cents": 60786122,
+              "formatted": "R$ 607.861,22"
+            },
+            "deposited": {
+              "cents": 52207090,
+              "formatted": "R$ 522.070,90"
+            }
+          },
+          {
+            "label": "2034",
+            "projected": {
+              "cents": 70108769,
+              "formatted": "R$ 701.087,69"
+            },
+            "deposited": {
+              "cents": 58975090,
+              "formatted": "R$ 589.750,90"
+            }
+          },
+          {
+            "label": "2035",
+            "projected": {
+              "cents": 79804321,
+              "formatted": "R$ 798.043,21"
+            },
+            "deposited": {
+              "cents": 65743090,
+              "formatted": "R$ 657.430,90"
+            }
+          },
+          {
+            "label": "2036",
+            "projected": {
+              "cents": 89887695,
+              "formatted": "R$ 898.876,95"
+            },
+            "deposited": {
+              "cents": 72511090,
+              "formatted": "R$ 725.110,90"
+            }
+          },
+          {
+            "label": "2037",
+            "projected": {
+              "cents": 100374404,
+              "formatted": "R$ 1.003.744,04"
+            },
+            "deposited": {
+              "cents": 79279090,
+              "formatted": "R$ 792.790,90"
+            }
+          },
+          {
+            "label": "2038",
+            "projected": {
+              "cents": 111280582,
+              "formatted": "R$ 1.112.805,82"
+            },
+            "deposited": {
+              "cents": 86047090,
+              "formatted": "R$ 860.470,90"
+            }
+          },
+          {
+            "label": "2039",
+            "projected": {
+              "cents": 122623006,
+              "formatted": "R$ 1.226.230,06"
+            },
+            "deposited": {
+              "cents": 92815090,
+              "formatted": "R$ 928.150,90"
+            }
+          },
+          {
+            "label": "2040",
+            "projected": {
+              "cents": 134419128,
+              "formatted": "R$ 1.344.191,28"
+            },
+            "deposited": {
+              "cents": 99583090,
+              "formatted": "R$ 995.830,90"
+            }
+          },
+          {
+            "label": "2041",
+            "projected": {
+              "cents": 146687094,
+              "formatted": "R$ 1.466.870,94"
+            },
+            "deposited": {
+              "cents": 106351090,
+              "formatted": "R$ 1.063.510,90"
+            }
+          },
+          {
+            "label": "2042",
+            "projected": {
+              "cents": 159445779,
+              "formatted": "R$ 1.594.457,79"
+            },
+            "deposited": {
+              "cents": 113119090,
+              "formatted": "R$ 1.131.190,90"
+            }
+          },
+          {
+            "label": "2043",
+            "projected": {
+              "cents": 172714812,
+              "formatted": "R$ 1.727.148,12"
+            },
+            "deposited": {
+              "cents": 119887090,
+              "formatted": "R$ 1.198.870,90"
+            }
+          },
+          {
+            "label": "2044",
+            "projected": {
+              "cents": 186514606,
+              "formatted": "R$ 1.865.146,06"
+            },
+            "deposited": {
+              "cents": 126655090,
+              "formatted": "R$ 1.266.550,90"
+            }
+          },
+          {
+            "label": "2045",
+            "projected": {
+              "cents": 200866391,
+              "formatted": "R$ 2.008.663,91"
+            },
+            "deposited": {
+              "cents": 133423090,
+              "formatted": "R$ 1.334.230,90"
+            }
+          },
+          {
+            "label": "2046",
+            "projected": {
+              "cents": 215792248,
+              "formatted": "R$ 2.157.922,48"
+            },
+            "deposited": {
+              "cents": 140191090,
+              "formatted": "R$ 1.401.910,90"
+            }
+          },
+          {
+            "label": "2047",
+            "projected": {
+              "cents": 231315140,
+              "formatted": "R$ 2.313.151,40"
+            },
+            "deposited": {
+              "cents": 146959090,
+              "formatted": "R$ 1.469.590,90"
+            }
+          },
+          {
+            "label": "2048",
+            "projected": {
+              "cents": 247458947,
+              "formatted": "R$ 2.474.589,47"
+            },
+            "deposited": {
+              "cents": 153727090,
+              "formatted": "R$ 1.537.270,90"
+            }
+          },
+          {
+            "label": "2049",
+            "projected": {
+              "cents": 264248506,
+              "formatted": "R$ 2.642.485,06"
+            },
+            "deposited": {
+              "cents": 160495090,
+              "formatted": "R$ 1.604.950,90"
+            }
+          },
+          {
+            "label": "2050",
+            "projected": {
+              "cents": 281709647,
+              "formatted": "R$ 2.817.096,47"
+            },
+            "deposited": {
+              "cents": 167263090,
+              "formatted": "R$ 1.672.630,90"
+            }
+          },
+          {
+            "label": "2051",
+            "projected": {
+              "cents": 299869235,
+              "formatted": "R$ 2.998.692,35"
+            },
+            "deposited": {
+              "cents": 174031090,
+              "formatted": "R$ 1.740.310,90"
+            }
+          }
+        ],
+        "goal": {
+          "cents": 300000000,
+          "label": "Meta R$ 3,0 mi"
+        },
+        "ticks": [
+          {
+            "pointIndex": 0,
+            "label": "2026"
+          },
+          {
+            "pointIndex": 5,
+            "label": "2031"
+          },
+          {
+            "pointIndex": 10,
+            "label": "2036"
+          },
+          {
+            "pointIndex": 15,
+            "label": "2041"
+          },
+          {
+            "pointIndex": 20,
+            "label": "2046"
+          },
+          {
+            "pointIndex": 25,
+            "label": "2051"
+          }
+        ]
+      },
+      "scenarios": [],
+      "disclaimer": "Simulação educativa em valores de hoje. Não é recomendação de investimento."
+    },
+    "milestones": {
+      "title": "Marcos do caminho",
+      "subtitle": "Quando o patrimônio chega em cada etapa",
+      "items": [
+        {
+          "when": "2032",
+          "title": "R$ 500 mil",
+          "note": "primeiro meio milhão",
+          "isDone": false
+        },
+        {
+          "when": "2037",
+          "title": "R$ 1 mi",
+          "note": "primeiro milhão",
+          "isDone": false
+        },
+        {
+          "when": "2045",
+          "title": "R$ 2 mi",
+          "note": "metade do caminho em valor",
+          "isDone": false
+        },
+        {
+          "when": "2051",
+          "title": "R$ 3 mi",
+          "note": "meta: renda de R$ 10.000/mês",
+          "isDone": false
+        }
+      ]
+    },
+    "composition": {
+      "title": "De onde vem o dinheiro",
+      "subtitle": "Em 2051, o que é seu e o que são juros",
+      "slices": [
+        {
+          "id": "deposits",
+          "label": "Seus aportes",
+          "amount": {
+            "cents": 174031090,
+            "formatted": "R$ 1,74 mi"
+          },
+          "share": {
+            "value": 58.03566011031441,
+            "formatted": "58%"
+          }
+        },
+        {
+          "id": "earnings",
+          "label": "Juros compostos",
+          "amount": {
+            "cents": 125838145,
+            "formatted": "R$ 1,26 mi"
+          },
+          "share": {
+            "value": 41.96433988968558,
+            "formatted": "42%"
+          }
+        }
+      ],
+      "tip": [
+        {
+          "text": "Quase ",
+          "isEmphasized": false
+        },
+        {
+          "text": "42%",
+          "isEmphasized": true
+        },
+        {
+          "text": " da meta vem dos juros. Quanto antes começar, maior essa parte.",
+          "isEmphasized": false
+        }
+      ]
+    },
+    "alternatives": {
+      "title": "E se…",
+      "subtitle": "Como o aporte muda com outras escolhas",
+      "rows": [
+        {
+          "title": "Aposentar 5 anos depois",
+          "detail": "em 2056, com 30 anos de aportes · −R$ 1.490",
+          "value": "R$ 4.150/mês",
+          "tone": "positive"
+        },
+        {
+          "title": "Pedir R$ 8.000 por mês",
+          "detail": "patrimônio de R$ 2,4 mi · −R$ 1.180",
+          "value": "R$ 4.460/mês",
+          "tone": "positive"
+        },
+        {
+          "title": "Começar com R$ 20 mil a mais",
+          "detail": "com um valor extra · −R$ 100",
+          "value": "R$ 5.540/mês",
+          "tone": "positive"
+        },
+        {
+          "title": "Render 5% ao ano",
+          "detail": "carteira mais arrojada · −R$ 800",
+          "value": "R$ 4.840/mês",
+          "tone": "positive"
+        }
+      ],
+      "tip": null
+    },
+    "budget": {
+      "title": "Cabe no seu orçamento?",
+      "subtitle": "Comparado com o que costuma sobrar no mês",
+      "rows": [
+        {
+          "title": "Aporte necessário",
+          "detail": null,
+          "value": "R$ 5.640/mês",
+          "tone": "neutral"
+        },
+        {
+          "title": "Sobra média do mês",
+          "detail": "entradas menos saídas",
+          "value": "R$ 2.287,53/mês",
+          "tone": "positive"
+        },
+        {
+          "title": "Diferença",
+          "detail": "o que falta por mês",
+          "value": "R$ 3.352/mês",
+          "tone": "negative"
+        }
+      ],
+      "tip": [
+        {
+          "text": "Guardando só a sobra de hoje, você chegaria a ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 1,29 mi",
+          "isEmphasized": true
+        },
+        {
+          "text": " em 2051, uma renda de ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 4.309/mês",
+          "isEmphasized": true
+        },
+        {
+          "text": ".",
+          "isEmphasized": false
+        }
+      ]
+    },
+    "save": {
+      "name": "Aposentadoria em 25 anos",
+      "value": "R$ 5.640/mês",
+      "summary": "para R$ 10.000 de renda em 2051"
+    },
+    "goalDraft": {
+      "name": "Aposentadoria",
+      "targetCents": 300000000,
+      "targetDate": "2051-10-01",
+      "currentAmountCents": 4831090
+    },
+    "questions": [
+      "Como chegar lá sem apertar tanto o mês?",
+      "Vale incluir previdência privada?",
+      "Qual carteira combina com essa meta?"
+    ]
+  },
+  "goal": {
+    "controls": {
+      "name": "Viagem para o Japão",
+      "cost": {
+        "value": 3000000,
+        "min": 100000,
+        "max": 10000000,
+        "step": 100000,
+        "hint": "Valor total da viagem"
+      },
+      "months": {
+        "value": 18,
+        "min": 6,
+        "max": 40,
+        "step": 1,
+        "hint": "Viajar em abril de 2028"
+      },
+      "saved": {
+        "cents": 400000,
+        "hint": "Separado no CDB 110% CDI"
+      },
+      "place": {
+        "options": [
+          {
+            "id": "cdb",
+            "label": "CDB 110% CDI"
+          },
+          {
+            "id": "treasury",
+            "label": "Tesouro Selic"
+          },
+          {
+            "id": "bank_pot",
+            "label": "Caixinha do banco"
+          }
+        ],
+        "selectedIds": ["cdb"]
+      },
+      "placeNote": "Rendimento estimado de 0,9% ao mês, já descontado o imposto."
+    },
+    "summary": [
+      {
+        "label": "Falta juntar",
+        "value": "R$ 26.000"
+      },
+      {
+        "label": "Depósitos",
+        "value": "18 de R$ 1.310"
+      },
+      {
+        "label": "Primeiro depósito",
+        "value": "Outubro de 2026"
+      }
+    ],
+    "result": {
+      "title": "Seu plano para a viagem",
+      "subtitle": "Meta de R$ 30.000 em 18 meses",
+      "monthlyLabel": "Guardar por mês",
+      "monthly": {
+        "cents": 131000,
+        "formatted": "R$ 1.310"
+      },
+      "detail": [
+        {
+          "text": "Equivale a ",
+          "isEmphasized": false
+        },
+        {
+          "text": "57%",
+          "isEmphasized": true
+        },
+        {
+          "text": " do que costuma sobrar no mês · acompanhado pelo Guará",
+          "isEmphasized": false
+        }
+      ],
+      "emptyMessage": null,
+      "chart": {
+        "description": "Dinheiro guardado mês a mês até abril de 2028, chegando a R$ 30.173.",
+        "points": [
+          {
+            "label": "out/26",
+            "projected": {
+              "cents": 400000,
+              "formatted": "R$ 4.000,00"
+            },
+            "deposited": {
+              "cents": 400000,
+              "formatted": "R$ 4.000,00"
+            }
+          },
+          {
+            "label": "nov/26",
+            "projected": {
+              "cents": 534600,
+              "formatted": "R$ 5.346,00"
+            },
+            "deposited": {
+              "cents": 531000,
+              "formatted": "R$ 5.310,00"
+            }
+          },
+          {
+            "label": "dez/26",
+            "projected": {
+              "cents": 670411,
+              "formatted": "R$ 6.704,11"
+            },
+            "deposited": {
+              "cents": 662000,
+              "formatted": "R$ 6.620,00"
+            }
+          },
+          {
+            "label": "jan/27",
+            "projected": {
+              "cents": 807445,
+              "formatted": "R$ 8.074,45"
+            },
+            "deposited": {
+              "cents": 793000,
+              "formatted": "R$ 7.930,00"
+            }
+          },
+          {
+            "label": "fev/27",
+            "projected": {
+              "cents": 945712,
+              "formatted": "R$ 9.457,12"
+            },
+            "deposited": {
+              "cents": 924000,
+              "formatted": "R$ 9.240,00"
+            }
+          },
+          {
+            "label": "mar/27",
+            "projected": {
+              "cents": 1085224,
+              "formatted": "R$ 10.852,24"
+            },
+            "deposited": {
+              "cents": 1055000,
+              "formatted": "R$ 10.550,00"
+            }
+          },
+          {
+            "label": "abr/27",
+            "projected": {
+              "cents": 1225991,
+              "formatted": "R$ 12.259,91"
+            },
+            "deposited": {
+              "cents": 1186000,
+              "formatted": "R$ 11.860,00"
+            }
+          },
+          {
+            "label": "mai/27",
+            "projected": {
+              "cents": 1368024,
+              "formatted": "R$ 13.680,24"
+            },
+            "deposited": {
+              "cents": 1317000,
+              "formatted": "R$ 13.170,00"
+            }
+          },
+          {
+            "label": "jun/27",
+            "projected": {
+              "cents": 1511337,
+              "formatted": "R$ 15.113,37"
+            },
+            "deposited": {
+              "cents": 1448000,
+              "formatted": "R$ 14.480,00"
+            }
+          },
+          {
+            "label": "jul/27",
+            "projected": {
+              "cents": 1655939,
+              "formatted": "R$ 16.559,39"
+            },
+            "deposited": {
+              "cents": 1579000,
+              "formatted": "R$ 15.790,00"
+            }
+          },
+          {
+            "label": "ago/27",
+            "projected": {
+              "cents": 1801842,
+              "formatted": "R$ 18.018,42"
+            },
+            "deposited": {
+              "cents": 1710000,
+              "formatted": "R$ 17.100,00"
+            }
+          },
+          {
+            "label": "set/27",
+            "projected": {
+              "cents": 1949059,
+              "formatted": "R$ 19.490,59"
+            },
+            "deposited": {
+              "cents": 1841000,
+              "formatted": "R$ 18.410,00"
+            }
+          },
+          {
+            "label": "out/27",
+            "projected": {
+              "cents": 2097600,
+              "formatted": "R$ 20.976,00"
+            },
+            "deposited": {
+              "cents": 1972000,
+              "formatted": "R$ 19.720,00"
+            }
+          },
+          {
+            "label": "nov/27",
+            "projected": {
+              "cents": 2247479,
+              "formatted": "R$ 22.474,79"
+            },
+            "deposited": {
+              "cents": 2103000,
+              "formatted": "R$ 21.030,00"
+            }
+          },
+          {
+            "label": "dez/27",
+            "projected": {
+              "cents": 2398706,
+              "formatted": "R$ 23.987,06"
+            },
+            "deposited": {
+              "cents": 2234000,
+              "formatted": "R$ 22.340,00"
+            }
+          },
+          {
+            "label": "jan/28",
+            "projected": {
+              "cents": 2551294,
+              "formatted": "R$ 25.512,94"
+            },
+            "deposited": {
+              "cents": 2365000,
+              "formatted": "R$ 23.650,00"
+            }
+          },
+          {
+            "label": "fev/28",
+            "projected": {
+              "cents": 2705256,
+              "formatted": "R$ 27.052,56"
+            },
+            "deposited": {
+              "cents": 2496000,
+              "formatted": "R$ 24.960,00"
+            }
+          },
+          {
+            "label": "mar/28",
+            "projected": {
+              "cents": 2860603,
+              "formatted": "R$ 28.606,03"
+            },
+            "deposited": {
+              "cents": 2627000,
+              "formatted": "R$ 26.270,00"
+            }
+          },
+          {
+            "label": "abr/28",
+            "projected": {
+              "cents": 3017349,
+              "formatted": "R$ 30.173,49"
+            },
+            "deposited": {
+              "cents": 2758000,
+              "formatted": "R$ 27.580,00"
+            }
+          }
+        ],
+        "goal": {
+          "cents": 3000000,
+          "label": "Meta R$ 30.000"
+        },
+        "ticks": [
+          {
+            "pointIndex": 0,
+            "label": "out/26"
+          },
+          {
+            "pointIndex": 6,
+            "label": "abr/27"
+          },
+          {
+            "pointIndex": 12,
+            "label": "out/27"
+          },
+          {
+            "pointIndex": 18,
+            "label": "abr/28"
+          }
+        ]
+      },
+      "scenarios": [
+        {
+          "name": "Mais rápido",
+          "detail": "12 meses",
+          "value": "R$ 2.030",
+          "isCurrent": false
+        },
+        {
+          "name": "Seu plano",
+          "detail": "18 meses",
+          "value": "R$ 1.310",
+          "isCurrent": true
+        },
+        {
+          "name": "Mais leve",
+          "detail": "24 meses",
+          "value": "R$ 940",
+          "isCurrent": false
+        }
+      ],
+      "disclaimer": "Simulação educativa. Rendimentos podem variar."
+    },
+    "milestones": {
+      "title": "Marcos do caminho",
+      "subtitle": "Quando você chega em cada etapa",
+      "items": [
+        {
+          "when": "jan/27",
+          "title": "25% · R$ 7.500",
+          "note": "o Guará avisa quando chegar",
+          "isDone": false
+        },
+        {
+          "when": "jun/27",
+          "title": "50% · R$ 15.000",
+          "note": "o Guará avisa quando chegar",
+          "isDone": false
+        },
+        {
+          "when": "dez/27",
+          "title": "75% · R$ 22.500",
+          "note": "o Guará avisa quando chegar",
+          "isDone": false
+        },
+        {
+          "when": "abr/28",
+          "title": "Meta · R$ 30.000",
+          "note": "hora de reservar as passagens",
+          "isDone": false
+        }
+      ]
+    },
+    "composition": {
+      "title": "De onde vem o dinheiro",
+      "subtitle": "Em abril de 2028",
+      "slices": [
+        {
+          "id": "saved",
+          "label": "Já guardado",
+          "amount": {
+            "cents": 400000,
+            "formatted": "R$ 4 mil"
+          },
+          "share": {
+            "value": 13.256670010661677,
+            "formatted": "13%"
+          }
+        },
+        {
+          "id": "deposits",
+          "label": "Seus depósitos",
+          "amount": {
+            "cents": 2358000,
+            "formatted": "R$ 24 mil"
+          },
+          "share": {
+            "value": 78.14806971285059,
+            "formatted": "78%"
+          }
+        },
+        {
+          "id": "earnings",
+          "label": "Rendimento",
+          "amount": {
+            "cents": 259349,
+            "formatted": "R$ 3 mil"
+          },
+          "share": {
+            "value": 8.595260276487739,
+            "formatted": "9%"
+          }
+        }
+      ],
+      "tip": [
+        {
+          "text": "O rendimento paga cerca de ",
+          "isEmphasized": false
+        },
+        {
+          "text": "9%",
+          "isEmphasized": true
+        },
+        {
+          "text": " da viagem. Guardar na conta corrente não renderia nada.",
+          "isEmphasized": false
+        }
+      ]
+    },
+    "alternatives": {
+      "title": "E se…",
+      "subtitle": "Quanto tempo leva em outros cenários",
+      "rows": [
+        {
+          "title": "Guardar R$ 1.000 por mês",
+          "detail": "viagem em set/28",
+          "value": "23 meses",
+          "tone": "negative"
+        },
+        {
+          "title": "Guardar R$ 1.622 por mês",
+          "detail": "viagem em jan/28 · somando o corte de Transporte por app",
+          "value": "15 meses",
+          "tone": "positive"
+        },
+        {
+          "title": "Começar com R$ 8.000",
+          "detail": "viagem em jan/28 · usando parte da reserva",
+          "value": "15 meses",
+          "tone": "positive"
+        }
+      ],
+      "tip": null
+    },
+    "goals": {
+      "title": "Suas metas",
+      "subtitle": "Acompanhadas pelo Guará",
+      "rows": [
+        {
+          "title": "Reserva de emergência",
+          "detail": "R$ 15.892 de R$ 30.000",
+          "value": "53%",
+          "tone": "info"
+        },
+        {
+          "title": "Viagem para o Japão",
+          "detail": "esta simulação · começa em outubro",
+          "value": "novo",
+          "tone": "highlight"
+        },
+        {
+          "title": "Aposentadoria",
+          "detail": "em simulação · aporte de R$ 5.640/mês",
+          "value": "—",
+          "tone": "muted"
+        }
+      ],
+      "tip": [
+        {
+          "text": "Com a reserva e a viagem juntas, você guardaria ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 2.300/mês",
+          "isEmphasized": true
+        },
+        {
+          "text": ", perto de tudo o que sobra hoje.",
+          "isEmphasized": false
+        }
+      ]
+    },
+    "save": {
+      "name": "Viagem para o Japão",
+      "value": "R$ 1.310/mês",
+      "summary": "R$ 30.000 em abril de 2028",
+      "request": {
+        "kind": "goal",
+        "name": "Viagem para o Japão",
+        "input": {
+          "targetCents": 3000000,
+          "months": 18,
+          "initialCents": 400000,
+          "monthlyContributionCents": 131000
+        },
+        "assumptions": {
+          "annualReturnPct": "11.3510",
+          "annualInflationPct": "0"
+        }
+      }
+    },
+    "goalDraft": {
+      "name": "Viagem para o Japão",
+      "targetCents": 3000000,
+      "targetDate": "2028-04-01",
+      "currentAmountCents": 400000
+    },
+    "questions": [
+      "Consigo viajar antes de 2028?",
+      "Onde é melhor guardar esse dinheiro?",
+      "Dá para juntar a reserva e a viagem ao mesmo tempo?"
+    ]
+  },
+  "spendingCut": {
+    "controls": {
+      "source": {
+        "options": [
+          {
+            "id": "transport",
+            "label": "Transporte por app"
+          },
+          {
+            "id": "prime",
+            "label": "Amazon Prime"
+          },
+          {
+            "id": "netflix",
+            "label": "Netflix"
+          },
+          {
+            "id": "spotify",
+            "label": "Spotify"
+          }
+        ],
+        "selectedIds": ["transport"]
+      },
+      "sourceTip": [
+        {
+          "text": "Você gastou em média ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 390 por mês",
+          "isEmphasized": true
+        },
+        {
+          "text": " com transporte por app nos últimos 3 meses.",
+          "isEmphasized": false
+        }
+      ],
+      "percent": {
+        "value": 80,
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "hint": "Fica um teto de R$ 78 por mês para emergências"
+      },
+      "realReturn": {
+        "value": 4,
+        "min": 1,
+        "max": 7.5,
+        "step": 0.1,
+        "hint": "Acima da inflação · perfil Moderado"
+      },
+      "destination": {
+        "options": [
+          {
+            "id": "retirement",
+            "label": "Aposentadoria"
+          },
+          {
+            "id": "reserve",
+            "label": "Reserva de emergência"
+          },
+          {
+            "id": "japan",
+            "label": "Viagem para o Japão"
+          }
+        ],
+        "selectedIds": ["retirement"]
+      }
+    },
+    "summary": [
+      {
+        "label": "Teto novo",
+        "value": "R$ 78/mês"
+      },
+      {
+        "label": "Economia",
+        "value": "R$ 312/mês"
+      },
+      {
+        "label": "Começa em",
+        "value": "outubro"
+      }
+    ],
+    "result": {
+      "title": "O que esse corte vira",
+      "subtitle": "Economia investida todo mês, em valores de hoje",
+      "monthlyLabel": "Economia por mês",
+      "disclaimer": "O teto avisa quando você chegar perto do limite. Simulação educativa.",
+      "monthly": {
+        "cents": 31200,
+        "formatted": "R$ 312"
+      },
+      "detail": [
+        {
+          "text": "R$ 3.744",
+          "isEmphasized": true
+        },
+        {
+          "text": " por ano · R$ 46 mil em 10 anos",
+          "isEmphasized": false
+        }
+      ],
+      "emptyMessage": null,
+      "chart": {
+        "description": "Economia de R$ 312 por mês investida por 10 anos, chegando a cerca de R$ 46 mil.",
+        "points": [
+          {
+            "label": "Hoje",
+            "projected": {
+              "cents": 0,
+              "formatted": "R$ 0,00"
+            },
+            "deposited": {
+              "cents": 0,
+              "formatted": "R$ 0,00"
+            }
+          },
+          {
+            "label": "Em 1 ano",
+            "projected": {
+              "cents": 381215,
+              "formatted": "R$ 3.812,15"
+            },
+            "deposited": {
+              "cents": 374400,
+              "formatted": "R$ 3.744,00"
+            }
+          },
+          {
+            "label": "Em 2 anos",
+            "projected": {
+              "cents": 777679,
+              "formatted": "R$ 7.776,79"
+            },
+            "deposited": {
+              "cents": 748800,
+              "formatted": "R$ 7.488,00"
+            }
+          },
+          {
+            "label": "Em 3 anos",
+            "projected": {
+              "cents": 1190002,
+              "formatted": "R$ 11.900,02"
+            },
+            "deposited": {
+              "cents": 1123200,
+              "formatted": "R$ 11.232,00"
+            }
+          },
+          {
+            "label": "Em 4 anos",
+            "projected": {
+              "cents": 1618817,
+              "formatted": "R$ 16.188,17"
+            },
+            "deposited": {
+              "cents": 1497600,
+              "formatted": "R$ 14.976,00"
+            }
+          },
+          {
+            "label": "Em 5 anos",
+            "projected": {
+              "cents": 2064786,
+              "formatted": "R$ 20.647,86"
+            },
+            "deposited": {
+              "cents": 1872000,
+              "formatted": "R$ 18.720,00"
+            }
+          },
+          {
+            "label": "Em 6 anos",
+            "projected": {
+              "cents": 2528592,
+              "formatted": "R$ 25.285,92"
+            },
+            "deposited": {
+              "cents": 2246400,
+              "formatted": "R$ 22.464,00"
+            }
+          },
+          {
+            "label": "Em 7 anos",
+            "projected": {
+              "cents": 3010951,
+              "formatted": "R$ 30.109,51"
+            },
+            "deposited": {
+              "cents": 2620800,
+              "formatted": "R$ 26.208,00"
+            }
+          },
+          {
+            "label": "Em 8 anos",
+            "projected": {
+              "cents": 3512605,
+              "formatted": "R$ 35.126,05"
+            },
+            "deposited": {
+              "cents": 2995200,
+              "formatted": "R$ 29.952,00"
+            }
+          },
+          {
+            "label": "Em 9 anos",
+            "projected": {
+              "cents": 4034324,
+              "formatted": "R$ 40.343,24"
+            },
+            "deposited": {
+              "cents": 3369600,
+              "formatted": "R$ 33.696,00"
+            }
+          },
+          {
+            "label": "Em 10 anos",
+            "projected": {
+              "cents": 4576913,
+              "formatted": "R$ 45.769,13"
+            },
+            "deposited": {
+              "cents": 3744000,
+              "formatted": "R$ 37.440,00"
+            }
+          }
+        ],
+        "goal": null,
+        "ticks": [
+          {
+            "pointIndex": 0,
+            "label": "hoje"
+          },
+          {
+            "pointIndex": 2,
+            "label": "2 anos"
+          },
+          {
+            "pointIndex": 4,
+            "label": "4 anos"
+          },
+          {
+            "pointIndex": 6,
+            "label": "6 anos"
+          },
+          {
+            "pointIndex": 8,
+            "label": "8 anos"
+          },
+          {
+            "pointIndex": 10,
+            "label": "10 anos"
+          }
+        ]
+      },
+      "scenarios": [
+        {
+          "name": "Corte leve",
+          "detail": "30% · R$ 273 de teto",
+          "value": "R$ 117",
+          "isCurrent": false
+        },
+        {
+          "name": "Corte médio",
+          "detail": "50% · R$ 195 de teto",
+          "value": "R$ 195",
+          "isCurrent": false
+        },
+        {
+          "name": "Seu corte",
+          "detail": "80% · R$ 78 de teto",
+          "value": "R$ 312",
+          "isCurrent": true
+        }
+      ]
+    },
+    "horizons": {
+      "title": "Quanto vira com o tempo",
+      "subtitle": "Investindo a economia todo mês",
+      "rows": [
+        {
+          "title": "Em 1 ano",
+          "detail": "guardado R$ 4 mil",
+          "value": "R$ 4 mil",
+          "tone": "positive"
+        },
+        {
+          "title": "Em 5 anos",
+          "detail": "guardado R$ 19 mil",
+          "value": "R$ 21 mil",
+          "tone": "positive"
+        },
+        {
+          "title": "Em 10 anos",
+          "detail": "guardado R$ 37 mil",
+          "value": "R$ 46 mil",
+          "tone": "positive"
+        },
+        {
+          "title": "Em 25 anos",
+          "detail": "guardado R$ 94 mil",
+          "value": "R$ 159 mil",
+          "tone": "positive"
+        }
+      ],
+      "tip": null
+    },
+    "goalEffects": {
+      "title": "Efeito nas suas metas",
+      "subtitle": "Se a economia for para cada uma",
+      "rows": [
+        {
+          "title": "Aposentadoria",
+          "detail": "o que falta por mês cai de R$ 3.352 para R$ 3.040",
+          "value": "−R$ 312",
+          "tone": "positive"
+        },
+        {
+          "title": "Viagem para o Japão",
+          "detail": "somando R$ 312 ao plano de R$ 1.310",
+          "value": "15 meses",
+          "tone": "positive"
+        },
+        {
+          "title": "Reserva de emergência",
+          "detail": "faltam R$ 14.108 para completar",
+          "value": "45 meses",
+          "tone": "info"
+        }
+      ],
+      "tip": null
+    },
+    "otherCuts": {
+      "title": "Outros cortes possíveis",
+      "subtitle": "O Guará encontrou nos seus gastos",
+      "rows": [
+        {
+          "title": "Amazon Prime",
+          "detail": "assinatura ativa",
+          "value": "R$ 20",
+          "tone": "positive"
+        },
+        {
+          "title": "Netflix",
+          "detail": "assinatura ativa",
+          "value": "R$ 56",
+          "tone": "positive"
+        },
+        {
+          "title": "Spotify",
+          "detail": "assinatura ativa",
+          "value": "R$ 22",
+          "tone": "positive"
+        }
+      ],
+      "tip": [
+        {
+          "text": "Somando tudo, dá para liberar até ",
+          "isEmphasized": false
+        },
+        {
+          "text": "R$ 98 por mês",
+          "isEmphasized": true
+        },
+        {
+          "text": " sem mexer em moradia e mercado.",
+          "isEmphasized": false
+        }
+      ]
+    },
+    "howItWorks": {
+      "title": "Como vai funcionar",
+      "subtitle": "Depois de salvar o corte",
+      "items": [
+        {
+          "when": "Hoje",
+          "title": "Teto de R$ 78 para transporte por app",
+          "note": "avisos em R$ 40 e R$ 60",
+          "isDone": true
+        },
+        {
+          "when": "Todo mês",
+          "title": "R$ 312 para Aposentadoria",
+          "note": "a partir de outubro",
+          "isDone": false
+        },
+        {
+          "when": "Se passar",
+          "title": "O Guará confirma com você",
+          "note": "nada é bloqueado",
+          "isDone": false
+        }
+      ]
+    },
+    "save": {
+      "name": "Cortar 80% de transporte por app",
+      "value": "R$ 312/mês",
+      "summary": "R$ 46 mil em 10 anos",
+      "request": {
+        "kind": "spending_cut",
+        "name": "Cortar 80% de transporte por app",
+        "input": {
+          "monthlyAmountCents": 31200,
+          "months": 120,
+          "description": "Transporte por app"
+        },
+        "assumptions": {
+          "annualReturnPct": "4",
+          "annualInflationPct": "0"
+        }
+      }
+    },
+    "createBudgetLabel": "Criar teto de R$ 78",
+    "questions": [
+      "Quais gastos mais cresceram este ano?",
+      "O que acontece se eu passar do teto?",
+      "Quanto gasto com transporte por app por mês?"
+    ]
+  }
+}

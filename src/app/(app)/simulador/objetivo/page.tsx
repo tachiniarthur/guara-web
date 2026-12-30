@@ -1,5 +1,5 @@
-import { SimulatorPage } from "@/features/simulador/components/simulator-page";
+import { GoalSimulator } from "@/features/simulador/components/goal-simulator";
 
-export default function SimuladorObjetivoPage() {
-  return <SimulatorPage id="objetivo" />;
+export default function GoalSimulatorPage() {
+  return <GoalSimulator />;
 }

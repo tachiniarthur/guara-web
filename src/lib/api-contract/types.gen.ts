@@ -3345,6 +3345,631 @@ export type SubscriptionDetailScreenDtoOutput = {
   tip: string;
 };
 
+export type RetirementSimulatorDtoOutput = {
+  controls: {
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    years: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    monthlyIncome: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    invested: {
+      cents: number;
+      hint: string;
+    };
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    realReturn: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    withdrawal: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    includes: {
+      options: Array<{
+        id: string;
+        label: string;
+      }>;
+      selectedIds: Array<string>;
+    };
+    includesNote: string;
+  };
+  summary: Array<{
+    label: string;
+    value: string;
+  }>;
+  result: {
+    title: string;
+    subtitle: string;
+    /**
+     * "Aporte mensal necessário"
+     */
+    monthlyLabel: string;
+    monthly: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    detail: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+    /**
+     * Sem histórico para simular; `chart` vem null
+     */
+    emptyMessage: string | null;
+    chart: {
+      description: string;
+      points: Array<{
+        label: string;
+        projected: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        deposited: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      }>;
+      goal: {
+        cents: number;
+        label: string;
+      } | null;
+      ticks: Array<{
+        pointIndex: number;
+        label: string;
+      }>;
+    } | null;
+    scenarios: Array<{
+      name: string;
+      detail: string;
+      value: string;
+      isCurrent: boolean;
+    }>;
+    disclaimer: string;
+  };
+  /**
+   * Perguntas prontas para o assistente
+   */
+  questions: Array<string>;
+  milestones: {
+    title: string;
+    subtitle: string;
+    items: Array<{
+      when: string;
+      title: string;
+      note: string;
+      isDone: boolean;
+    }>;
+  };
+  composition: {
+    title: string;
+    subtitle: string;
+    slices: Array<{
+      id: "saved" | "deposits" | "earnings";
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  alternatives: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  budget: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  save: {
+    name: string;
+    /**
+     * "R$ 1.310/mês"
+     */
+    value: string;
+    summary: string;
+  };
+  /**
+   * Para preencher a meta nova
+   */
+  goalDraft: {
+    name: string;
+    targetCents: number;
+    targetDate: string;
+    currentAmountCents: number;
+  };
+};
+
+export type GoalSimulatorDtoOutput = {
+  controls: {
+    name: string;
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    cost: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    months: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    saved: {
+      cents: number;
+      hint: string;
+    };
+    place: {
+      options: Array<{
+        id: string;
+        label: string;
+      }>;
+      selectedIds: Array<string>;
+    };
+    placeNote: string;
+  };
+  summary: Array<{
+    label: string;
+    value: string;
+  }>;
+  result: {
+    title: string;
+    subtitle: string;
+    /**
+     * "Aporte mensal necessário"
+     */
+    monthlyLabel: string;
+    monthly: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    detail: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+    /**
+     * Sem histórico para simular; `chart` vem null
+     */
+    emptyMessage: string | null;
+    chart: {
+      description: string;
+      points: Array<{
+        label: string;
+        projected: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        deposited: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      }>;
+      goal: {
+        cents: number;
+        label: string;
+      } | null;
+      ticks: Array<{
+        pointIndex: number;
+        label: string;
+      }>;
+    } | null;
+    scenarios: Array<{
+      name: string;
+      detail: string;
+      value: string;
+      isCurrent: boolean;
+    }>;
+    disclaimer: string;
+  };
+  /**
+   * Perguntas prontas para o assistente
+   */
+  questions: Array<string>;
+  milestones: {
+    title: string;
+    subtitle: string;
+    items: Array<{
+      when: string;
+      title: string;
+      note: string;
+      isDone: boolean;
+    }>;
+  };
+  composition: {
+    title: string;
+    subtitle: string;
+    slices: Array<{
+      id: "saved" | "deposits" | "earnings";
+      label: string;
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      share: {
+        /**
+         * Pontos percentuais
+         */
+        value: number | null;
+        /**
+         * "12,5%"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  alternatives: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  goals: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  save: {
+    name: string;
+    /**
+     * "R$ 1.310/mês"
+     */
+    value: string;
+    summary: string;
+    /**
+     * Corpo de POST /v1/simulations
+     */
+    request: {
+      kind: "goal";
+      name: string;
+      input: {
+        targetCents: number;
+        months: number;
+        initialCents: number;
+        monthlyContributionCents: number;
+      };
+      /**
+       * As taxas desta tela, para a conta salva dar o mesmo valor
+       */
+      assumptions: {
+        annualReturnPct: string;
+        annualInflationPct: string;
+      };
+    };
+  };
+  /**
+   * Para preencher a meta nova
+   */
+  goalDraft: {
+    name: string;
+    targetCents: number;
+    targetDate: string;
+    currentAmountCents: number;
+  };
+};
+
+export type SpendingCutSimulatorDtoOutput = {
+  controls: {
+    source: {
+      options: Array<{
+        id: string;
+        label: string;
+      }>;
+      selectedIds: Array<string>;
+    };
+    sourceTip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    percent: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    /**
+     * Dinheiro em centavos; taxas em pontos percentuais
+     */
+    realReturn: {
+      value: number;
+      min: number;
+      max: number;
+      step: number;
+      hint: string;
+    };
+    destination: {
+      options: Array<{
+        id: string;
+        label: string;
+      }>;
+      selectedIds: Array<string>;
+    };
+  };
+  summary: Array<{
+    label: string;
+    value: string;
+  }>;
+  result: {
+    title: string;
+    subtitle: string;
+    /**
+     * "Aporte mensal necessário"
+     */
+    monthlyLabel: string;
+    monthly: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    detail: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+    /**
+     * Sem histórico para simular; `chart` vem null
+     */
+    emptyMessage: string | null;
+    chart: {
+      description: string;
+      points: Array<{
+        label: string;
+        projected: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        deposited: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      }>;
+      goal: {
+        cents: number;
+        label: string;
+      } | null;
+      ticks: Array<{
+        pointIndex: number;
+        label: string;
+      }>;
+    } | null;
+    scenarios: Array<{
+      name: string;
+      detail: string;
+      value: string;
+      isCurrent: boolean;
+    }>;
+    disclaimer: string;
+  };
+  /**
+   * Perguntas prontas para o assistente
+   */
+  questions: Array<string>;
+  horizons: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  goalEffects: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  otherCuts: {
+    title: string;
+    subtitle: string;
+    rows: Array<{
+      title: string;
+      detail: string | null;
+      value: string;
+      tone: "neutral" | "positive" | "negative" | "info" | "highlight" | "muted";
+    }>;
+    tip: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }> | null;
+  };
+  howItWorks: {
+    title: string;
+    subtitle: string;
+    items: Array<{
+      when: string;
+      title: string;
+      note: string;
+      isDone: boolean;
+    }>;
+  };
+  save: {
+    name: string;
+    /**
+     * "R$ 1.310/mês"
+     */
+    value: string;
+    summary: string;
+    /**
+     * Corpo de POST /v1/simulations; null sem economia para salvar
+     */
+    request: {
+      kind: "spending_cut";
+      name: string;
+      input: {
+        monthlyAmountCents: number;
+        months: number;
+        description: string;
+      };
+      /**
+       * As taxas desta tela, para a conta salva dar o mesmo valor
+       */
+      assumptions: {
+        annualReturnPct: string;
+        annualInflationPct: string;
+      };
+    } | null;
+  };
+  /**
+   * "Criar teto de R$ 78"; "Criar teto" sem histórico
+   */
+  createBudgetLabel: string;
+};
+
+export type SavedSimulationsScreenDtoOutput = {
+  data: Array<{
+    id: string;
+    kind: "retirement" | "goal" | "spending_cut";
+    kindLabel: string;
+    name: string;
+    /**
+     * "R$ 1.310/mês"
+     */
+    value: string;
+    summary: string;
+    /**
+     * "Salva em 16/11/2026"
+     */
+    savedLabel: string;
+  }>;
+};
+
 export type HomeScreenControllerGetData = {
   body?: never;
   path?: never;
@@ -3892,3 +4517,98 @@ export type SubscriptionsScreenControllerGetDetailResponses = {
 
 export type SubscriptionsScreenControllerGetDetailResponse =
   SubscriptionsScreenControllerGetDetailResponses[keyof SubscriptionsScreenControllerGetDetailResponses];
+
+export type SimulatorScreenControllerGetRetirementData = {
+  body?: never;
+  path?: never;
+  query?: {
+    years?: number;
+    /**
+     * Renda desejada, em valores de hoje
+     */
+    monthlyIncomeCents?: number;
+    /**
+     * Padrão: o valor da carteira
+     */
+    investedCents?: number;
+    /**
+     * % ao ano acima da inflação
+     */
+    realReturnPct?: number;
+    /**
+     * % do patrimônio por ano
+     */
+    withdrawalPct?: number;
+    /**
+     * O que entra na conta, separado por vírgula
+     */
+    includes?: string;
+  };
+  url: "/v1/screens/simulator/retirement";
+};
+
+export type SimulatorScreenControllerGetRetirementResponses = {
+  default: RetirementSimulatorDtoOutput;
+};
+
+export type SimulatorScreenControllerGetRetirementResponse =
+  SimulatorScreenControllerGetRetirementResponses[keyof SimulatorScreenControllerGetRetirementResponses];
+
+export type SimulatorScreenControllerGetGoalData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Vazio: sem nome
+     */
+    name?: string;
+    costCents?: number;
+    months?: number;
+    savedCents?: number;
+    placeId?: "cdb" | "treasury" | "bank_pot";
+  };
+  url: "/v1/screens/simulator/goal";
+};
+
+export type SimulatorScreenControllerGetGoalResponses = {
+  default: GoalSimulatorDtoOutput;
+};
+
+export type SimulatorScreenControllerGetGoalResponse =
+  SimulatorScreenControllerGetGoalResponses[keyof SimulatorScreenControllerGetGoalResponses];
+
+export type SimulatorScreenControllerGetSpendingCutData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Um dos `controls.source.options`
+     */
+    sourceId?: string;
+    percent?: number;
+    realReturnPct?: number;
+    destinationId?: string;
+  };
+  url: "/v1/screens/simulator/spending-cut";
+};
+
+export type SimulatorScreenControllerGetSpendingCutResponses = {
+  default: SpendingCutSimulatorDtoOutput;
+};
+
+export type SimulatorScreenControllerGetSpendingCutResponse =
+  SimulatorScreenControllerGetSpendingCutResponses[keyof SimulatorScreenControllerGetSpendingCutResponses];
+
+export type SimulatorScreenControllerListSavedData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/v1/screens/simulator/saved";
+};
+
+export type SimulatorScreenControllerListSavedResponses = {
+  default: SavedSimulationsScreenDtoOutput;
+};
+
+export type SimulatorScreenControllerListSavedResponse =
+  SimulatorScreenControllerListSavedResponses[keyof SimulatorScreenControllerListSavedResponses];

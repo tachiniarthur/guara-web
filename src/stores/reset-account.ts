@@ -1,6 +1,7 @@
 import { resetChatStream } from "@/features/conversas/stream";
 
 import { useChatPanel } from "./chat-panel";
+import { useGoalDraft } from "./goal-draft";
 import { useOnboardingBanks } from "./onboarding-banks";
 import { useProfileAnswers } from "./profile-answers";
 import { useSavedSimulations } from "./saved-simulations";
@@ -18,6 +19,7 @@ export function resetAccountStores() {
   useSavedSimulations.persist.clearStorage();
   useProfileAnswers.persist.clearStorage();
   useOnboardingBanks.persist.clearStorage();
+  useGoalDraft.setState({ draft: null });
   resetChatStream();
   useChatPanel.getState().reset();
 }

@@ -4,6 +4,7 @@ import {
   parseMoneyInput,
   toMoneyInputText,
 } from "@/lib/money-input";
+import type { GoalDraft } from "@/stores/goal-draft";
 
 import type { GoalView } from "./goals-screen";
 
@@ -35,6 +36,17 @@ export const EMPTY_GOAL_FIELDS: GoalFields = {
   currentAmount: "",
   positionIds: [],
 };
+
+/** O formulário já preenchido com os números de uma simulação. */
+export function toDraftFields(draft: GoalDraft): GoalFields {
+  return {
+    ...EMPTY_GOAL_FIELDS,
+    name: draft.name,
+    target: toMoneyInputText(draft.targetCents),
+    targetDate: draft.targetDate,
+    currentAmount: toMoneyInputText(draft.currentAmountCents),
+  };
+}
 
 export function toGoalFields(saved: GoalView["form"]): GoalFields {
   return {

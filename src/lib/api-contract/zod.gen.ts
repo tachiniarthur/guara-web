@@ -2073,6 +2073,611 @@ export const zSubscriptionDetailScreenDtoOutput = z.object({
   tip: z.string(),
 });
 
+export const zRetirementSimulatorDtoOutput = z.object({
+  controls: z.object({
+    years: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    monthlyIncome: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    invested: z.object({
+      cents: z.int(),
+      hint: z.string(),
+    }),
+    realReturn: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    withdrawal: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    includes: z.object({
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+        }),
+      ),
+      selectedIds: z.array(z.string()),
+    }),
+    includesNote: z.string(),
+  }),
+  summary: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  result: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    monthlyLabel: z.string(),
+    monthly: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    detail: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+    emptyMessage: z.string().nullable(),
+    chart: z
+      .object({
+        description: z.string(),
+        points: z.array(
+          z.object({
+            label: z.string(),
+            projected: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+            deposited: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+          }),
+        ),
+        goal: z
+          .object({
+            cents: z.int(),
+            label: z.string(),
+          })
+          .nullable(),
+        ticks: z.array(
+          z.object({
+            pointIndex: z.int(),
+            label: z.string(),
+          }),
+        ),
+      })
+      .nullable(),
+    scenarios: z.array(
+      z.object({
+        name: z.string(),
+        detail: z.string(),
+        value: z.string(),
+        isCurrent: z.boolean(),
+      }),
+    ),
+    disclaimer: z.string(),
+  }),
+  questions: z.array(z.string()),
+  milestones: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    items: z.array(
+      z.object({
+        when: z.string(),
+        title: z.string(),
+        note: z.string(),
+        isDone: z.boolean(),
+      }),
+    ),
+  }),
+  composition: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    slices: z.array(
+      z.object({
+        id: z.enum(["saved", "deposits", "earnings"]),
+        label: z.string(),
+        amount: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        share: z.object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+    tip: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+  alternatives: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  budget: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  save: z.object({
+    name: z.string(),
+    value: z.string(),
+    summary: z.string(),
+  }),
+  goalDraft: z.object({
+    name: z.string(),
+    targetCents: z.int(),
+    targetDate: z.iso.date(),
+    currentAmountCents: z.int(),
+  }),
+});
+
+export const zGoalSimulatorDtoOutput = z.object({
+  controls: z.object({
+    name: z.string(),
+    cost: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    months: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    saved: z.object({
+      cents: z.int(),
+      hint: z.string(),
+    }),
+    place: z.object({
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+        }),
+      ),
+      selectedIds: z.array(z.string()),
+    }),
+    placeNote: z.string(),
+  }),
+  summary: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  result: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    monthlyLabel: z.string(),
+    monthly: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    detail: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+    emptyMessage: z.string().nullable(),
+    chart: z
+      .object({
+        description: z.string(),
+        points: z.array(
+          z.object({
+            label: z.string(),
+            projected: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+            deposited: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+          }),
+        ),
+        goal: z
+          .object({
+            cents: z.int(),
+            label: z.string(),
+          })
+          .nullable(),
+        ticks: z.array(
+          z.object({
+            pointIndex: z.int(),
+            label: z.string(),
+          }),
+        ),
+      })
+      .nullable(),
+    scenarios: z.array(
+      z.object({
+        name: z.string(),
+        detail: z.string(),
+        value: z.string(),
+        isCurrent: z.boolean(),
+      }),
+    ),
+    disclaimer: z.string(),
+  }),
+  questions: z.array(z.string()),
+  milestones: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    items: z.array(
+      z.object({
+        when: z.string(),
+        title: z.string(),
+        note: z.string(),
+        isDone: z.boolean(),
+      }),
+    ),
+  }),
+  composition: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    slices: z.array(
+      z.object({
+        id: z.enum(["saved", "deposits", "earnings"]),
+        label: z.string(),
+        amount: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        share: z.object({
+          value: z.number().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+    tip: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+  alternatives: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  goals: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  save: z.object({
+    name: z.string(),
+    value: z.string(),
+    summary: z.string(),
+    request: z.object({
+      kind: z.enum(["goal"]),
+      name: z.string(),
+      input: z.object({
+        targetCents: z.int(),
+        months: z.int(),
+        initialCents: z.int(),
+        monthlyContributionCents: z.int(),
+      }),
+      assumptions: z.object({
+        annualReturnPct: z.string(),
+        annualInflationPct: z.string(),
+      }),
+    }),
+  }),
+  goalDraft: z.object({
+    name: z.string(),
+    targetCents: z.int(),
+    targetDate: z.iso.date(),
+    currentAmountCents: z.int(),
+  }),
+});
+
+export const zSpendingCutSimulatorDtoOutput = z.object({
+  controls: z.object({
+    source: z.object({
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+        }),
+      ),
+      selectedIds: z.array(z.string()),
+    }),
+    sourceTip: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+    percent: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    realReturn: z.object({
+      value: z.number(),
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      hint: z.string(),
+    }),
+    destination: z.object({
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+        }),
+      ),
+      selectedIds: z.array(z.string()),
+    }),
+  }),
+  summary: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  ),
+  result: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    monthlyLabel: z.string(),
+    monthly: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    detail: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+    emptyMessage: z.string().nullable(),
+    chart: z
+      .object({
+        description: z.string(),
+        points: z.array(
+          z.object({
+            label: z.string(),
+            projected: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+            deposited: z.object({
+              cents: z.int().nullable(),
+              formatted: z.string(),
+            }),
+          }),
+        ),
+        goal: z
+          .object({
+            cents: z.int(),
+            label: z.string(),
+          })
+          .nullable(),
+        ticks: z.array(
+          z.object({
+            pointIndex: z.int(),
+            label: z.string(),
+          }),
+        ),
+      })
+      .nullable(),
+    scenarios: z.array(
+      z.object({
+        name: z.string(),
+        detail: z.string(),
+        value: z.string(),
+        isCurrent: z.boolean(),
+      }),
+    ),
+    disclaimer: z.string(),
+  }),
+  questions: z.array(z.string()),
+  horizons: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  goalEffects: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  otherCuts: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    rows: z.array(
+      z.object({
+        title: z.string(),
+        detail: z.string().nullable(),
+        value: z.string(),
+        tone: z.enum(["neutral", "positive", "negative", "info", "highlight", "muted"]),
+      }),
+    ),
+    tip: z
+      .array(
+        z.object({
+          text: z.string(),
+          isEmphasized: z.boolean(),
+        }),
+      )
+      .nullable(),
+  }),
+  howItWorks: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    items: z.array(
+      z.object({
+        when: z.string(),
+        title: z.string(),
+        note: z.string(),
+        isDone: z.boolean(),
+      }),
+    ),
+  }),
+  save: z.object({
+    name: z.string(),
+    value: z.string(),
+    summary: z.string(),
+    request: z
+      .object({
+        kind: z.enum(["spending_cut"]),
+        name: z.string(),
+        input: z.object({
+          monthlyAmountCents: z.int(),
+          months: z.int(),
+          description: z.string(),
+        }),
+        assumptions: z.object({
+          annualReturnPct: z.string(),
+          annualInflationPct: z.string(),
+        }),
+      })
+      .nullable(),
+  }),
+  createBudgetLabel: z.string(),
+});
+
+export const zSavedSimulationsScreenDtoOutput = z.object({
+  data: z.array(
+    z.object({
+      id: z.uuid(),
+      kind: z.enum(["retirement", "goal", "spending_cut"]),
+      kindLabel: z.string(),
+      name: z.string(),
+      value: z.string(),
+      summary: z.string(),
+      savedLabel: z.string(),
+    }),
+  ),
+});
+
 export const zHomeScreenControllerGetResponse = zHomeScreenDtoOutput;
 
 export const zReportScreenControllerGetQuery = z.object({
@@ -2238,3 +2843,35 @@ export const zSubscriptionsScreenControllerGetDetailPath = z.object({
 });
 
 export const zSubscriptionsScreenControllerGetDetailResponse = zSubscriptionDetailScreenDtoOutput;
+
+export const zSimulatorScreenControllerGetRetirementQuery = z.object({
+  years: z.int().gte(1).lte(60).optional(),
+  monthlyIncomeCents: z.int().gte(0).lte(1000000000000).optional(),
+  investedCents: z.int().gte(0).lte(1000000000000).optional(),
+  realReturnPct: z.number().gte(0).lte(30).optional(),
+  withdrawalPct: z.number().gte(0.1).lte(30).optional(),
+  includes: z.string().optional(),
+});
+
+export const zSimulatorScreenControllerGetRetirementResponse = zRetirementSimulatorDtoOutput;
+
+export const zSimulatorScreenControllerGetGoalQuery = z.object({
+  name: z.string().max(80).optional(),
+  costCents: z.int().gte(1).lte(1000000000000).optional(),
+  months: z.int().gte(1).lte(600).optional(),
+  savedCents: z.int().gte(0).lte(1000000000000).optional(),
+  placeId: z.enum(["cdb", "treasury", "bank_pot"]).optional(),
+});
+
+export const zSimulatorScreenControllerGetGoalResponse = zGoalSimulatorDtoOutput;
+
+export const zSimulatorScreenControllerGetSpendingCutQuery = z.object({
+  sourceId: z.string().max(80).optional(),
+  percent: z.int().gte(1).lte(100).optional(),
+  realReturnPct: z.number().gte(0).lte(30).optional(),
+  destinationId: z.string().max(80).optional(),
+});
+
+export const zSimulatorScreenControllerGetSpendingCutResponse = zSpendingCutSimulatorDtoOutput;
+
+export const zSimulatorScreenControllerListSavedResponse = zSavedSimulationsScreenDtoOutput;
