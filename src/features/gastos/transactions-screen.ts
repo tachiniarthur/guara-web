@@ -18,8 +18,9 @@ import {
   zTransactionsScreenDtoOutput,
 } from "@/lib/api-contract/zod.gen";
 import { apiRequest } from "@/lib/api";
-import { apiKey, apiQuery, invalidateApi, type ApiPath } from "@/lib/api-query";
+import { apiKey, apiQuery, invalidateApi, withCursor, type ApiPath } from "@/lib/api-query";
 import { NO_AMOUNT } from "@/lib/format";
+import { mergeDays } from "@/lib/merge-days";
 import { isUuid } from "@/lib/uuid";
 
 export type TransactionsScreenData = TransactionsScreenDtoOutput;
@@ -78,11 +79,8 @@ export function useTransactionDays({
   const path = transactionDaysPath(filters);
   return useInfiniteQuery({
     queryKey: apiKey(path),
-    queryFn: ({ pageParam, signal }) => {
-      const separator = path.includes("?") ? "&" : "?";
-      const cursor = pageParam ? `${separator}cursor=${encodeURIComponent(pageParam)}` : "";
-      return apiRequest(`${path}${cursor}`, zTransactionDaysDtoOutput, { signal });
-    },
+    queryFn: ({ pageParam, signal }) =>
+      apiRequest(withCursor(path, pageParam), zTransactionDaysDtoOutput, { signal }),
     initialPageParam: "",
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     select: ({ pages }) => mergeDays(pages.flatMap((page) => page.days)),
@@ -90,20 +88,6 @@ export function useTransactionDays({
     enabled,
     staleTime: DAYS_STALE_TIME,
   });
-}
-
-/** Junta o dia que continuou na página seguinte (o total já é o do dia inteiro). */
-export function mergeDays(days: TransactionDay[]): TransactionDay[] {
-  const merged: TransactionDay[] = [];
-  for (const day of days) {
-    const last = merged.at(-1);
-    if (last?.date === day.date) {
-      merged[merged.length - 1] = { ...last, items: [...last.items, ...day.items] };
-    } else {
-      merged.push(day);
-    }
-  }
-  return merged;
 }
 
 /** Um lançamento, com os detalhes do banco e a categoria. Só id de verdade vira chamada. */

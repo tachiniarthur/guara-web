@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
 import { useSession } from "@/features/acesso/session";
+import { useDismiss } from "@/hooks/use-dismiss";
 import { accountLinks } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -149,20 +150,7 @@ export function AccountPopover({
   );
 
   // Esc e um toque fora (do botão e do menu) fecham.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!wrapper.current?.contains(target) && !menu.current?.contains(target)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
+  useDismiss({ isOpen: open, refs: [wrapper, menu], onDismiss: () => setOpen(false) });
 
   const panel = (
     <div

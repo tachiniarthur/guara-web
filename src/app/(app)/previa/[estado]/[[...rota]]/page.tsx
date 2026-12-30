@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 
+import { ReportScreen } from "@/features/relatorio/components/report-screen";
+
 import { AlertsScreen } from "../../../alertas/alerts-screen";
-import { RelatorioScreen } from "../../../relatorio/relatorio-screen";
 
 /**
  * Estados do protótipo das abas que ainda têm dados de exemplo (`/relatorio?estado=erro` etc.).
@@ -11,7 +12,7 @@ import { RelatorioScreen } from "../../../relatorio/relatorio-screen";
  * navegador não muda. Investimentos e Metas são só API: os estados vêm dos dados de verdade.
  */
 const screens: Record<string, ComponentType<{ estado?: string }>> = {
-  relatorio: RelatorioScreen,
+  relatorio: ReportScreen,
   alertas: AlertsScreen,
 };
 

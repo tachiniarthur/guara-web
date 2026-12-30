@@ -254,6 +254,416 @@ export type HomeScreenDtoOutput = {
   }>;
 };
 
+export type ReportScreenDtoOutput = {
+  /**
+   * false: mostrar o estado sem movimentos
+   */
+  hasMovements: boolean;
+  period: {
+    /**
+     * Últimos 7 dias, mês atual, 3 ou 12 meses (com o atual)
+     */
+    id: "7d" | "month" | "3m" | "12m";
+    from: string;
+    to: string;
+    /**
+     * "1 a 23 de novembro"
+     */
+    rangeLabel: string;
+    /**
+     * "todos os bancos"
+     */
+    scopeLabel: string;
+  };
+  /**
+   * O plano inclui a exportação
+   */
+  canExport: boolean;
+  totals: {
+    income: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    leftover: {
+      label: string;
+      value: string;
+      isNegative: boolean;
+      /**
+       * "28% do que entrou"
+       */
+      note: string | null;
+    };
+  };
+  /**
+   * Para onde foi o que saiu
+   */
+  breakdown: Array<{
+    label: string;
+    spent: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    };
+    share: {
+      /**
+       * Pontos percentuais
+       */
+      value: number | null;
+      /**
+       * "12,5%"; "—" sem valor
+       */
+      formatted: string;
+    };
+    /**
+     * A soma das categorias menores
+     */
+    isOther: boolean;
+  }>;
+  balance: {
+    title: string;
+    subtitle: string;
+    stats: {
+      start: {
+        label: string;
+        value: string;
+      };
+      today: {
+        label: string;
+        value: string;
+      };
+      /**
+       * A previsão do fim do mês, ou a sobra média
+       */
+      outlook: {
+        label: string;
+        value: string;
+      };
+    };
+    /**
+     * Um por dia ou por mês do período
+     */
+    points: Array<{
+      /**
+       * "Hoje, dia 23", "5 nov", "Novembro 2026"
+       */
+      title: string;
+      balance: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    /**
+     * Os dias que faltam no mês, sem novas entradas; vazio sem previsão
+     */
+    projection: Array<{
+      /**
+       * "Hoje, dia 23", "5 nov", "Novembro 2026"
+       */
+      title: string;
+      balance: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    /**
+     * As 2 maiores entradas e a maior saída
+     */
+    events: Array<{
+      pointIndex: number;
+      label: string;
+      kind: "income" | "expense";
+    }>;
+    axis: Array<{
+      pointIndex: number;
+      label: string;
+      isToday: boolean;
+    }>;
+    /**
+     * O gráfico em texto
+     */
+    description: string;
+    projectionNote: string | null;
+    conclusion: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  flow: {
+    /**
+     * "Entradas e saídas por semana"
+     */
+    title: string;
+    subtitle: string;
+    shortSubtitle: string;
+    /**
+     * "Semana mais cara": "15 a 21 nov"
+     */
+    mostExpensive: {
+      label: string;
+      value: string;
+    };
+    groups: Array<{
+      /**
+       * "15 a 21 nov"
+       */
+      label: string;
+      /**
+       * "15–21"
+       */
+      shortLabel: string;
+      /**
+       * Ainda em andamento
+       */
+      isPartial: boolean;
+      income: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      spent: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+    }>;
+    /**
+     * O gráfico em texto
+     */
+    description: string;
+    /**
+     * "semana em andamento"
+     */
+    partialNote: string | null;
+    conclusion: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+  movements: {
+    /**
+     * Os que mais mexeram no saldo, do mais recente
+     */
+    items: Array<{
+      id: string;
+      description: string;
+      direction: "debit" | "credit";
+      isUnusual: boolean;
+      /**
+       * Negativo na saída; o texto leva o sinal
+       */
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * "Banco Dev crédito · 02:14"
+       */
+      detail: string;
+      /**
+       * "23 nov"
+       */
+      dateLabel: string;
+    }>;
+    /**
+     * "Ver 118 lançamentos"
+     */
+    linkLabel: string;
+  };
+  comparison: {
+    /**
+     * "Comparado com outubro"
+     */
+    title: string;
+    categories: Array<{
+      name: string;
+      detail: string;
+      /**
+       * "+12%", "novo", "igual"
+       */
+      changeLabel: string;
+      trend: "up" | "down" | "same" | "new";
+    }>;
+    /**
+     * null quando o plano não mostra o mês anterior
+     */
+    sameDay: {
+      /**
+       * "Até o dia 23, em cada mês"
+       */
+      caption: string;
+      currentMonth: string;
+      previousMonth: string;
+      income: {
+        changeLabel: string;
+        trend: "up" | "down" | "same" | "new";
+        current: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        previous: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      };
+      spent: {
+        changeLabel: string;
+        trend: "up" | "down" | "same" | "new";
+        current: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+        previous: {
+          cents: number | null;
+          /**
+           * "R$ 1.234,56"; "—" sem valor
+           */
+          formatted: string;
+        };
+      };
+    } | null;
+    conclusion: Array<{
+      text: string;
+      isEmphasized: boolean;
+    }>;
+  };
+};
+
+export type ReportTimelineDtoOutput = {
+  period: {
+    /**
+     * Últimos 7 dias, mês atual, 3 ou 12 meses (com o atual)
+     */
+    id: "7d" | "month" | "3m" | "12m";
+    from: string;
+    to: string;
+    /**
+     * "1 a 23 de novembro"
+     */
+    rangeLabel: string;
+    /**
+     * "todos os bancos"
+     */
+    scopeLabel: string;
+  };
+  /**
+   * "Começou o mês"
+   */
+  start: {
+    label: string;
+    value: string;
+  };
+  /**
+   * O texto leva o sinal
+   */
+  income: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * O texto leva o sinal
+   */
+  spent: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  today: {
+    cents: number | null;
+    /**
+     * "R$ 1.234,56"; "—" sem valor
+     */
+    formatted: string;
+  };
+  /**
+   * false nos períodos por mês
+   */
+  hasDailyBalance: boolean;
+  /**
+   * O plano inclui a exportação
+   */
+  canExport: boolean;
+};
+
+export type ReportTimelineDaysDtoOutput = {
+  days: Array<{
+    date: string;
+    /**
+     * "23 nov · seg"
+     */
+    title: string;
+    /**
+     * Saldo no fim do dia; null nos períodos por mês
+     */
+    closingBalance: {
+      cents: number | null;
+      /**
+       * "R$ 1.234,56"; "—" sem valor
+       */
+      formatted: string;
+    } | null;
+    items: Array<{
+      id: string;
+      description: string;
+      direction: "debit" | "credit";
+      isUnusual: boolean;
+      /**
+       * Negativo na saída; o texto leva o sinal
+       */
+      amount: {
+        cents: number | null;
+        /**
+         * "R$ 1.234,56"; "—" sem valor
+         */
+        formatted: string;
+      };
+      /**
+       * "Banco Dev crédito · 02:14 · Eletrônicos"
+       */
+      detail: string;
+    }>;
+  }>;
+  nextCursor: string | null;
+};
+
 export type SpendingScreenDtoOutput = {
   hasAccounts: boolean;
   month: {
@@ -2948,6 +3358,71 @@ export type HomeScreenControllerGetResponses = {
 
 export type HomeScreenControllerGetResponse =
   HomeScreenControllerGetResponses[keyof HomeScreenControllerGetResponses];
+
+export type ReportScreenControllerGetData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Últimos 7 dias, mês atual, 3 ou 12 meses (com o atual)
+     */
+    period?: "7d" | "month" | "3m" | "12m";
+  };
+  url: "/v1/screens/report";
+};
+
+export type ReportScreenControllerGetResponses = {
+  default: ReportScreenDtoOutput;
+};
+
+export type ReportScreenControllerGetResponse =
+  ReportScreenControllerGetResponses[keyof ReportScreenControllerGetResponses];
+
+export type ReportScreenControllerGetTimelineData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Últimos 7 dias, mês atual, 3 ou 12 meses (com o atual)
+     */
+    period?: "7d" | "month" | "3m" | "12m";
+  };
+  url: "/v1/screens/report/timeline";
+};
+
+export type ReportScreenControllerGetTimelineResponses = {
+  default: ReportTimelineDtoOutput;
+};
+
+export type ReportScreenControllerGetTimelineResponse =
+  ReportScreenControllerGetTimelineResponses[keyof ReportScreenControllerGetTimelineResponses];
+
+export type ReportScreenControllerListTimelineDaysData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Últimos 7 dias, mês atual, 3 ou 12 meses (com o atual)
+     */
+    period?: "7d" | "month" | "3m" | "12m";
+    /**
+     * unusual: compras fora do padrão ainda sem resposta
+     */
+    kind?: "all" | "income" | "expense" | "unusual";
+    /**
+     * Cursor opaco devolvido em `nextCursor`
+     */
+    cursor?: string;
+  };
+  url: "/v1/screens/report/timeline/days";
+};
+
+export type ReportScreenControllerListTimelineDaysResponses = {
+  default: ReportTimelineDaysDtoOutput;
+};
+
+export type ReportScreenControllerListTimelineDaysResponse =
+  ReportScreenControllerListTimelineDaysResponses[keyof ReportScreenControllerListTimelineDaysResponses];
 
 export type SpendingScreenControllerGetData = {
   body?: never;

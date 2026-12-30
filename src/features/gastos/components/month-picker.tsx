@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { Presence } from "@/components/ui/presence";
+import { useDismiss } from "@/hooks/use-dismiss";
 import { cn } from "@/lib/utils";
 
 export type MonthOption = {
@@ -35,24 +36,14 @@ export function MonthPicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const current = options.find((option) => option.value === value);
 
-  useEffect(() => {
-    if (!open) return;
-    function close(event: MouseEvent | KeyboardEvent) {
-      if (event instanceof KeyboardEvent) {
-        if (event.key !== "Escape") return;
-        setOpen(false);
-        triggerRef.current?.focus();
-        return;
-      }
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
+  useDismiss({
+    isOpen: open,
+    refs: [ref],
+    onDismiss: (reason) => {
+      setOpen(false);
+      if (reason === "escape") triggerRef.current?.focus();
+    },
+  });
 
   return (
     <div ref={ref} className="relative">

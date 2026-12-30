@@ -12,7 +12,6 @@ export type MonthlySpending = SpendingScreenData["monthly"];
 export type WeekdaySpending = SpendingScreenData["weekdays"];
 export type CategorySpending = SpendingScreenData["categories"];
 export type MonthForecastData = SpendingScreenData["forecast"];
-export type FooterPart = SpendingPace["footer"][number];
 
 export const SPENDING_SCREEN_PATH = "/v1/screens/spending";
 

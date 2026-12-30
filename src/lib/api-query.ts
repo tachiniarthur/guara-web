@@ -32,6 +32,12 @@ export function shouldRetryQuery(failureCount: number, error: Error): boolean {
 
 export const apiKey = (path: ApiPath) => ["api", path] as const;
 
+/** O endereço da página que começa no cursor; vazio = a primeira. */
+export function withCursor(path: ApiPath, cursor: string): ApiPath {
+  if (!cursor) return path;
+  return `${path}${path.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
+}
+
 const raw = z.unknown();
 
 /** Busca a resposta sem validar (quem lê valida com o próprio schema). */

@@ -14,7 +14,7 @@ import {
   performancePath,
 } from "@/features/investimentos/investments-screen";
 import { GOALS_SCREEN_PATH } from "@/features/metas/goals-screen";
-import { reportPaths } from "@/features/relatorio/live";
+import { DEFAULT_REPORT_PERIOD, reportPath } from "@/features/relatorio/report-screen";
 import { SIMULADOR_PATHS, SIMULATIONS_PATH } from "@/features/simulador/live";
 import { prefetchApi, type ApiPath } from "@/lib/api-query";
 
@@ -24,7 +24,7 @@ const CONCURRENCY = 3;
 const MAX_WAIT = 10_000;
 
 /** Endereços de todas as abas do menu, na ordem do menu e sem repetir. */
-export function menuPaths(now: Date): ApiPath[] {
+export function menuPaths(): ApiPath[] {
   const all: ApiPath[] = [
     HOME_SCREEN_PATH,
     SPENDING_SCREEN_PATH,
@@ -34,7 +34,7 @@ export function menuPaths(now: Date): ApiPath[] {
     ...Object.values(SIMULADOR_PATHS),
     SIMULATIONS_PATH,
     GOALS_SCREEN_PATH,
-    ...Object.values(reportPaths(now, "mes")).flat(),
+    reportPath(DEFAULT_REPORT_PERIOD),
     ALERTS_SCREEN_PATH,
   ];
   return [...new Set(all)];
@@ -58,7 +58,7 @@ export function usePrefetchScreens() {
       while (!cancelled && client.isFetching() > 0 && Date.now() - started < MAX_WAIT) {
         await sleep(300);
       }
-      const queue = menuPaths(new Date());
+      const queue = menuPaths();
       const worker = async () => {
         for (let path = queue.shift(); path && !cancelled; path = queue.shift()) {
           await prefetchApi(client, path).catch(() => undefined);

@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { ChartFit } from "@/components/charts/chart-fit";
 import { ErrorBlock, StateSwap } from "@/components/states/state-block";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { TextParts, type TextPart } from "@/components/ui/text-parts";
 
-import type { FooterPart } from "../../spending-screen";
 import { ChartLegend, type LegendItem } from "../chart-legend";
 
 /** Card de um gráfico de Gastos: título, legenda, o gráfico na variante que cabe e o rodapé. */
@@ -24,7 +24,7 @@ export function ChartBlock({
   legend?: LegendItem[];
   narrow: ReactNode;
   wide: ReactNode;
-  footer: FooterPart[];
+  footer: TextPart[];
   hasFailed: boolean;
 }) {
   return (
@@ -35,25 +35,12 @@ export function ChartBlock({
         <div className="flex grow flex-col">
           <ChartFit className="grow" narrow={narrow} wide={wide} />
         </div>
-        {footer.length > 0 && <ChartFooter parts={footer} />}
+        {footer.length > 0 && (
+          <p className="m-0 text-13 leading-normal text-mist">
+            <TextParts parts={footer} />
+          </p>
+        )}
       </StateSwap>
     </Panel>
-  );
-}
-
-/** Rodapé do gráfico, com os números em destaque. */
-function ChartFooter({ parts }: { parts: FooterPart[] }) {
-  return (
-    <p className="m-0 text-13 leading-normal text-mist">
-      {parts.map((part, index) =>
-        part.isEmphasized ? (
-          <strong key={index} className="text-sand">
-            {part.text}
-          </strong>
-        ) : (
-          <span key={index}>{part.text}</span>
-        ),
-      )}
-    </p>
   );
 }

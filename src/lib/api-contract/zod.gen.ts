@@ -173,6 +173,260 @@ export const zHomeScreenDtoOutput = z.object({
   ),
 });
 
+export const zReportScreenDtoOutput = z.object({
+  hasMovements: z.boolean(),
+  period: z.object({
+    id: z.enum(["7d", "month", "3m", "12m"]),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    rangeLabel: z.string(),
+    scopeLabel: z.string(),
+  }),
+  canExport: z.boolean(),
+  totals: z.object({
+    income: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    spent: z.object({
+      cents: z.int().nullable(),
+      formatted: z.string(),
+    }),
+    leftover: z.object({
+      label: z.string(),
+      value: z.string(),
+      isNegative: z.boolean(),
+      note: z.string().nullable(),
+    }),
+  }),
+  breakdown: z.array(
+    z.object({
+      label: z.string(),
+      spent: z.object({
+        cents: z.int().nullable(),
+        formatted: z.string(),
+      }),
+      share: z.object({
+        value: z.number().nullable(),
+        formatted: z.string(),
+      }),
+      isOther: z.boolean(),
+    }),
+  ),
+  balance: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    stats: z.object({
+      start: z.object({
+        label: z.string(),
+        value: z.string(),
+      }),
+      today: z.object({
+        label: z.string(),
+        value: z.string(),
+      }),
+      outlook: z.object({
+        label: z.string(),
+        value: z.string(),
+      }),
+    }),
+    points: z.array(
+      z.object({
+        title: z.string(),
+        balance: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+    projection: z.array(
+      z.object({
+        title: z.string(),
+        balance: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+    events: z.array(
+      z.object({
+        pointIndex: z.int(),
+        label: z.string(),
+        kind: z.enum(["income", "expense"]),
+      }),
+    ),
+    axis: z.array(
+      z.object({
+        pointIndex: z.int(),
+        label: z.string(),
+        isToday: z.boolean(),
+      }),
+    ),
+    description: z.string(),
+    projectionNote: z.string().nullable(),
+    conclusion: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+  flow: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    shortSubtitle: z.string(),
+    mostExpensive: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+    groups: z.array(
+      z.object({
+        label: z.string(),
+        shortLabel: z.string(),
+        isPartial: z.boolean(),
+        income: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        spent: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+      }),
+    ),
+    description: z.string(),
+    partialNote: z.string().nullable(),
+    conclusion: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+  movements: z.object({
+    items: z.array(
+      z.object({
+        id: z.uuid(),
+        description: z.string(),
+        direction: z.enum(["debit", "credit"]),
+        isUnusual: z.boolean(),
+        amount: z.object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        }),
+        detail: z.string(),
+        dateLabel: z.string(),
+      }),
+    ),
+    linkLabel: z.string(),
+  }),
+  comparison: z.object({
+    title: z.string(),
+    categories: z.array(
+      z.object({
+        name: z.string(),
+        detail: z.string(),
+        changeLabel: z.string(),
+        trend: z.enum(["up", "down", "same", "new"]),
+      }),
+    ),
+    sameDay: z
+      .object({
+        caption: z.string(),
+        currentMonth: z.string(),
+        previousMonth: z.string(),
+        income: z.object({
+          changeLabel: z.string(),
+          trend: z.enum(["up", "down", "same", "new"]),
+          current: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          previous: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+        spent: z.object({
+          changeLabel: z.string(),
+          trend: z.enum(["up", "down", "same", "new"]),
+          current: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          previous: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+        }),
+      })
+      .nullable(),
+    conclusion: z.array(
+      z.object({
+        text: z.string(),
+        isEmphasized: z.boolean(),
+      }),
+    ),
+  }),
+});
+
+export const zReportTimelineDtoOutput = z.object({
+  period: z.object({
+    id: z.enum(["7d", "month", "3m", "12m"]),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    rangeLabel: z.string(),
+    scopeLabel: z.string(),
+  }),
+  start: z.object({
+    label: z.string(),
+    value: z.string(),
+  }),
+  income: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  spent: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  today: z.object({
+    cents: z.int().nullable(),
+    formatted: z.string(),
+  }),
+  hasDailyBalance: z.boolean(),
+  canExport: z.boolean(),
+});
+
+export const zReportTimelineDaysDtoOutput = z.object({
+  days: z.array(
+    z.object({
+      date: z.iso.date(),
+      title: z.string(),
+      closingBalance: z
+        .object({
+          cents: z.int().nullable(),
+          formatted: z.string(),
+        })
+        .nullable(),
+      items: z.array(
+        z.object({
+          id: z.uuid(),
+          description: z.string(),
+          direction: z.enum(["debit", "credit"]),
+          isUnusual: z.boolean(),
+          amount: z.object({
+            cents: z.int().nullable(),
+            formatted: z.string(),
+          }),
+          detail: z.string(),
+        }),
+      ),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
 export const zSpendingScreenDtoOutput = z.object({
   hasAccounts: z.boolean(),
   month: z.object({
@@ -1820,6 +2074,26 @@ export const zSubscriptionDetailScreenDtoOutput = z.object({
 });
 
 export const zHomeScreenControllerGetResponse = zHomeScreenDtoOutput;
+
+export const zReportScreenControllerGetQuery = z.object({
+  period: z.enum(["7d", "month", "3m", "12m"]).optional().default("month"),
+});
+
+export const zReportScreenControllerGetResponse = zReportScreenDtoOutput;
+
+export const zReportScreenControllerGetTimelineQuery = z.object({
+  period: z.enum(["7d", "month", "3m", "12m"]).optional().default("month"),
+});
+
+export const zReportScreenControllerGetTimelineResponse = zReportTimelineDtoOutput;
+
+export const zReportScreenControllerListTimelineDaysQuery = z.object({
+  period: z.enum(["7d", "month", "3m", "12m"]).optional().default("month"),
+  kind: z.enum(["all", "income", "expense", "unusual"]).optional().default("all"),
+  cursor: z.string().min(1).max(512).optional(),
+});
+
+export const zReportScreenControllerListTimelineDaysResponse = zReportTimelineDaysDtoOutput;
 
 export const zSpendingScreenControllerGetQuery = z.object({
   month: z
